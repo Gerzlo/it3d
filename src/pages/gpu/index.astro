@@ -174,7 +174,7 @@ import { gpus, meta } from '../../lib/hardware';
             '</td>' +
             '<td class="mono">' +
               (g.dns.price
-                ? '<strong>' + fmtRub(g.dns.price) + '</strong><span class="row-sub">' + g.dns.model.slice(0, 28) + '</span>'
+                ? '<strong>' + fmtRub(g.dns.price) + '</strong><span class="row-sub" style="max-width:195px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="' + g.dns.model.replace(/"/g, '&quot;') + '">' + g.dns.model + '</span>'
                 : '<span class="badge badge-muted">Старая / б/у</span>') +
             '</td>' +
             '<td class="mono">' +

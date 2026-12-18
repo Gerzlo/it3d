@@ -363,6 +363,7 @@ h3 {
   font-weight: 700;
   font-size: 0.93rem;
   font-family: inherit;
+  white-space: nowrap;
   cursor: pointer;
   border: 1px solid transparent;
   transition: transform 0.12s, background 0.15s, border-color 0.15s;
@@ -555,7 +556,10 @@ table.data-table tbody tr:hover {
   position: fixed;
   bottom: 20px;
   left: 50%;
-  transform: translateX(-50%) translateY(120%);
+  transform: translateX(-50%) translateY(140%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
   z-index: 50;
   display: flex;
   align-items: center;
@@ -565,11 +569,14 @@ table.data-table tbody tr:hover {
   background: var(--bg-elevated);
   border: 1px solid var(--accent);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, visibility 0.2s ease;
   max-width: calc(100vw - 24px);
 }
 .compare-tray.visible {
   transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 /* Info Callout */

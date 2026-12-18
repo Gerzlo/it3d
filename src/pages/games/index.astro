@@ -1,0 +1,156 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { games, gpus, meta } from '../../lib/hardware';
+---
+
+<Layout
+  title="FPS в играх — тесты видеокарт в 1080p, 1440p и 4K"
+  description="Реальные FPS видеокарт RTX 5060, RTX 5070, RTX 5070 Ti, RX 9060 XT и RX 9070 XT в Cyberpunk 2077, CS2, Phantom Blade Zero, TLOU II, S.T.A.L.K.E.R. 2 и Hogwarts Legacy."
+  active="games"
+>
+  <div class="page-head">
+    <div class="page-eyebrow">Замеры по играм · {meta.pricesDate}</div>
+    <h1>FPS видеокарт в популярных играх</h1>
+    <p class="lead">
+      Выберите игру, чтобы сравнить видеокарты в одном тесте, или переключитесь на режим
+      «Моя видеокарта», чтобы посмотреть, как конкретная модель тянет все 7 игр.
+    </p>
+  </div>
+
+  <div class="control-bar">
+    <div class="seg-group" id="games-mode">
+      <button type="button" class="seg-btn active" data-mode="by-game">По игре</button>
+      <button type="button" class="seg-btn" data-mode="by-gpu">По моей видеокарте</button>
+    </div>
+
+    <select id="game-select" aria-label="Выберите игру" style="min-width: 230px;">
+      {games.map((g) => (
+        <option value={g.id}>{g.name} ({g.genre})</option>
+      ))}
+    </select>
+
+    <select id="gpu-select" aria-label="Выберите видеокарту" style="min-width: 230px; display: none;">
+      {gpus.filter((g) => games.some((gm) => gm.results.some((r) => r.gpuId === g.id))).map((g) => (
+        <option value={g.id}>{g.name}</option>
+      ))}
+    </select>
+
+    <div class="seg-group" id="game-res">
+      <button type="button" class="seg-btn active" data-res="fhd">1080p</button>
+      <button type="button" class="seg-btn" data-res="qhd">1440p</button>
+      <button type="button" class="seg-btn" data-res="uhd">4K</button>
+    </div>
+  </div>
+
+  <div id="games-root"></div>
+
+  <script id="games-payload" type="application/json" set:html={JSON.stringify({ games, gpus, pricesDate: meta.pricesDate })} />
+  <script is:inline>
+    (function () {
+      var payload = JSON.parse(document.getElementById('games-payload').textContent);
+      var gpuById = {};
+      payload.gpus.forEach(function (g) { gpuById[g.id] = g; });
+
+      var state = { mode: 'by-game', gameId: payload.games[0].id, gpuId: 'rtx-5060-8gb', res: 'fhd' };
+      var root = document.getElementById('games-root');
+      var gameSel = document.getElementById('game-select');
+      var gpuSel = document.getElementById('gpu-select');
+
+      function fmtRub(n) {
+        if (!n) return '—';
+        return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + '\u00A0₽';
+      }
+      function comfortBadge(fps) {
+        if (fps >= 100) return '<span class="badge badge-good">100+ (под 144–180 Гц)</span>';
+        if (fps >= 60) return '<span class="badge badge-cyan">Комфортные 60+</span>';
+        if (fps >= 40) return '<span class="badge badge-warn">Нужен DLSS / FSR</span>';
+        return '<span class="badge badge-bad">Тяжело / снижать настройки</span>';
+      }
+
+      function render() {
+        var resLabel = { fhd: '1080p', qhd: '1440p', uhd: '4K' }[state.res];
+
+        if (state.mode === 'by-game') {
+          var gm = payload.games.find(function (x) { return x.id === state.gameId; }) || payload.games[0];
+          var rows = gm.results.slice().sort(function (a, b) { return b[state.res] - a[state.res]; });
+          var max = Math.max.apply(null, rows.map(function (r) { return r[state.res]; }).concat([1]));
+
+          root.innerHTML =
+            '<div class="card" style="margin-bottom:16px;">' +
+              '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+                '<span class="badge badge-muted">' + gm.engine + '</span>' +
+                (gm.vramHeavy ? '<span class="badge badge-warn">Прожорлива к VRAM (8 ГБ впритык)</span>' : '') +
+                (gm.cpuHeavy ? '<span class="badge badge-cyan">Зависит от процессора</span>' : '') +
+              '</div>' +
+              '<h2 style="margin-bottom:6px;">' + gm.name + ' — ' + resLabel + '</h2>' +
+              '<p style="margin:0 0 10px;font-size:0.88rem;color:var(--text-muted);">' + gm.settingsNote + ' · Источник: ' + gm.source + '</p>' +
+              '<div class="callout warn">' + gm.warning + '</div>' +
+            '</div>' +
+            '<div class="table-wrap"><table class="data-table">' +
+              '<thead><tr><th>Видеокарта</th><th>' + resLabel + ' FPS</th><th>Оценка плавности</th><th>Цена DNS</th></tr></thead>' +
+              '<tbody>' + rows.map(function (r) {
+                var g = gpuById[r.gpuId];
+                if (!g) return '';
+                var fps = r[state.res];
+                var pct = Math.max(8, Math.round((fps / max) * 100));
+                var fillCls = g.brand === 'NVIDIA' ? 'nv' : 'amd';
+                return '<tr>' +
+                  '<td><a class="row-link" href="/gpu/' + g.slug + '/">' + g.name + '</a><span class="row-sub">' + g.vram + ' ГБ ' + g.vramType + '</span></td>' +
+                  '<td class="bar-cell"><div class="bar-row"><div class="bar-track"><div class="bar-fill ' + fillCls + '" style="width:' + pct + '%"></div></div><strong class="mono" style="min-width:62px;text-align:right;">' + fps + ' FPS</strong></div></td>' +
+                  '<td>' + comfortBadge(fps) + '</td>' +
+                  '<td class="mono">' + fmtRub(g.dns.price) + '</td>' +
+                '</tr>';
+              }).join('') + '</tbody></table></div>';
+        } else {
+          var g = gpuById[state.gpuId] || payload.gpus[0];
+          var items = payload.games.map(function (gm) {
+            var r = gm.results.find(function (x) { return x.gpuId === g.id; });
+            return r ? { gm: gm, r: r } : null;
+          }).filter(Boolean);
+
+          root.innerHTML =
+            '<div class="card" style="margin-bottom:16px;">' +
+              '<h2 style="margin-bottom:6px;">' + g.name + ' — все игры в ' + resLabel + '</h2>' +
+              '<p style="margin:0;font-size:0.88rem;color:var(--text-muted);">' + g.verdict + '</p>' +
+            '</div>' +
+            '<div class="table-wrap"><table class="data-table">' +
+              '<thead><tr><th>Игра</th><th>1080p</th><th>1440p</th><th>4K</th><th>Вердикт (' + resLabel + ')</th></tr></thead>' +
+              '<tbody>' + items.map(function (it) {
+                return '<tr>' +
+                  '<td><strong>' + it.gm.name + '</strong><span class="row-sub">' + it.gm.genre + ' · ' + it.gm.source + '</span></td>' +
+                  '<td class="mono"><strong>' + it.r.fhd + ' FPS</strong></td>' +
+                  '<td class="mono"><strong>' + it.r.qhd + ' FPS</strong></td>' +
+                  '<td class="mono">' + it.r.uhd + ' FPS</td>' +
+                  '<td>' + comfortBadge(it.r[state.res]) + '</td>' +
+                '</tr>';
+              }).join('') + '</tbody></table></div>';
+        }
+      }
+
+      document.querySelectorAll('#games-mode .seg-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('#games-mode .seg-btn').forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          state.mode = b.getAttribute('data-mode');
+          gameSel.style.display = state.mode === 'by-game' ? '' : 'none';
+          gpuSel.style.display = state.mode === 'by-gpu' ? '' : 'none';
+          render();
+        });
+      });
+
+      document.querySelectorAll('#game-res .seg-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('#game-res .seg-btn').forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          state.res = b.getAttribute('data-res');
+          render();
+        });
+      });
+
+      gameSel.addEventListener('change', function (e) { state.gameId = e.target.value; render(); });
+      gpuSel.addEventListener('change', function (e) { state.gpuId = e.target.value; render(); });
+      gpuSel.value = state.gpuId;
+      render();
+    })();
+  </script>
+</Layout>

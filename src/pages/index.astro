@@ -1,0 +1,434 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {
+  meta,
+  gpus,
+  cpus,
+  builds,
+  formatRub,
+  formatFps,
+  pricePerFps,
+  getPriceDelta,
+  popularGpuPairs,
+  popularCpuPairs,
+} from '../lib/hardware';
+
+const gpuMap = new Map(gpus.map((g) => [g.id, g]));
+const cpuMap = new Map(cpus.map((c) => [c.id, c]));
+
+const inStockGpus = gpus.filter((g) => g.dns.price !== null);
+const bestValueFhd = [...inStockGpus]
+  .filter((g) => g.fps.fhd >= 60)
+  .sort((a, b) => (pricePerFps(a, 'fhd') ?? 9e9) - (pricePerFps(b, 'fhd') ?? 9e9))
+  .slice(0, 4);
+
+const priceMovers = inStockGpus
+  .map((g) => ({ gpu: g, delta: getPriceDelta(g.dns.price, g.dns.prevPrice) }))
+  .filter((x) => x.delta && x.delta.diff !== 0)
+  .sort((a, b) => Math.abs(b.delta!.pct) - Math.abs(a.delta!.pct))
+  .slice(0, 4);
+---
+
+<Layout title="Главная — рейтинги, сравнения и калькулятор ПК" active="home">
+  <!-- Hero -->
+  <section class="hero-card">
+    <div class="hero-left">
+      <div class="page-eyebrow">База IT 3D · цены DNS на {meta.pricesDate}</div>
+      <h1>Выберите железо по реальным FPS и ценам в России</h1>
+      <p class="lead">
+        Без выдуманных процентов: честные рейтинги видеокарт и процессоров по открытым замерам,
+        стоимость одного FPS в рублях DNS, сравнение 1-на-1 и калькулятор апгрейда старого ПК.
+      </p>
+      <div class="hero-cta">
+        <a href="/calculator/" class="btn btn-primary">Проверить свой ПК в калькуляторе</a>
+        <a href="/gpu/" class="btn btn-secondary">Рейтинг видеокарт ({gpus.length})</a>
+      </div>
+    </div>
+
+    <div class="hero-compare">
+      <div class="hero-compare-title">Быстрое сравнение двух видеокарт</div>
+      <div class="hero-selects">
+        <label>
+          <span>Видеокарта 1</span>
+          <select id="quick-gpu-a">
+            {gpus.map((g) => (
+              <option value={g.slug} selected={g.slug === 'rtx-5060-8gb'}>
+                {g.name}{g.dns.price ? ` · ${formatRub(g.dns.price)}` : ' (старая)'}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>Видеокарта 2</span>
+          <select id="quick-gpu-b">
+            {gpus.map((g) => (
+              <option value={g.slug} selected={g.slug === 'rx-9060-xt-16gb'}>
+                {g.name}{g.dns.price ? ` · ${formatRub(g.dns.price)}` : ' (старая)'}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <button id="quick-compare-go" type="button" class="btn btn-primary" style="width: 100%; margin-top: 12px;">
+        Сравнить FPS и цену DNS →
+      </button>
+      <div class="hero-mini-note">
+        Можно сравнить и старую карту (GTX 1650 / 1660 Super / RTX 3060) с новой RTX 50 или RX 9000.
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Core Tools -->
+  <section class="section">
+    <div class="grid-4">
+      <a href="/gpu/" class="tool-card">
+        <span class="badge badge-good">20 моделей</span>
+        <h3>Рейтинг видеокарт</h3>
+        <p>1080p, 1440p и 4K Ultra + автоматический расчёт <strong>₽ за 1 FPS</strong> по ценам DNS.</p>
+      </a>
+      <a href="/cpu/" class="tool-card">
+        <span class="badge badge-cyan">17 моделей</span>
+        <h3>Рейтинг процессоров</h3>
+        <p>AM4, AM5 и Intel LGA1700 — где упор в PCIe 3.0 и стоит ли менять старый сокет.</p>
+      </a>
+      <a href="/games/" class="tool-card">
+        <span class="badge badge-warn">7 игр · 2026</span>
+        <h3>FPS в играх</h3>
+        <p>Cyberpunk 2077, CS2, Phantom Blade Zero, TLOU II, S.T.A.L.K.E.R. 2 — с пометкой про 8 ГБ VRAM.</p>
+      </a>
+      <a href="/calculator/" class="tool-card">
+        <span class="badge badge-nv">Интерактив</span>
+        <h3>Калькулятор апгрейда</h3>
+        <p>Подбор карты под ваш CPU, БП и монитор: сразу видно упор в процессор и нужные кабели.</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- Best Rubles per FPS + DNS Price Radar -->
+  <section class="section">
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-header" style="margin-bottom: 12px;">
+          <div>
+            <h2 style="margin-bottom: 4px;">Лучшая выгода в DNS (₽ за 1 FPS)</h2>
+            <p class="section-sub">1080p Ultra без апскейла · цены DNS на {meta.pricesDate}</p>
+          </div>
+          <a href="/gpu/" class="btn btn-secondary btn-sm">Весь рейтинг →</a>
+        </div>
+        <div class="mini-list">
+          {bestValueFhd.map((g, idx) => (
+            <a href={`/gpu/${g.slug}/`} class="mini-row">
+              <div>
+                <span class="mono" style="color: var(--text-dim); margin-right: 8px;">#{idx + 1}</span>
+                <strong>{g.shortName}</strong>
+                <span class="badge badge-muted" style="margin-left: 6px;">{g.vram} ГБ</span>
+                <span class="row-sub">{formatFps(g.fps.fhd)} FPS в 1080p · {formatRub(g.dns.price)}</span>
+              </div>
+              <div class="mono" style="text-align: right;">
+                <strong style="color: var(--accent); font-size: 1rem;">{formatRub(pricePerFps(g, 'fhd'))}</strong>
+                <span class="row-sub">за 1 FPS</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header" style="margin-bottom: 12px;">
+          <div>
+            <h2 style="margin-bottom: 4px;">Радар цен DNS (декабрь 2026)</h2>
+            <p class="section-sub">Реальная динамика по нашим снимкам с начала декабря</p>
+          </div>
+          <span class="badge badge-warn">Обновлено {meta.pricesDate}</span>
+        </div>
+        <div class="mini-list">
+          {priceMovers.map(({ gpu, delta }) => (
+            <a href={`/gpu/${gpu.slug}/`} class="mini-row">
+              <div>
+                <strong>{gpu.shortName}</strong>
+                <span class="row-sub">Было {formatRub(gpu.dns.prevPrice)} ({gpu.dns.prevDate})</span>
+              </div>
+              <div class="mono" style="text-align: right;">
+                <strong>{formatRub(gpu.dns.price)}</strong>
+                <span class:list={['row-sub', delta!.diff > 0 ? 'delta-up' : 'delta-down']}>
+                  {delta!.diff > 0 ? '+' : ''}{formatRub(delta!.diff)} ({delta!.diff > 0 ? '+' : ''}{delta!.pct.toFixed(1)} %)
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Comparisons (SEO Links) -->
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <h2>Популярные сравнения 1-на-1</h2>
+        <p class="section-sub">Готовые разборы пар с точными ценами DNS, тестами и вердиктом</p>
+      </div>
+      <a href="/compare/" class="btn btn-secondary btn-sm">Выбрать любую пару →</a>
+    </div>
+
+    <div class="pairs-grid">
+      {popularGpuPairs.slice(0, 8).map(([aId, bId]) => {
+        const a = gpuMap.get(aId);
+        const b = gpuMap.get(bId);
+        if (!a || !b) return null;
+        return (
+          <a href={`/compare/${a.slug}-vs-${b.slug}/`} class="pair-pill">
+            <span class="badge badge-muted">GPU</span>
+            <span><strong>{a.shortName}</strong> vs <strong>{b.shortName}</strong></span>
+          </a>
+        );
+      })}
+      {popularCpuPairs.slice(0, 4).map(([aId, bId]) => {
+        const a = cpuMap.get(aId);
+        const b = cpuMap.get(bId);
+        if (!a || !b) return null;
+        return (
+          <a href={`/compare/${a.slug}-vs-${b.slug}/`} class="pair-pill">
+            <span class="badge badge-cyan">CPU</span>
+            <span><strong>{a.shortName}</strong> vs <strong>{b.shortName}</strong></span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- 3 Live DNS PC Builds -->
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <h2>3 сбалансированные сборки ПК в DNS</h2>
+        <p class="section-sub"><em>Цены DNS актуальны на {meta.pricesDate}, все ключевые позиции в наличии (могут меняться).</em></p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      {builds.map((b) => {
+        const total = b.parts.reduce((s, p) => s + p.price, 0);
+        return (
+          <div class="card build-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+              <span class="badge badge-cyan">{b.platform}</span>
+              <span class="badge badge-muted">{b.targetResolution}</span>
+            </div>
+            <h3>{b.title}</h3>
+            <div class="mono build-total">{formatRub(total)}</div>
+            <ul class="build-parts">
+              {b.parts.map((p) => (
+                <li>
+                  <span class="part-role">{p.role}</span>
+                  <span class="part-name">{p.name}</span>
+                  <span class="mono part-price">{formatRub(p.price)}</span>
+                </li>
+              ))}
+            </ul>
+            <p class="build-note">{b.note}</p>
+            <div style="display: flex; gap: 8px; margin-top: auto; padding-top: 12px;">
+              <a href={`/calculator/?cpu=${b.cpuId}&gpu=${b.gpuId}`} class="btn btn-secondary btn-sm" style="flex: 1;">
+                Открыть в калькуляторе
+              </a>
+              {b.dzenArticle && (
+                <a href={b.dzenArticle} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                  Разбор ↗
+                </a>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById('quick-compare-go');
+      var selA = document.getElementById('quick-gpu-a');
+      var selB = document.getElementById('quick-gpu-b');
+      if (btn && selA && selB) {
+        btn.addEventListener('click', function () {
+          var a = selA.value;
+          var b = selB.value;
+          if (a === b) {
+            window.location.href = '/gpu/' + a + '/';
+            return;
+          }
+          window.location.href = '/compare/?type=gpu&a=' + encodeURIComponent(a) + '&b=' + encodeURIComponent(b);
+        });
+      }
+    })();
+  </script>
+</Layout>
+
+<style>
+  .hero-card {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 24px;
+    align-items: center;
+    padding: 28px;
+    border-radius: 18px;
+    background:
+      radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 45%),
+      radial-gradient(circle at 10% 95%, color-mix(in srgb, var(--cyan) 12%, transparent), transparent 45%),
+      var(--bg-card);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow);
+  }
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .hero-compare {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .hero-compare-title {
+    font-weight: 800;
+    font-size: 0.96rem;
+    margin-bottom: 12px;
+  }
+  .hero-selects {
+    display: grid;
+    gap: 10px;
+  }
+  .hero-selects label {
+    display: grid;
+    gap: 4px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .hero-selects select {
+    width: 100%;
+  }
+  .hero-mini-note {
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  .tool-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .tool-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .tool-card p {
+    margin: 0;
+    font-size: 0.87rem;
+    color: var(--text-muted);
+  }
+
+  .mini-list {
+    display: grid;
+    gap: 8px;
+  }
+  .mini-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    transition: border-color 0.15s;
+  }
+  .mini-row:hover {
+    border-color: var(--accent);
+  }
+  .delta-up { color: var(--rose) !important; font-weight: 700; }
+  .delta-down { color: var(--accent) !important; font-weight: 700; }
+
+  .pairs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 10px;
+  }
+  .pair-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    font-size: 0.88rem;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .pair-pill:hover {
+    border-color: var(--accent);
+    background: var(--bg-hover);
+  }
+
+  .build-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .build-total {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 2px 0 12px;
+  }
+  .build-parts {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  .build-parts li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 10px;
+    font-size: 0.84rem;
+  }
+  .part-role {
+    grid-column: 1 / -1;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-dim);
+  }
+  .part-name {
+    color: var(--text);
+  }
+  .part-price {
+    color: var(--text-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .build-note {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .hero-card {
+      grid-template-columns: 1fr;
+      padding: 20px;
+    }
+  }
+</style>

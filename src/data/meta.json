@@ -1,0 +1,30 @@
+{
+  "brand": "IT 3D",
+  "tagline": "Честные рейтинги, сравнения и калькулятор апгрейда ПК по живым ценам DNS",
+  "pricesDate": "18.12.2026",
+  "pricesSource": "DNS (живой каталог, цены могут меняться в зависимости от города)",
+  "dzenUrl": "https://dzen.ru/it3d",
+  "telegramUrl": null,
+  "sources": [
+    {
+      "name": "Tom's Hardware GPU Benchmarks Hierarchy",
+      "date": "18.11.2026",
+      "note": "Сводный растр Ultra без апскейла на Ryzen 7 9800X3D (1080p / 1440p / 4K)"
+    },
+    {
+      "name": "TechSpot / Hardware Unboxed #3193 и #3206",
+      "date": "06.11.2026 и 09.12.2026",
+      "note": "Масштабирование CPU (AM4 vs AM5, PCIe 3.0/4.0/5.0) и 8 vs 16 ГБ видеопамяти"
+    },
+    {
+      "name": "ComputerBase и GameGPU",
+      "date": "окт–нояб 2026",
+      "note": "Игровые замеры в новинках на Unreal Engine 5 и трассировке лучей"
+    },
+    {
+      "name": "Blender Open Data",
+      "date": "дек 2026",
+      "note": "Медианные баллы рендера Cycles (OptiX / HIP)"
+    }
+  ]
+}

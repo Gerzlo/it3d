@@ -1,0 +1,292 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { gpus, cpus, meta, formatRub } from '../../lib/hardware';
+---
+
+<Layout
+  title="Калькулятор апгрейда ПК, совместимости и блока питания"
+  description="Проверьте, потянет ли ваш процессор и блок питания новую видеокарту RTX 5060, RX 9060 XT или RTX 5070: упор в CPU, PCIe 3.0, 8 ГБ VRAM и смета по ценам DNS."
+  active="calculator"
+>
+  <div class="page-head">
+    <div class="page-eyebrow">Интерактивная проверка ПК · цены DNS на {meta.pricesDate}</div>
+    <h1>Калькулятор апгрейда и блока питания ПК</h1>
+    <p class="lead">
+      Укажите комплектующие вашего ПК и желаемую видеокарту — сразу получите честную проверку:
+      упрётся ли карта в процессор, выдержит ли старый блок питания, нет ли ловушки PCIe 3.0 x8
+      и во сколько реально обойдётся апгрейд в DNS.
+    </p>
+  </div>
+
+  <div class="grid-2" style="align-items: start;">
+    <div class="card">
+      <h2>Параметры вашего ПК</h2>
+      <div class="calc-form">
+        <label>
+          <span>Ваш процессор (или планируемый)</span>
+          <select id="calc-cpu">
+            {cpus.map((c) => (
+              <option value={c.slug} selected={c.slug === 'ryzen-5-5600'}>
+                {c.name} ({c.socket}, PCIe {c.pcieVersion})
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          <span>Видеокарта, которую хотите поставить</span>
+          <select id="calc-gpu">
+            {gpus.map((g) => (
+              <option value={g.slug} selected={g.slug === 'rx-9060-xt-16gb'}>
+                {g.name}{g.dns.price ? ` · ${formatRub(g.dns.price)}` : ' (старая)'}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          <span>Текущая видеокарта (необязательно — для расчёта прироста)</span>
+          <select id="calc-old-gpu">
+            <option value="">Не указывать (новая сборка / просто проверка)</option>
+            {gpus.map((g) => (
+              <option value={g.slug} selected={g.slug === 'gtx-1660-super-6gb'}>
+                {g.name} ({g.vram} ГБ)
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div class="grid-2" style="gap: 10px;">
+          <label>
+            <span>Разрешение монитора</span>
+            <select id="calc-res">
+              <option value="fhd" selected>1080p (Full HD)</option>
+              <option value="qhd">1440p (2K)</option>
+              <option value="uhd">4K (2160p)</option>
+            </select>
+          </label>
+          <label>
+            <span>Герцовка экрана</span>
+            <select id="calc-hz">
+              <option value="75">60–75 Гц</option>
+              <option value="180" selected>144–180 Гц</option>
+              <option value="240">240+ Гц (киберспорт)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid-2" style="gap: 10px;">
+          <label>
+            <span>Мощность вашего БП (по линии +12 В)</span>
+            <select id="calc-psu">
+              <option value="350">300–400 Вт (офисный / без 8-pin)</option>
+              <option value="500">500 Вт</option>
+              <option value="600" selected>550–600 Вт</option>
+              <option value="650">650 Вт</option>
+              <option value="750">750 Вт</option>
+              <option value="850">850+ Вт (ATX 3.0/3.1)</option>
+            </select>
+          </label>
+          <label>
+            <span>Материнская плата (слот PCIe)</span>
+            <select id="calc-pcie">
+              <option value="auto" selected>Определить по процессору</option>
+              <option value="3.0">Старая плата PCIe 3.0 (B450 / A520 / H310)</option>
+              <option value="4.0">Современная PCIe 4.0 / 5.0 (B550 / B650 / B760)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div id="calc-output" style="display: grid; gap: 14px;"></div>
+  </div>
+
+  <script id="calc-data" type="application/json" set:html={JSON.stringify({ gpus, cpus, pricesDate: meta.pricesDate })} />
+  <script is:inline>
+    (function () {
+      var data = JSON.parse(document.getElementById('calc-data').textContent);
+      var params = new URLSearchParams(window.location.search);
+
+      var selCpu = document.getElementById('calc-cpu');
+      var selGpu = document.getElementById('calc-gpu');
+      var selOldGpu = document.getElementById('calc-old-gpu');
+      var selRes = document.getElementById('calc-res');
+      var selHz = document.getElementById('calc-hz');
+      var selPsu = document.getElementById('calc-psu');
+      var selPcie = document.getElementById('calc-pcie');
+      var out = document.getElementById('calc-output');
+
+      if (params.get('cpu') && data.cpus.some(function (x) { return x.slug === params.get('cpu'); })) selCpu.value = params.get('cpu');
+      if (params.get('gpu') && data.gpus.some(function (x) { return x.slug === params.get('gpu'); })) selGpu.value = params.get('gpu');
+
+      function fmtRub(n) {
+        if (!n) return '—';
+        return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + '\u00A0₽';
+      }
+
+      function compute() {
+        var cpu = data.cpus.find(function (x) { return x.slug === selCpu.value; }) || data.cpus[0];
+        var gpu = data.gpus.find(function (x) { return x.slug === selGpu.value; }) || data.gpus[0];
+        var oldGpu = selOldGpu.value ? data.gpus.find(function (x) { return x.slug === selOldGpu.value; }) : null;
+        var res = selRes.value;
+        var hz = Number(selHz.value);
+        var psuW = Number(selPsu.value);
+        var effectivePcie = selPcie.value === 'auto' ? cpu.pcieVersion : selPcie.value;
+
+        // 1. Баланс CPU + GPU (честный инженерный ориентир, не фейковый FPS до десятых)
+        var rawFps = gpu.fps[res];
+        var cpuFactor = 1.0;
+        var balanceStatus = 'good';
+        var balanceTitle = 'Отличный баланс процессора и видеокарты';
+        var balanceDesc = cpu.shortName + ' уверенно нагружает ' + gpu.shortName + ' в выбранном разрешении.';
+
+        // В 1080p упор в CPU максимален; в 1440p и 4K упор смещается на GPU (TechSpot #3193 / #3206)
+        var resTolerance = res === 'fhd' ? 1.0 : (res === 'qhd' ? 1.28 : 1.58);
+        var cpuCeiling = cpu.maxRecommendedGpuFhd * resTolerance;
+        if (gpu.fps.fhd > cpuCeiling) {
+          var ratio = cpuCeiling / gpu.fps.fhd;
+          cpuFactor = Math.max(0.62, Math.min(0.95, ratio));
+          if (cpuFactor < 0.78) {
+            balanceStatus = 'bad';
+            balanceTitle = 'Сильный упор в процессор (' + cpu.shortName + ')';
+            balanceDesc = 'В ' + (res === 'fhd' ? '1080p' : res === 'qhd' ? '1440p' : '4K') + ' ваш ' + cpu.shortName + ' будет заметно тормозить ' + gpu.shortName + ' (потеря до ~' + Math.round((1 - cpuFactor) * 100) + ' % от стендовых обзоров на 9800X3D). Разумнее взять карту попроще или запланировать апгрейд CPU.';
+          } else {
+            balanceStatus = 'warn';
+            balanceTitle = 'Лёгкий упор в процессор в CPU-тяжёлых играх';
+            balanceDesc = 'В большинстве сюжетных игр связка отработает хорошо, но в открытых мирах (Stalker 2, Hogwarts Legacy, CS2) процессор ' + cpu.shortName + ' срежет ~' + Math.round((1 - cpuFactor) * 100) + ' % от максимума обзоров.';
+          }
+        }
+
+        // Поправка на PCIe 3.0 + 8 линий PCIe + 8 ГБ VRAM
+        var pcieRisk = effectivePcie === '3.0' && gpu.pcieLanes === 8 && gpu.vram <= 8;
+        var estLow = Math.round(rawFps * cpuFactor * (pcieRisk ? 0.80 : 0.90));
+        var estHigh = Math.round(rawFps * cpuFactor * 1.02);
+
+        // 2. Проверка БП
+        var estSystemPower = gpu.tdp + cpu.tdp + 85;
+        var psuOk = psuW >= gpu.recommendedPsu;
+        var needPsuCost = 0;
+        var psuClass = 'good';
+        var psuTitle = 'Вашего БП (' + psuW + ' Вт) достаточно';
+        var psuDesc = 'Расчётное пиковое потребление всего ПК ~' + estSystemPower + ' Вт. Рекомендуемый минимум для ' + gpu.shortName + ' — от ' + gpu.recommendedPsu + ' Вт (' + gpu.connector + ').';
+
+        if (!psuOk) {
+          psuClass = 'bad';
+          needPsuCost = gpu.recommendedPsu >= 750 ? 8399 : 5199;
+          psuTitle = 'Блок питания нужно менять (нужно от ' + gpu.recommendedPsu + ' Вт)';
+          psuDesc = 'Текущие ' + psuW + ' Вт ниже безопасного порога для ' + gpu.shortName + ' (TDP ' + gpu.tdp + ' Вт, разъём ' + gpu.connector + '). Заложите в бюджет ' + (gpu.recommendedPsu >= 750 ? 'БП 750–850 Вт ATX 3.1 (~8 400 ₽)' : 'БП 650 Вт уровня MSI MAG A650BN (~5 200 ₽)') + '.';
+        } else if (gpu.connector.indexOf('12V-2x6') !== -1 && psuW < 850) {
+          psuClass = 'warn';
+          psuTitle = 'Мощности хватает, но проверьте кабель 12V-2x6';
+          psuDesc = 'У ' + gpu.shortName + ' разъём 12V-2x6 (16-pin). Если на вашем БП его нет, подключайте комплектный переходник строго от ДВУХ отдельных кабелей 8-pin, а не сдвоенным хвостом.';
+        } else if (psuW <= 400 && gpu.connector.indexOf('Без доп') === -1) {
+          psuClass = 'bad';
+          needPsuCost = 5199;
+          psuTitle = 'Проверьте наличие кабеля 8-pin PCIe';
+          psuDesc = 'В офисных БП на 300–400 Вт часто нет кабеля 8-pin. Без замены БП встанет только RTX 3050 6 ГБ.';
+        }
+
+        // 3. Подводные камни и чеклист проверок на своём ПК
+        var checks = [];
+        if (pcieRisk) {
+          checks.push('⚠️ <strong>Ловушка PCIe 3.0 + x8:</strong> ' + gpu.shortName + ' имеет только 8 линий PCIe и ' + gpu.vram + ' ГБ памяти. На PCIe 3.0 при переполнении буфера просадки 1% low будут жёсткими — для старой платы безопаснее карта с шиной x16 (например, RX 9060 XT 16 ГБ или RTX 3060 12 ГБ).');
+        }
+        if (gpu.vram <= 8 && res !== 'fhd') {
+          checks.push('⚠️ <strong>Порог 8 ГБ VRAM в ' + (res === 'qhd' ? '1440p' : '4K') + ':</strong> для экранов выше Full HD в свежих играх на Unreal Engine 5 рекомендуется минимум 12–16 ГБ видеопамяти.');
+        }
+        if (hz >= 144) {
+          checks.push('🖥️ <strong>Монитор ' + hz + ' Гц:</strong> подключайте строго через кабель <strong>DisplayPort 1.4</strong> — многие 2K-мониторы режут HDMI до 120–144 Гц.');
+        }
+        if (gpu.lengthMm >= 260) {
+          checks.push('📏 <strong>Замерьте корпус рулеткой:</strong> типовая длина ' + gpu.shortName + ' от ~' + gpu.lengthMm + ' мм (убедитесь, что карта не упрётся в передние вентиляторы или корзину дисков).');
+        }
+        if (cpu.socket === 'AM4' && cpu.gamingIndex < 60) {
+          checks.push('💡 <strong>Выгодный апгрейд CPU без смены платы:</strong> на ваш сокет AM4 можно поставить <strong>Ryzen 5 5600</strong> (11 299 ₽) или <strong>Ryzen 7 5700X</strong> (15 499 ₽) после обновления BIOS — это дешевле переезда на AM5 в 5 раз.');
+        }
+        if (checks.length === 0) {
+          checks.push('✅ Явных конфликтов совместимости по CPU, шине PCIe и памяти не найдено. Перед покупкой сверьте длину карты в миллиметрах и включите XMP/EXPO и Resizable BAR в BIOS.');
+        }
+
+        // 4. Прирост от старой карты + бюджет
+        var upgradeHtml = '';
+        if (oldGpu && oldGpu.id !== gpu.id) {
+          var mult = gpu.fps[res] / Math.max(oldGpu.fps[res], 1);
+          var pctGain = (mult - 1) * 100;
+          upgradeHtml =
+            '<div class="callout ' + (mult >= 1.5 ? '' : 'warn') + '">' +
+              '<strong>Прирост относительно вашей ' + oldGpu.shortName + ':</strong> ' +
+              (mult >= 1.05
+                ? 'видеокарта мощнее в <strong class="mono">×' + mult.toFixed(2) + '</strong> (+' + Math.round(pctGain) + ' % по чистому GPU). ' + (mult < 1.35 ? 'Прирост скромный — стоит подумать, окупает ли он покупку.' : 'Это ощутимый скачок уровня графики.')
+                : 'выбранная карта не быстрее вашей текущей ' + oldGpu.shortName + '!') +
+            '</div>';
+        }
+
+        var totalBudget = (gpu.dns.price || 0) + needPsuCost;
+        var budgetHtml = gpu.dns.price
+          ? '<div class="card">' +
+              '<h3 style="margin-bottom:8px;">Ориентировочная смета в DNS (' + data.pricesDate + ')</h3>' +
+              '<div style="display:grid;gap:6px;font-size:0.9rem;">' +
+                '<div style="display:flex;justify-content:space-between;"><span>' + gpu.dns.model + '</span><strong class="mono">' + fmtRub(gpu.dns.price) + '</strong></div>' +
+                (needPsuCost ? '<div style="display:flex;justify-content:space-between;color:var(--amber);"><span>Новый блок питания от ' + gpu.recommendedPsu + ' Вт</span><strong class="mono">~' + fmtRub(needPsuCost) + '</strong></div>' : '') +
+                '<div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border);font-size:1.05rem;"><strong>Итого</strong><strong class="mono" style="color:var(--accent);">' + fmtRub(totalBudget) + '</strong></div>' +
+              '</div>' +
+              '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">' +
+                '<a href="/gpu/' + gpu.slug + '/" class="btn btn-secondary btn-sm">Карточка ' + gpu.shortName + '</a>' +
+                '<a href="/compare/?type=gpu&a=' + (oldGpu ? oldGpu.slug : 'rtx-5060-8gb') + '&b=' + gpu.slug + '" class="btn btn-secondary btn-sm">Сравнить 1-на-1</a>' +
+              '</div>' +
+            '</div>'
+          : '';
+
+        out.innerHTML =
+          '<div class="card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">' +
+              '<span class="badge ' + (balanceStatus === 'good' ? 'badge-good' : balanceStatus === 'warn' ? 'badge-warn' : 'badge-bad') + '">Баланс CPU + GPU</span>' +
+              '<span class="mono" style="font-size:0.84rem;color:var(--text-muted);">Расчётный коридор в ' + (res === 'fhd' ? '1080p' : res === 'qhd' ? '1440p' : '4K') + ' Ultra</span>' +
+            '</div>' +
+            '<div class="mono" style="font-size:1.85rem;font-weight:800;color:var(--accent);margin-bottom:6px;">~' + estLow + '–' + estHigh + ' FPS</div>' +
+            '<h3 style="margin-bottom:4px;">' + balanceTitle + '</h3>' +
+            '<p style="margin:0;font-size:0.88rem;color:var(--text-muted);">' + balanceDesc + '</p>' +
+            '<p style="margin:8px 0 0;font-size:0.78rem;color:var(--text-dim);">Ориентир рассчитан от замеров Tom\'s Hardware (стенд 9800X3D) с поправкой на ваш CPU (' + cpu.shortName + ') и шину PCIe ' + effectivePcie + '.</p>' +
+          '</div>' +
+          upgradeHtml +
+          '<div class="card">' +
+            '<span class="badge ' + (psuClass === 'good' ? 'badge-good' : psuClass === 'warn' ? 'badge-warn' : 'badge-bad') + '" style="margin-bottom:8px;">Блок питания и разъёмы</span>' +
+            '<h3 style="margin-bottom:4px;">' + psuTitle + '</h3>' +
+            '<p style="margin:0;font-size:0.88rem;color:var(--text-muted);">' + psuDesc + '</p>' +
+          '</div>' +
+          '<div class="card">' +
+            '<h3 style="margin-bottom:10px;">Что проверить в своём ПК перед покупкой</h3>' +
+            '<ul style="margin:0;padding-left:18px;display:grid;gap:8px;font-size:0.88rem;color:var(--text-muted);">' +
+              checks.map(function (c) { return '<li>' + c + '</li>'; }).join('') +
+            '</ul>' +
+          '</div>' +
+          budgetHtml;
+      }
+
+      [selCpu, selGpu, selOldGpu, selRes, selHz, selPsu, selPcie].forEach(function (el) {
+        el.addEventListener('change', compute);
+      });
+      compute();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .calc-form {
+    display: grid;
+    gap: 14px;
+  }
+  .calc-form label {
+    display: grid;
+    gap: 5px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .calc-form select {
+    width: 100%;
+  }
+</style>

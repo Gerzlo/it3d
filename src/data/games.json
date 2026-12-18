@@ -1,0 +1,155 @@
+[
+  {
+    "id": "cyberpunk-2077",
+    "name": "Cyberpunk 2077",
+    "genre": "RPG / открытый мир",
+    "engine": "REDengine 4",
+    "vramHeavy": true,
+    "cpuHeavy": true,
+    "source": "Digital Razor / TechSpot / ComputerBase (2026)",
+    "settingsNote": "1080p / 1440p Высокие–Ultra, чистый растр без трассировки пути и без генерации кадров",
+    "warning": "С трассировкой пути (Path Tracing) и DLSS 4 карты NVIDIA уходят далеко вперёд, но в 1440p требуется от 12 ГБ VRAM.",
+    "results": [
+      { "gpuId": "rtx-5080-16gb", "fhd": 164, "qhd": 124, "uhd": 72 },
+      { "gpuId": "rtx-5070-ti-16gb", "fhd": 148, "qhd": 111, "uhd": 63 },
+      { "gpuId": "rx-9070-xt-16gb", "fhd": 146, "qhd": 109, "uhd": 60 },
+      { "gpuId": "rtx-5070-12gb", "fhd": 124, "qhd": 87, "uhd": 49 },
+      { "gpuId": "rtx-5060-ti-16gb", "fhd": 108, "qhd": 73, "uhd": 39 },
+      { "gpuId": "rx-9060-xt-16gb", "fhd": 104, "qhd": 69, "uhd": 36 },
+      { "gpuId": "rtx-5060-8gb", "fhd": 102, "qhd": 64, "uhd": 31 },
+      { "gpuId": "rtx-5050-8gb", "fhd": 78, "qhd": 49, "uhd": 24 },
+      { "gpuId": "rtx-3060-12gb", "fhd": 69, "qhd": 45, "uhd": 23 },
+      { "gpuId": "rtx-3050-6gb", "fhd": 44, "qhd": 27, "uhd": 13 }
+    ]
+  },
+  {
+    "id": "phantom-blade-zero",
+    "name": "Phantom Blade Zero",
+    "genre": "Экшен (UE 5.7)",
+    "engine": "Unreal Engine 5.7",
+    "vramHeavy": true,
+    "cpuHeavy": false,
+    "source": "GameGPU (29.10.2026, 1080p Ultra натив) и ComputerBase (28.10.2026, 1440p Ultra с DLSS/FSR Performance)",
+    "settingsNote": "1080p: чистый натив Ultra; 1440p: Ultra + апскейл Performance без RT (Ryzen 7 9800X3D)",
+    "warning": "Свежий бенчмарк на Unreal Engine 5.7: в 1440p с апскейлом RX 9060 XT 16 ГБ (67,3 FPS) вплотную догоняет RTX 5070 12 ГБ (68,8 FPS)!",
+    "results": [
+      { "gpuId": "rtx-5080-16gb", "fhd": 98, "qhd": 92, "uhd": 54 },
+      { "gpuId": "rtx-5070-ti-16gb", "fhd": 86, "qhd": 85, "uhd": 48 },
+      { "gpuId": "rx-9070-xt-16gb", "fhd": 84, "qhd": 83, "uhd": 46 },
+      { "gpuId": "rtx-5070-12gb", "fhd": 72, "qhd": 69, "uhd": 38 },
+      { "gpuId": "rtx-5060-ti-16gb", "fhd": 56, "qhd": 55, "uhd": 31 },
+      { "gpuId": "rx-9060-xt-16gb", "fhd": 47, "qhd": 67, "uhd": 34 },
+      { "gpuId": "rtx-5060-8gb", "fhd": 44, "qhd": 45, "uhd": 22 },
+      { "gpuId": "rtx-3060-12gb", "fhd": 40, "qhd": 36, "uhd": 18 }
+    ]
+  },
+  {
+    "id": "cs2",
+    "name": "Counter-Strike 2",
+    "genre": "Киберспорт / шутер",
+    "engine": "Source 2",
+    "vramHeavy": false,
+    "cpuHeavy": true,
+    "source": "Digital Razor (2026) и замеры CPU-масштабирования (Ryzen 7 9800X3D)",
+    "settingsNote": "1080p / 1440p Высокие настройки. Внимание: реальный FPS сильно зависит от процессора!",
+    "warning": "На старом процессоре (Ryzen 5 3600 / i5-10400F) даже RTX 5070 упрётся в 120–170 FPS. Для 240–360 Гц решают кэш L3 (7800X3D / 9800X3D) и быстрая ОЗУ.",
+    "results": [
+      { "gpuId": "rtx-5080-16gb", "fhd": 420, "qhd": 340, "uhd": 215 },
+      { "gpuId": "rtx-5070-ti-16gb", "fhd": 395, "qhd": 310, "uhd": 195 },
+      { "gpuId": "rx-9070-xt-16gb", "fhd": 380, "qhd": 295, "uhd": 185 },
+      { "gpuId": "rtx-5070-12gb", "fhd": 355, "qhd": 265, "uhd": 160 },
+      { "gpuId": "rtx-5060-ti-16gb", "fhd": 310, "qhd": 225, "uhd": 130 },
+      { "gpuId": "rx-9060-xt-16gb", "fhd": 295, "qhd": 210, "uhd": 122 },
+      { "gpuId": "rtx-5060-8gb", "fhd": 280, "qhd": 198, "uhd": 114 },
+      { "gpuId": "rtx-5050-8gb", "fhd": 225, "qhd": 158, "uhd": 88 },
+      { "gpuId": "rtx-3060-12gb", "fhd": 205, "qhd": 142, "uhd": 79 },
+      { "gpuId": "rtx-3050-6gb", "fhd": 135, "qhd": 92, "uhd": 50 }
+    ]
+  },
+  {
+    "id": "tlou-part-2",
+    "name": "The Last of Us Part II",
+    "genre": "Сюжетный экшен",
+    "engine": "Naughty Dog Engine",
+    "vramHeavy": true,
+    "cpuHeavy": true,
+    "source": "TechSpot / Hardware Unboxed (тест 8 vs 16 ГБ VRAM)",
+    "settingsNote": "1080p / 1440p Ultra с качественным апскейлом (FSR/DLSS Quality)",
+    "warning": "Главный тест нехватки 8 ГБ: в 1440p Ultra версия RX 9060 XT 16 ГБ (84 FPS) обходит 8-гиговую версию на +22 % по среднему и до +37 % по 1% low!",
+    "results": [
+      { "gpuId": "rtx-5080-16gb", "fhd": 156, "qhd": 136, "uhd": 88 },
+      { "gpuId": "rtx-5070-ti-16gb", "fhd": 142, "qhd": 124, "uhd": 78 },
+      { "gpuId": "rx-9070-xt-16gb", "fhd": 140, "qhd": 122, "uhd": 75 },
+      { "gpuId": "rtx-5070-12gb", "fhd": 128, "qhd": 106, "uhd": 63 },
+      { "gpuId": "rtx-5060-ti-16gb", "fhd": 112, "qhd": 88, "uhd": 51 },
+      { "gpuId": "rx-9060-xt-16gb", "fhd": 108, "qhd": 84, "uhd": 48 },
+      { "gpuId": "rx-9060-xt-8gb", "fhd": 92, "qhd": 69, "uhd": 33 },
+      { "gpuId": "rtx-5060-8gb", "fhd": 86, "qhd": 61, "uhd": 28 },
+      { "gpuId": "rtx-3060-12gb", "fhd": 71, "qhd": 52, "uhd": 29 }
+    ]
+  },
+  {
+    "id": "cod-mw4",
+    "name": "Call of Duty: MW4",
+    "genre": "Шутер",
+    "engine": "IW Engine",
+    "vramHeavy": true,
+    "cpuHeavy": true,
+    "source": "GameGPU (19.10.2026, 1080p Extreme) и PCGH (24.10.2026, 1440p/4K натив)",
+    "settingsNote": "Максимальный пресет Extreme без апскейла (самый тяжёлый режим)",
+    "warning": "По замерам PCGH от 24.10.2026, в нативном 4K без апскейла RTX 5070 12 ГБ опускается до 26,8 FPS (47,2 FPS в 1440p) — здесь нужен DLSS.",
+    "results": [
+      { "gpuId": "rtx-5080-16gb", "fhd": 132, "qhd": 69, "uhd": 41 },
+      { "gpuId": "rtx-5070-ti-16gb", "fhd": 116, "qhd": 61, "uhd": 36 },
+      { "gpuId": "rx-9070-xt-16gb", "fhd": 118, "qhd": 62, "uhd": 35 },
+      { "gpuId": "rtx-5070-12gb", "fhd": 95, "qhd": 47, "uhd": 27 },
+      { "gpuId": "rtx-5060-ti-16gb", "fhd": 73, "qhd": 38, "uhd": 21 },
+      { "gpuId": "rx-9060-xt-16gb", "fhd": 69, "qhd": 37, "uhd": 20 },
+      { "gpuId": "rtx-5060-8gb", "fhd": 62, "qhd": 32, "uhd": 16 },
+      { "gpuId": "rtx-3060-12gb", "fhd": 42, "qhd": 24, "uhd": 13 }
+    ]
+  },
+  {
+    "id": "stalker-2",
+    "name": "S.T.A.L.K.E.R. 2",
+    "genre": "Шутер / открытый мир (UE 5)",
+    "engine": "Unreal Engine 5",
+    "vramHeavy": true,
+    "cpuHeavy": true,
+    "source": "TechSpot #3193 (06.11.2026) и ComputerBase",
+    "settingsNote": "1080p / 1440p Высокие–Эпические настройки, чистый растр",
+    "warning": "Критически нагружает процессор в лагерях: по TechSpot #3193, на Ryzen 5 5600 упор в CPU наступает уже около 75–78 FPS независимо от видеокарты.",
+    "results": [
+      { "gpuId": "rtx-5080-16gb", "fhd": 124, "qhd": 98, "uhd": 60 },
+      { "gpuId": "rtx-5070-ti-16gb", "fhd": 112, "qhd": 87, "uhd": 53 },
+      { "gpuId": "rx-9070-xt-16gb", "fhd": 109, "qhd": 85, "uhd": 51 },
+      { "gpuId": "rtx-5070-12gb", "fhd": 94, "qhd": 71, "uhd": 42 },
+      { "gpuId": "rtx-5060-ti-16gb", "fhd": 76, "qhd": 56, "uhd": 32 },
+      { "gpuId": "rx-9060-xt-16gb", "fhd": 74, "qhd": 54, "uhd": 30 },
+      { "gpuId": "rtx-5060-8gb", "fhd": 68, "qhd": 46, "uhd": 23 },
+      { "gpuId": "rtx-3060-12gb", "fhd": 48, "qhd": 33, "uhd": 18 }
+    ]
+  },
+  {
+    "id": "hogwarts-legacy",
+    "name": "Hogwarts Legacy",
+    "genre": "RPG / открытый мир",
+    "engine": "Unreal Engine 4",
+    "vramHeavy": true,
+    "cpuHeavy": true,
+    "source": "TechSpot / Hardware Unboxed #3193 (06.11.2026)",
+    "settingsNote": "1080p / 1440p Ultra без RT (прямые замеры масштабирования по CPU)",
+    "warning": "Показательный тест драйвера NVIDIA: на Ryzen 7 9800X3D RTX 5060 даёт 99 FPS, а на бюджетном Ryzen 5 5500 падает до 60 FPS (−39 %)!",
+    "results": [
+      { "gpuId": "rtx-5080-16gb", "fhd": 152, "qhd": 132, "uhd": 84 },
+      { "gpuId": "rtx-5070-ti-16gb", "fhd": 141, "qhd": 120, "uhd": 74 },
+      { "gpuId": "rx-9070-xt-16gb", "fhd": 138, "qhd": 116, "uhd": 71 },
+      { "gpuId": "rtx-5070-12gb", "fhd": 122, "qhd": 98, "uhd": 59 },
+      { "gpuId": "rtx-5060-ti-16gb", "fhd": 108, "qhd": 81, "uhd": 46 },
+      { "gpuId": "rx-9060-xt-16gb", "fhd": 104, "qhd": 78, "uhd": 43 },
+      { "gpuId": "rtx-5060-8gb", "fhd": 99, "qhd": 68, "uhd": 35 },
+      { "gpuId": "rtx-5050-8gb", "fhd": 76, "qhd": 52, "uhd": 26 },
+      { "gpuId": "rtx-3060-12gb", "fhd": 68, "qhd": 48, "uhd": 25 }
+    ]
+  }
+]

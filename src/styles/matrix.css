@@ -41,7 +41,7 @@
 .matrix a:hover, .matrix a[target] { text-decoration: underline; }
 .matrix a[target] { text-decoration-color: var(--border-strong); }
 .matrix a[target]::after { content: ' ↗'; font-size: .8em; }
-.matrix .note a::after { display: none; }
+.matrix .note a::after, .matrix .matrix-title a::after { display:none; }
 .matrix .note { border: 0; font-size: .87rem; font-weight: 410; color: var(--text-muted); }
 .matrix td.matrix-title { padding: 30px 0 12px; }
 .matrix-title > div { justify-content: space-between; flex-wrap: wrap; gap: 12px; }
@@ -96,4 +96,78 @@
   .matrix th { font-size: .76rem; }
   #names .choose-model { padding-inline: 1px; font-size: .76rem; }
   .matrix th, .matrix td { padding-inline: 3px; }
+}
+
+
+/* Сравнение на первом экране */
+.hero {
+  position: relative;
+  color: #fff;
+  isolation: isolate;
+  padding-top: 30px;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: radial-gradient(ellipse 29% 160% at 72% 45%, #0a5578, transparent 100%),var(--navy);
+  box-shadow: 0 0 0 100vmax var(--navy);
+  clip-path: inset(0 -100vmax);
+}
+.hero h1 { font-size:clamp(1.65rem,3vw,2.25rem); letter-spacing:-.037em; font-weight:610; margin:0 0 18px; }
+.blueprint { position:absolute; z-index:-1; right:3%; width:30%; top:0; bottom:0; overflow:hidden; }
+.blueprint svg { height:100%; width:100%; }
+#cmp-type { display:flex; gap:30px; }
+#cmp-type .seg-btn {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:#c0d2df;
+  border-bottom:3px solid transparent;
+  background:none;
+  font-weight:510;
+  font-size:1.04rem;
+  padding:0 0 12px;
+  border-radius:0;
+  flex:none;
+}
+#cmp-type button.active { color:white; border-color:var(--sky); }
+#cmp-type .active svg, #cmp-type button:hover { color:var(--sky); }
+.cmp-tools { gap:22px; margin:13px 0; }
+#jump, .more-games { background:none; border:0; cursor:pointer; padding:0; min-height:40px; }
+.more-games { font-size:.92rem; color:var(--accent); font-weight:570; }
+#names .choose-model { background:var(--bg-input); border-color:var(--border-strong); min-height:46px; padding: 9px 14px; }
+#names th { padding:10px 6px; }
+#names th:last-child { padding-right:10px; }
+#names .choose-model:hover { border-color:var(--accent); }
+.matrix .matrix-title { scroll-margin-top:114px; }
+.matrix-title a { font-size:.86rem; font-weight:450; }
+.matrix thead { box-shadow:0 1px 0 var(--border); }
+.matrix thead th:first-child { padding-left:8px; }
+.matrix tr:has(ul) th { padding-left:10px; }
+.matrix td, .matrix th { padding-block:12px; }
+.matrix thead tr:first-child > td { padding:0; }
+.matrix:not(.only-changes) tbody tr:has(th):nth-child(2n):not(:has(ul)) {background:color-mix(in srgb,var(--bg-elevated) 42%,transparent);}
+@media(max-width:780px){
+  .hero { padding-top:20px; }
+  .hero::before { background:radial-gradient(ellipse 42% 85% at 64% 55%,#0a4868,transparent 86%),var(--navy); }
+  .hero h1 { max-width:66%; font-size:clamp(1.4rem,6.2vw,1.8rem); margin-bottom:13px; }
+  .blueprint { width:min(38%,175px); right:0; }
+  .blueprint svg { height:auto; margin:8px 0 0; }
+  #cmp-type { width:auto; gap:20px; }
+  #cmp-type .seg-btn { font-size:.92rem; padding:5px 0 11px; gap:6px; }
+  .cmp-tools { gap:6px; margin:5px 0; }
+  #jump { display:none; }
+  #names th { padding:6px 2px; }
+  #names .choose-model { padding:6px 5px; }
+  .matrix th { hyphens:auto; }
+  .matrix td { font-weight:510; }
+  .matrix .matrix-title { scroll-margin-top:124px; }
+}
+@media(max-width:365px) {
+  #cmp-type .seg-btn { font-size:.84rem; }
+  .hero h1 { font-size:1.29rem; }
+  #names .choose-model { padding:4px 2px; }
+  .matrix th:first-child { width:29%; }
 }

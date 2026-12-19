@@ -1,6 +1,6 @@
 ---
 import { Search, RotateCcw, ArrowRight, SlidersHorizontal } from '@lucide/astro';
-import { catalog, launch, cpuTests, formatFps } from '../lib/hardware';
+import { catalog, launch, geekbench, gpuTests, gpuArchive, formatFps } from '../lib/hardware';
 interface Props { kind: 'gpu' | 'cpu' }
 const { kind } = Astro.props;
 const gpu = kind === 'gpu';
@@ -10,7 +10,7 @@ const sockets = [...new Set(items.flatMap(item=>'socket' in item ? [item.socket]
 const brands = Array.from(new Set(items.map(item => item.brand)));
 const sorts = gpu
   ? { fps: 'По среднему FPS', price: 'По цене на старте', vram: 'По объёму памяти', year: 'Сначала новые' }
-  : { year: 'Сначала новые', gaming: 'По скорости в играх', multi: 'По многопоточности', price: 'По цене на старте' };
+  : { multi:'Все ядра · Geekbench 7', single:'Одно ядро · Geekbench 7', gaming:'Игры · 1080p', year:'Сначала новые', price:'По цене на старте' };
 ---
 
 <div class="page-head">
@@ -46,6 +46,9 @@ const sorts = gpu
     <option value="12">От 12 ГБ</option>
     <option value="16">От 16 ГБ</option>
   </select>}
+  {gpu && <select name="suite" aria-label="Серия тестов">
+    <option value="all">Все тесты</option><option value="2026">Тесты 2026</option><option value="2024">Тесты 2024</option>
+  </select>}
   <select name="sort" aria-label="Сортировка">
     {Object.entries(sorts).map(([key,label]) => <option value={key}>{label}</option>)}
   </select>
@@ -72,10 +75,10 @@ const sorts = gpu
     <tbody>
       {items.map(item => {
         const isCard = 'fps' in item;
-        const scores = isCard ? item.fps : { gaming:item.game2026, multi:item.multi2026 };
+        const scores = isCard ? item.fps : { gaming:item.game2026, multi:item.gbMulti, single:item.gbSingle };
 
         return (
-          <tr data-maker={item.brand} data-spec={isCard ? item.vram : item.socket}
+          <tr data-suite={isCard ? item.suite : undefined} data-previous={isCard&&item.previous?JSON.stringify(item.previous):undefined} data-maker={item.brand} data-spec={isCard ? item.vram : item.socket}
             data-price={launch(item).usd} data-year={launch(item).year}
             data-name={item.shortName} data-slug={item.slug} data-scores={JSON.stringify(scores)}>
             <td class="product">
@@ -91,14 +94,15 @@ const sorts = gpu
             <td class="bar-cell">
               <span class="bar-row">
                 <span class="bar-track"><span class="bar-fill"></span></span>
-                <strong>{formatFps(isCard ? item.fps.fhd : item.game2026)}</strong>
+                <strong>{formatFps(isCard ? item.fps.fhd : item.gbMulti)}</strong>
               </span>
+              {isCard&&<span class="row-sub series"></span>}
             </td>
             <td class="price">
-              <a href={launch(item).url} target="_blank" rel="noopener noreferrer" title="Источник стартовой цены"><strong>{launch(item).label}</strong></a>
+              {launch(item).usd ? <a href={launch(item).url} target="_blank" rel="noopener noreferrer" title="Источник стартовой цены"><strong>{launch(item).label}</strong></a> : "—"}
             </td>
             <td class="requirements">
-              {isCard ? 'БП от ' + item.recommendedPsu + ' Вт' : item.cores + ' / ' + item.threads + ' · L3 ' + item.l3Mb + ' МБ'}
+              {isCard ? (item.recommendedPsu?'БП от ' + item.recommendedPsu + ' Вт':item.tdp ? item.tdp+' Вт':'—') : item.cores + ' / ' + item.threads + ' · L3 ' + item.l3Mb + ' МБ'}
               <span class:list={['row-sub',{ caution: !isCard && item.pcieVersion === '3.0' }]}>
                 {isCard ? item.connector : 'PCIe ' + item.pcieVersion + ' · ' + item.tdp + ' Вт'}
               </span>
@@ -115,8 +119,8 @@ const sorts = gpu
 </div>
 
 <p class="test-note">
-  {gpu ? 'Средний FPS на Ultra по сводке IT 3D. Для части моделей приведены ориентиры.' :
-    <><a href={cpuTests} target="_blank" rel="noopener noreferrer">Tom’s Hardware, 2026 ↗</a> · 100 % в играх — Ryzen 7 9850X3D, в многопоточных задачах — Ryzen 9 9950X3D2. Прочерк — нет замера.</>}
+  {gpu ? <>Tom’s Hardware · <a href={gpuTests}>2026</a> и <a href={gpuArchive}>2024</a>. Карты отсортированы внутри каждой серии тестов.</> :
+    <><a href={geekbench}>Geekbench 7 ↗</a> · баллы процессоров. В игровом тесте Tom’s Hardware за 100 % принят Ryzen 7 9850X3D.</>}
 </p>
 <div class="compare-tray">
   <div id="tray-text" role="status"></div>
@@ -139,7 +143,8 @@ const sorts = gpu
     row,
     name: row.dataset.name!,
     slug: row.dataset.slug!,
-    price: Number(row.dataset.price),
+    price: Number(row.dataset.price)||Infinity,
+    previous: JSON.parse(row.dataset.previous??'null'),
     year: Number(row.dataset.year),
     spec: row.dataset.spec!,
     scores: JSON.parse(row.dataset.scores!) as Record<string, number | null>,
@@ -149,7 +154,7 @@ const sorts = gpu
   const action = document.querySelector<HTMLButtonElement>('#tray-go')!;
   const selected: typeof rows = [];
   const labels: Record<string,string> = {
-    fhd:'1080p Ultra', qhd:'1440p Ultra', uhd:'4K Ultra', gaming:'Игры', multi:'Все потоки',
+    fhd:'1080p Ultra', qhd:'1440p Ultra', uhd:'4K Ultra', gaming:'Игры, 1080p', multi:'Все ядра', single:'Одно ядро',
   };
 
   function filter() {
@@ -159,26 +164,33 @@ const sorts = gpu
     const sort = params.get('sort');
     const brand = params.get('brand');
     const socket = params.get('socket');
-    const metric = gpu ? params.get('res')! : sort === 'multi' ? 'multi' : 'gaming';
+    const metric = gpu ? params.get('res')! : sort === 'gaming' ? 'gaming' : sort === 'single' ? 'single' : 'multi';
+    const suite=params.get('suite');
+    const scoresFor=(item:typeof rows[number])=>suite==='2024'?item.previous:item.scores;
+    const series=(item:typeof rows[number])=>suite==='2024'?2024:Number(item.row.dataset.suite)||0;
     document.querySelector('#metric')!.textContent = labels[metric];
 
     const visible = rows.filter(({row,spec}) => {
       const match = clean(row.dataset.maker + ' ' + row.querySelector('a')!.textContent! + ' ' + spec).includes(query)
+        && (!gpu || suite==='all' || (suite==='2024' ? !!row.dataset.previous : row.dataset.suite===suite))
         && (brand === 'all' || brand === row.dataset.maker)
         && (gpu ? Number(spec) >= Number(params.get('vram')) : socket === 'all' || socket === spec);
       row.hidden = !match;
       return match;
     });
-    const maximum = Math.max(1, ...visible.map(item => item.scores[metric] ?? 0));
+    const maxima=new Map<number,number>();
+    for(const item of visible) maxima.set(series(item),Math.max(maxima.get(series(item))??1,scoresFor(item)[metric]??0));
     visible.sort((a,b) => {
       if (sort === 'price') return a.price - b.price;
       if (sort === 'year') return b.year - a.year;
       if (sort === 'vram' && a.spec !== b.spec) return Number(b.spec) - Number(a.spec);
-      return (b.scores[metric] ?? -1) - (a.scores[metric] ?? -1);
+      return series(b)-series(a) || (scoresFor(b)[metric] ?? -1) - (scoresFor(a)[metric] ?? -1);
     });
-    for (const {row,scores} of visible) {
-      const score = scores[metric];
-      row.querySelector('.bar-row strong')!.textContent = score == null ? '—' : formatFps(score) + (gpu ? ' FPS' : ' %');
+    for (const item of visible) {
+      const row=item.row, score=scoresFor(item)[metric];
+      const maximum=maxima.get(series(item))??1;
+      if(gpu)row.querySelector('.series')!.textContent=series(item)?'Тесты '+series(item):'';
+      row.querySelector('.bar-row strong')!.textContent = score == null ? '—' : formatFps(score) + (gpu ? ' FPS' : metric==='gaming' ? ' %' : '');
       row.querySelector<HTMLElement>('.bar-track')!.style.visibility = score == null ? 'hidden' : 'visible';
       row.querySelector<HTMLElement>('.bar-cell')!.dataset.test = labels[metric];
       row.querySelector<HTMLElement>('.bar-fill')!.style.width = ((score ?? 0) / maximum * 100) + '%';
@@ -188,9 +200,9 @@ const sorts = gpu
     document.querySelector<HTMLElement>('#no-results')!.hidden = visible.length > 0;
     const url = new URL(location.href);
     for (const [key,value] of [...params]) {
-      if (!value || ['all','0','fhd',gpu?'fps':'year'].includes(value) && key !== 'q') params.delete(key);
+      if (!value || ['all','0','fhd',gpu?'fps':'multi'].includes(value) && key !== 'q') params.delete(key);
     }
-    const extraCount = ['brand', 'sort', 'vram'].filter(key => params.has(key)).length;
+    const extraCount = ['brand', 'sort', 'vram','suite'].filter(key => params.has(key)).length;
     document.querySelector('#filter-count')!.textContent = extraCount ? '(' + extraCount + ')' : '';
     url.search = params.toString();
     history.replaceState(null, '', url);
@@ -282,7 +294,9 @@ const sorts = gpu
   #toggle-extra { display: none; }
   #extra-filters { display: contents; }
   .bar-fill { display: block; }
-  .bar-cell { width: 20%; }
+  .bar-cell { width:20%; }
+  .bar-row strong { white-space:nowrap; }
+  .control-bar:has(select[name=suite]) select { flex:1; }
   .caution { color: var(--amber); }
   #no-results { padding: 24px; }
   @media(max-width: 960px) {
@@ -312,6 +326,7 @@ const sorts = gpu
     .rating .bar-cell { display:flex; align-items:center; gap:10px; }
     .rating .bar-cell::before { content:attr(data-test); font-size:.82rem; color:var(--text-muted); }
     .rating .bar-row { flex:1; }
+    .rating .series { font-size:.72rem; white-space:nowrap; }
     .rating .bar-row strong { white-space:nowrap; }
     .rating .requirements, .rating .spec { color: var(--text-muted); font-size: .82rem; }
   }

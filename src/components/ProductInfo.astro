@@ -9,14 +9,13 @@ import { comparisonUrl } from '../lib/comparison';
 interface Props { model:Model }
 const {model} = Astro.props;
 const kind = 'vram' in model ? 'gpu' : 'cpu';
-const rivals = ('vram' in model ? gpus : cpus).filter(m=>m.id !== model.id)
-  .sort((a,b)=>Math.abs(launch(a).usd-launch(model).usd)-Math.abs(launch(b).usd-launch(model).usd))
+const price=launch(model).usd;
+const rivals = ('vram' in model ? gpus : cpus).filter(m=>m.id !== model.id && launch(m).usd != null)
+  .sort((a,b)=>Math.abs(launch(a).usd!-price!)-Math.abs(launch(b).usd!-price!))
   .slice(0,4);
-const limit = 'socket' in model && model.maxRecommendedGpuFhd;
-const cards = limit ? gpus.filter(m=>m.fps.fhd <= limit).sort((a,b)=>b.fps.fhd-a.fps.fhd).slice(0,4) : [];
 ---
 <Layout title={model.name + ' — характеристики и тесты'}
-  description={'Характеристики, плюсы и тесты ' + model.name + '. Стартовая цена ' + launch(model).label + '.'}
+  description={'Характеристики, плюсы и тесты ' + model.name + (price ? '. Стартовая цена ' + launch(model).label + '.' : '.')}
   active={kind}>
   <a class="text-link" href={'/'+kind+'/'}><ArrowLeft size={16}/> {kind==='gpu'?'Все видеокарты':'Все процессоры'}</a>
   <div class="product-header">
@@ -29,22 +28,13 @@ const cards = limit ? gpus.filter(m=>m.fps.fhd <= limit).sort((a,b)=>b.fps.fhd-a
   <div class="product-layout">
     <Comparison kind={kind} left={model.id} single />
     <aside>
-      <h2>Похожая цена на старте</h2>
-      {rivals.map(r=>(
+      {price && <h2>Похожая цена на старте</h2>}
+      {price && rivals.map(r=>(
         <a href={comparisonUrl(kind,[model,r])} class="option">
           <span data-brand={r.brand}>{r.shortName}</span><small>{launch(r).label}</small><ChevronRight size={17}/>
         </a>
       ))}
-      {!!cards.length && (
-        <section>
-          <h2>Варианты для 1080p</h2>
-          {cards.map(g=>(
-            <a class="option" href={'/calculator/?cpu='+model.slug+'&gpu='+g.slug}>
-              <span data-brand={g.brand}>{g.shortName}</span><small>{g.vram} ГБ</small><ChevronRight size={17}/>
-            </a>
-          ))}
-        </section>
-      )}
+
       <section>
         {kind==='gpu' && <a class="text-link" href={'/games/?gpu='+model.id}>Все тесты в играх →</a>}
         {model.dzenArticle && <a class="text-link" href={model.dzenArticle} target="_blank" rel="noopener noreferrer">Разбор на Дзене ↗</a>}

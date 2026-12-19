@@ -1,4 +1,5 @@
 ---
+import GamePicker from '../../components/GamePicker.astro';
 import ModelPicker from '../../components/ModelPicker.astro';
 import Layout from '../../layouts/Layout.astro';
 import { games, gpus } from '../../lib/hardware';
@@ -14,6 +15,7 @@ import { games, gpus } from '../../lib/hardware';
   </div>
 
   <ModelPicker/>
+  <GamePicker/>
   <div class="control-bar">
     <div class="seg-group" id="games-mode">
       <button type="button" class="seg-btn active" data-mode="by-game">По игре</button>
@@ -56,7 +58,7 @@ import { games, gpus } from '../../lib/hardware';
   </template>
   <script>
     import { enhanceSelect } from '../../lib/picker';
-    import { games, gpus, formatFps, launch } from '../../lib/hardware';
+    import { games, gpus, formatFps, launch, resKeys } from '../../lib/hardware';
     const root = document.getElementById('games-root')!;
     const gameSelect = document.querySelector<HTMLSelectElement>('#game-select')!;
     const gpuSelect = document.querySelector<HTMLSelectElement>('#gpu-select')!;
@@ -67,7 +69,7 @@ import { games, gpus } from '../../lib/hardware';
     const saved = params.get('res');
     let resolution: Resolution = saved === 'qhd' || saved === 'uhd' ? saved : 'fhd';
     let byGame = !gpus.some(gpu => gpu.id === params.get('gpu'));
-    gameSelect.value = games.find(game => game.id === params.get('game'))?.id ?? games[0].id;
+    gameSelect.value = games.find(game => game.id === params.get('game'))?.id ?? 'cyberpunk-2077';
     gpuSelect.value = gpus.find(gpu => gpu.id === params.get('gpu'))?.id ?? 'rtx-5060-8gb';
 
     enhanceSelect(gpuSelect,'gpu');
@@ -80,14 +82,17 @@ import { games, gpus } from '../../lib/hardware';
     function render() {
       const currentGame = games.find(game => game.id === gameSelect.value)!;
       const currentGpu = gpus.find(gpu => gpu.id === gpuSelect.value)!;
+      const choices=resKeys.filter(key=>byGame?currentGame.tests[key]:games.some(g=>g.results.some(r=>r.gpuId===currentGpu.id&&r[key])));
+      if(choices.length && !choices.includes(resolution))resolution=choices[0];
       const quality = labels[resolution];
-      gameSelect.hidden = !byGame;
+      document.querySelectorAll<HTMLButtonElement>('#game-res button').forEach(b=>b.disabled=!choices.includes(b.dataset.res as Resolution));
       gpuButton.hidden = byGame;
       const url = new URL(location.href);
       url.searchParams.delete(byGame ? 'gpu' : 'game');
       url.searchParams.set(byGame ? 'game' : 'gpu', byGame ? currentGame.id : currentGpu.id);
       url.searchParams.set('res', resolution);
       history.replaceState(null, '', url);
+      window.dispatchEvent(new Event('games-updated'));
 
       for (const button of document.querySelectorAll<HTMLButtonElement>('.seg-btn')) {
         const active = button.dataset.mode === (byGame ? 'by-game' : 'by-gpu') || button.dataset.res === resolution;
@@ -114,14 +119,18 @@ import { games, gpus } from '../../lib/hardware';
       }
       const body = table.createTBody();
       if (byGame) {
-        const info = document.createElement('details');
-        const summary = document.createElement('summary');
-        summary.textContent = 'Настройки и источник теста';
-        const note = document.createElement('p');
-        note.textContent = currentGame.settingsNote + '. ' + currentGame.source;
-        info.append(summary, note);
+        const info = document.createElement('p');
+        const test=currentGame.tests[resolution]!;
+        info.textContent=test.preset+' · ';
+        const source=document.createElement('a');
+        source.href=test.url;
+        source.target='_blank';
+        source.rel='noopener noreferrer';
+        source.textContent=currentGame.source+' · '+currentGame.year+' ↗';
+        info.className='section-sub';
+        info.append(source);
         root.append(info);
-        const results = [...currentGame.results].sort((a,b) => b[resolution] - a[resolution]);
+        const results=currentGame.results.filter(r=>r[resolution]!=null).sort((a,b)=>b[resolution]!-a[resolution]!);
         for (const result of results) {
           const gpu = gpus.find(model => model.id === result.gpuId);
           if (!gpu) continue;
@@ -130,8 +139,8 @@ import { games, gpus } from '../../lib/hardware';
           link.href = '/gpu/' + gpu.slug + '/';
           link.textContent = gpu.shortName;
           link.dataset.brand = gpu.brand;
-          const fps = result[resolution];
-          row.querySelector<HTMLElement>('.bar-fill')!.style.width = (fps / results[0][resolution] * 100) + '%';
+          const fps = result[resolution]!;
+          row.querySelector<HTMLElement>('.bar-fill')!.style.width = (fps / results[0][resolution]! * 100) + '%';
           row.querySelector('strong')!.textContent = formatFps(fps) + ' FPS';
           row.querySelector('.mono')!.textContent = launch(gpu).label;
           describeFps(fps, row.querySelector<HTMLElement>('.badge')!);
@@ -140,7 +149,7 @@ import { games, gpus } from '../../lib/hardware';
       } else {
         for (const game of games) {
           const test = game.results.find(r => r.gpuId === currentGpu.id);
-          if (!test) continue;
+          if (!test || !test[resolution]) continue;
           const row = body.insertRow();
           const link = document.createElement('a');
           link.className = 'row-link';
@@ -150,10 +159,10 @@ import { games, gpus } from '../../lib/hardware';
           for (const key of Object.keys(labels) as Resolution[]) {
             const cell = row.insertCell();
             cell.className = 'mono';
-            cell.textContent = formatFps(test[key]) + ' FPS';
+            cell.textContent = test[key]==null?'—':formatFps(test[key])+' FPS';
           }
           const badge = document.createElement('span');
-          describeFps(test[resolution],badge);
+          describeFps(test[resolution]!,badge);
           row.insertCell().append(badge);
         }
       }
@@ -167,12 +176,7 @@ import { games, gpus } from '../../lib/hardware';
       }
       wrap.append(table);
       root.append(wrap);
-      if (byGame) {
-        const note = document.createElement('p');
-        note.className = 'section-sub';
-        note.textContent = currentGame.warning;
-        root.append(note);
-      }
+
     }
     for (const button of document.querySelectorAll<HTMLButtonElement>('.seg-btn')) {
       button.addEventListener('click', () => {
@@ -189,6 +193,8 @@ import { games, gpus } from '../../lib/hardware';
 
 
 <style>
+  #games-root :global(.section-sub a) { color:var(--accent); font-weight:520; }
+  #games-root :global(.section-sub) { margin:4px 0 16px; }
   .control-bar :global(.choose-model) { flex: 1 1 230px; }
   @media(max-width:720px) {
     #games-root.by-game :global(.mono)::before { content:'На старте '; color:var(--text-muted); font-size:.8rem; }

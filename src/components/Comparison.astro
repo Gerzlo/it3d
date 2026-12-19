@@ -1,7 +1,8 @@
 ---
-import { ArrowRightLeft, ChevronLeft, ChevronRight, Plus, ListChecks } from '@lucide/astro';
+import { ArrowRightLeft, ChevronLeft, ChevronRight, Plus, ListChecks, Cpu, Gpu, ArrowDown } from '@lucide/astro';
 import { selection, matrix, type Kind } from '../lib/comparison';
 import { catalog } from '../lib/hardware';
+import HardwareDrawing from './HardwareDrawing.astro';
 import ModelPicker from './ModelPicker.astro';
 import '../styles/matrix.css';
 
@@ -11,16 +12,21 @@ const initial = single ? [catalog(kind).find(m=>m.id===left)!] : selection(kind,
 ---
 <div id="comparison" data-kind={kind} data-left={left} data-right={right} class:list={{single}}>
   {!single && (
-    <div class="cmp-tools">
-      <div class="seg-group" id="cmp-type" role="group" aria-label="Что сравнить">
+    <header class="hero">
+      <div class="blueprint"><HardwareDrawing/></div>
+      <h1>Сравнение комплектующих</h1>
+      <div id="cmp-type" role="group" aria-label="Что сравнить">
         {(['gpu','cpu'] as const).map(type => (
           <button class:list={['seg-btn',{active:type === kind}]} data-type={type} aria-pressed={type === kind}>
-            {type === 'gpu' ? 'Видеокарты' : 'Процессоры'}
+            {type === 'gpu' ? <Gpu size={20}/> : <Cpu size={19}/>} {type === 'gpu' ? 'Видеокарты' : 'Процессоры'}
           </button>
         ))}
       </div>
+    </header>
+    <div class="cmp-tools">
       <button id="manage"><Plus size={18}/><ListChecks size={18}/><span>Добавить модель</span> <small>2 / 5</small></button>
       <label class="difference"><input type="checkbox" id="difference"/>Только различия</label>
+      <button id="jump" class="text-link">К тестам <ArrowDown size={16}/></button>
     </div>
   )}
   <table class="matrix">
@@ -57,7 +63,7 @@ const initial = single ? [catalog(kind).find(m=>m.id===left)!] : selection(kind,
 <script>
   import { selection, matrix, comparisonUrl, keys, type Kind, type Resolution } from '../lib/comparison';
   import { brandName, openPicker } from '../lib/picker';
-  import { catalog, type Model } from '../lib/hardware';
+  import { catalog, bestResolution, type Model, type Gpu } from '../lib/hardware';
 
   const root = document.querySelector<HTMLElement>('#comparison')!;
   const table = root.querySelector('table')!;
@@ -71,6 +77,12 @@ const initial = single ? [catalog(kind).find(m=>m.id===left)!] : selection(kind,
   const picks = { gpu:selection('gpu'), cpu:selection('cpu') };
   picks[kind] = single ? [catalog(kind).find(m=>m.id === root.dataset.left)!]
     : selection(kind, preset ? [root.dataset.left,root.dataset.right] : keys.map(key=>params.get(key)));
+  let allGames=false;
+  function autoResolution(){
+    if(kind==='gpu')res=bestResolution(picks.gpu as Gpu[]);
+    allGames=false;
+  }
+  if(!['fhd','qhd','uhd'].includes(resolution??''))autoResolution();
   const pages = root.querySelector<HTMLElement>('#pages')!;
   const tools = root.querySelectorAll<HTMLButtonElement>('[data-type]');
   const names = root.querySelectorAll<HTMLButtonElement>('[data-edit]');
@@ -98,7 +110,13 @@ const initial = single ? [catalog(kind).find(m=>m.id===left)!] : selection(kind,
 
   function render(sync=true) {
     const models = picks[kind];
-    body.innerHTML = matrix(models,res);
+    body.innerHTML = matrix(models,res,allGames);
+    const target=body.querySelector<HTMLElement>('.matrix-title');
+    const jump=document.querySelector<HTMLButtonElement>('#jump');
+    if(jump){
+      jump.hidden=!target;
+      jump.onclick=()=>target?.scrollIntoView({block:'start'});
+    }
     if (!single) {
       root.dataset.kind = kind;
       for (const button of tools) {
@@ -127,12 +145,18 @@ const initial = single ? [catalog(kind).find(m=>m.id===left)!] : selection(kind,
         history.replaceState(null,'',url);
       } else {
         document.title = models.map(m=>m.shortName).join(' и ') + ' — сравнение IT 3D';
-        history.replaceState(null,'',comparisonUrl(kind,models,res));
+        const url=comparisonUrl(kind,models,res);
+        history.replaceState(null,'',location.pathname==='/'?url.replace('/compare/','/'):url);
       }
     }
   }
 
   body.addEventListener('click', e => {
+    if((e.target as HTMLElement).closest('[data-more]')){
+      allGames=true;
+      render(false);
+      return;
+    }
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-res]');
     if (!btn) return;
     res = btn.dataset.res as Resolution;
@@ -144,12 +168,14 @@ const initial = single ? [catalog(kind).find(m=>m.id===left)!] : selection(kind,
       openPicker({kind,chosen:picks[kind],index,onSelect:(models:Model[])=>{
         if (index === undefined) offset = models.length > picks[kind].length ? models.length-capacity : 0;
         picks[kind]=models;
+        autoResolution();
         render();
       }});
     }
     manage.onclick = () => pick();
     names.forEach((button,index)=>button.onclick = () => pick(index));
     tools.forEach(button => button.onclick = () => {
+      if(kind===button.dataset.type)return;
       kind = button.dataset.type as Kind;
       offset = 0;
       render();

@@ -1,8 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Comparison from './Comparison.astro';
-import { ChevronRight } from '@lucide/astro';
-import { gpus, cpus, popularCpuPairs, popularGpuPairs } from '../lib/hardware';
 import { selection, type Kind } from '../lib/comparison';
 
 interface Props { kind?: Kind; left?: string; right?: string }
@@ -14,52 +12,7 @@ const title = left && right
 const description = left && right
   ? 'Производительность, цена и характеристики ' + a.name + ' и ' + b.name + '.'
   : 'Сравните характеристики, цены на старте и тесты от двух до пяти моделей.';
-const groups = [
-  { title: 'Видеокарты', pairs: popularGpuPairs, models: gpus },
-  { title: 'Процессоры', pairs: popularCpuPairs, models: cpus },
-];
 ---
 <Layout title={title} description={description} active="compare">
-  <div class="page-head">
-    <h1>Сравнение комплектующих</h1>
-  </div>
   <Comparison kind={kind} left={a.slug} right={b.slug} />
-
-  <section class="section" id="popular">
-    <h2>Популярные сравнения</h2>
-    <div class="grid-2">
-      {groups.map(group => (
-        <div>
-          <h3>{group.title}</h3>
-          {group.pairs.map(([first,second]) => {
-            const x = group.models.find(m => m.id === first);
-            const y = group.models.find(m => m.id === second);
-            return x && y && (
-              <a href={'/compare/' + x.slug + '-vs-' + y.slug + '/'}>
-                <span><span data-brand={x.brand}>{x.shortName}</span> <small>или</small> <span data-brand={y.brand}>{y.shortName}</span></span><ChevronRight size={17} />
-              </a>
-            );
-          })}
-        </div>
-      ))}
-    </div>
-  </section>
 </Layout>
-
-<style>
-  .grid-2 { gap: 20px 48px; }
-  h3 { margin-top: 6px; color: var(--text-muted); font-weight: 480; }
-  #popular a {
-    padding-block: 13px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    border-bottom: 1px solid var(--border);
-    font-size: .96rem;
-    font-weight: 520;
-  }
-  #popular a:hover { color: var(--accent); }
-  small { font-size: inherit; margin: 0 3px; color: var(--text-muted); font-weight: 400; }
-  #popular :global(svg) { flex-shrink: 0; color: var(--text-dim); }
-</style>

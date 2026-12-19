@@ -10,7 +10,9 @@ import { Search, X } from '@lucide/astro';
     <Search size={20}/>
     <input type="search" aria-label="Найти модель" autocomplete="off" enterkeyhint="search" />
   </div>
-  <div class="pick-filters" role="group" aria-label="Производитель"></div>
+  <div class="pick-nav"><div class="pick-filters" role="group" aria-label="Производитель"></div>
+    <select class="pick-group" aria-label="Серия видеокарт или сокет"></select>
+  </div>
   <button type="button" class="pick-remove" hidden></button>
   <div class="pick-list"></div>
   <footer>
@@ -42,7 +44,11 @@ import { Search, X } from '@lucide/astro';
   #picker h2 { font-size: 1.15rem; margin: 0; }
   #picker .search-bar { background: var(--bg-elevated); border: 1px solid var(--border); margin: 0 16px; border-radius: 6px; padding: 0 12px; gap: 4px; }
   #picker input { font-size: 16px; }
-  .pick-filters { padding-inline: 16px; justify-content: start; border-bottom: 1px solid var(--border); }
+  .pick-nav { display:flex; gap:4px; justify-content:space-between; align-items:center; padding:6px 16px 0; border-bottom:1px solid var(--border); }
+  .pick-nav .pick-filters { gap:3px; justify-content:start; }
+  .pick-nav .pick-filters button { padding:12px 6px; font-size:.88rem; }
+  .pick-nav .pick-group { min-width:0; max-width:142px; width:auto; padding:4px 2px; min-height:36px; border:none; font-size:.87rem; background:var(--bg-elevated); }
+  @media(max-width:370px) { .pick-nav { padding-inline:8px; } .pick-nav .pick-filters button { font-size:.8rem; padding-inline:4px; } }
   .pick-filters button, .pick-list button { background: none; color: inherit; border: 0; cursor: pointer; font: inherit; }
   .pick-filters button { padding: 12px 9px; font-size: .94rem; border-bottom: 2px solid transparent; }
   .pick-filters [aria-pressed=true] { border-color: var(--accent); color: var(--accent); font-weight: 580; }

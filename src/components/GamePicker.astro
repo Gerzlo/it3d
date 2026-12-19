@@ -1,0 +1,94 @@
+---
+import {X,Search} from '@lucide/astro';
+---
+<dialog id="game-dialog" aria-label="Выберите игру">
+  <div class="search-bar">
+    <Search size={20}/>
+    <input type="search" aria-label="Поиск игры" placeholder="Поиск игры" autocomplete="off"/>
+    <button class="icon-btn" type="button" aria-label="Закрыть"><X size={20}/></button>
+  </div>
+  <div class="game-tools"><label><input id="tested-only" type="checkbox" checked/> Только с замерами</label><span id="game-count"></span></div>
+  <div id="game-options"></div>
+  <p hidden>Совпадений нет</p>
+</dialog>
+<script>
+  import {games,normalize} from '../lib/hardware';
+  const select=document.querySelector<HTMLSelectElement>('#calc-game,#game-select')!;
+  const dialog=document.querySelector<HTMLDialogElement>('#game-dialog')!;
+  const input=dialog.querySelector('input')!;
+  const panel=dialog.querySelector<HTMLElement>('#game-options')!;
+  const gpu=document.querySelector<HTMLSelectElement>('#calc-gpu');
+  const tested=dialog.querySelector<HTMLInputElement>('#tested-only')!;
+  tested.parentElement!.hidden=!gpu;
+  const trigger=document.createElement('button');
+  trigger.className='choose-model game-trigger';
+  trigger.type='button';
+  trigger.setAttribute('aria-haspopup','dialog');
+  select.after(trigger);
+  select.hidden=true;
+  const list=[...select.options].map(opt=>{
+    const button=document.createElement('button');
+    button.type='button';
+    const name=games.find(g=>g.id===opt.value);
+    button.textContent=opt.text;
+    if(name){
+      const year=document.createElement('small');
+      year.textContent=String(name.year);
+      button.append(year);
+    }
+    button.onclick=()=>{
+      select.value=opt.value;
+      dialog.close();
+      select.dispatchEvent(new Event('input',{bubbles:true}));
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    panel.append(button);
+    return {opt,button,name};
+  });
+  function sync(){
+    trigger.textContent=select.selectedOptions[0]?.text??'Выбрать игру';
+    trigger.hidden=select.id==='game-select'&&new URLSearchParams(location.search).has('gpu');
+  }
+  function filter(){
+    const q=normalize(input.value);
+    let shown=0;
+    for(const {opt,button,name} of list) {
+      const match=!gpu || !tested.checked || !name || name.results.some(r=>r.gpuId===gpu.value);
+      button.hidden=!match || !normalize(opt.text+' '+opt.value).includes(q);
+      if(!button.hidden && name)shown++;
+      button.setAttribute('aria-pressed',String(opt.selected));
+    }
+    dialog.querySelector('p')!.hidden=shown>0;
+    dialog.querySelector('#game-count')!.textContent='Игр в списке · '+shown;
+    panel.scrollTop=0;
+  }
+  trigger.onclick=()=>{
+    input.value='';
+    filter();
+    dialog.showModal();
+    if(matchMedia('(pointer:coarse)').matches)dialog.focus();
+  };
+  input.oninput=filter;
+  tested.onchange=filter;
+  input.onkeydown=e=>{if(e.key==='Enter')list.find(b=>!b.button.hidden)?.button.click()};
+  dialog.querySelector('button')!.onclick=()=>dialog.close();
+  select.addEventListener('change',sync);
+  select.form?.addEventListener('reset',()=>requestAnimationFrame(sync));
+  window.addEventListener('pageshow',sync);
+  window.addEventListener('games-updated',sync);
+  sync();
+</script>
+<style is:global>
+  #game-dialog { width:min(94vw,520px); margin:7dvh auto auto; border:0; border-radius:10px; padding:0; background:var(--bg); color:var(--text); }
+  #game-dialog::backdrop { background:#04142391; }
+  #game-dialog .search-bar input { font-size:16px; }
+  .game-tools { display:flex; gap:8px; align-items:center; justify-content:space-between; color:var(--text-muted); font-size:.84rem; padding:10px 16px; }
+  .game-tools label { display:flex; align-items:center; gap:4px; cursor:pointer; }
+  .game-tools input { accent-color:var(--primary); }
+  #game-options { overflow:auto; max-height:63dvh; overscroll-behavior:contain; }
+  #game-options button { background:none; color:inherit; width:100%; min-height:48px; display:flex; text-align:left; justify-content:space-between; gap:12px; align-items:center; padding:12px 18px; font-size:.96rem; cursor:pointer; border:0; border-bottom:1px solid var(--border); }
+  #game-options small { color:var(--text-muted); }
+  #game-options button:is(:hover,[aria-pressed=true]) { background:var(--bg-hover); color:var(--accent); }
+  #game-dialog p { margin:18px; }
+  #game-dialog:focus-visible { outline:none; }
+</style>

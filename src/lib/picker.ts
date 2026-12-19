@@ -53,6 +53,17 @@ export function openPicker({kind, chosen, index, optional, onSelect}: Options) {
     remove.textContent = 'Убрать ' + draft[index].shortName + ' из сравнения';
     remove.onclick = () => { draft.splice(index,1); finish(); };
   }
+  const group=dialog.querySelector<HTMLSelectElement>('.pick-group')!;
+  const groupKey=(item: Model)=>{
+    if('socket' in item)return item.socket;
+    const match=item.chip.match(/^(GTX|RTX|RX) (\d+)/);
+    return match?match[1]+' '+(match[1]==='RX'&&match[2].length===4?match[2][0]+'000':match[2].slice(0,-2)+'00'):item.arch;
+  };
+  function groups(){
+    group.replaceChildren(new Option(kind==='cpu'?'Все сокеты':'Все серии',''),...[...new Set(items.filter(m=>!filter||m.brand===filter).map(groupKey))].map(s=>new Option(s,s)));
+  }
+  groups();
+  group.onchange=()=>{list.scrollTop=0;update();};
   const rows = ordered.map(item => {
     const button = document.createElement('button');
     const spec = document.createElement('small');
@@ -76,6 +87,7 @@ export function openPicker({kind, chosen, index, optional, onSelect}: Options) {
     return {item,button,search: normalize([item.brand,item.name,spec.textContent,item.slug].join(' '))};
   });
   const clear = document.createElement('button');
+  clear.type='button';
   clear.textContent = 'Без старой видеокарты';
   clear.onclick = () => { draft.length = 0; finish(); };
   const empty = document.createElement('p');
@@ -86,7 +98,7 @@ export function openPicker({kind, chosen, index, optional, onSelect}: Options) {
     let count = 0;
     for (const {button,item,search} of rows) {
       const pos = draft.findIndex(m => m.id === item.id);
-      button.hidden = Boolean(filter && item.brand !== filter) || !search.includes(query);
+      button.hidden = Boolean(filter && item.brand !== filter) || !search.includes(query) || !!group.value && group.value!==groupKey(item);
       if (!button.hidden) count++;
       button.disabled = multi ? pos < 0 && draft.length >= 5 : pos >= 0 && pos !== index;
       button.setAttribute('aria-pressed',String(multi ? pos >= 0 : pos === index));
@@ -103,7 +115,7 @@ export function openPicker({kind, chosen, index, optional, onSelect}: Options) {
     button.value = brand;
     button.textContent = brand || 'Все';
     if (brand) button.dataset.brand = brand;
-    button.onclick = () => { filter = brand; list.scrollTop = 0; update(); };
+    button.onclick = () => { filter = brand; groups(); list.scrollTop = 0; update(); };
     return button;
   }));
   input.oninput = () => { list.scrollTop = 0; update(); };

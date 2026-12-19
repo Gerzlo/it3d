@@ -35,7 +35,32 @@
     "i14f": "https://download.intel.com/newsroom/2024/client-computing/Media-Deck-Intel-Core-Processors-HXU-Mobile-65-35W-Desktop.pdf#page=26",
     "ultra": "https://download.intel.com/newsroom/2024/client-computing/Intel-Core-Ultra-200S-Series-Presentation.pdf#page=45",
     "ultraPlus": "https://www.intel.com/content/www/us/en/newsroom/news/client-computing/intel-announces-new-intel-core-ultra-200s-plus-series-desktop-processors.html",
-    "ultra225": "https://www.intel.com/content/www/us/en/products/sku/241070/intel-core-ultra-5-processor-225-20m-cache-up-to-4-90-ghz/specifications.html"
+    "ultra225": "https://www.tomshardware.com/pc-components/cpus/intel-slashes-core-ultra-5-225-and-core-ultra-5-225f-pricing-by-up-to-21-percent-get-entry-level-arrow-lake-for-13-percent-below-msrp",
+    "r75x3": "https://www.techspot.com/specs/cpu/314103-amd-ryzen-5-7500x3d.html",
+    "r8f": "https://www.techspot.com/news/103007-amd-launches-ryzen-7-8700f-ryzen-5-8400f.html",
+    "r5xt": "https://www.tomshardware.com/pc-components/cpus/amds-ryzen-9-5900xt-ryzen-7-5800xt-launch-today-for-dollar349-and-dollar249-respectively-existing-ryzen-5000-is-less-expensive",
+    "r56x3": "https://www.tomshardware.com/reviews/amd-ryzen-5-5600x3d-cpu-review",
+    "r5g": "https://www.techpowerup.com/282800/amd-announces-ryzen-5000g-and-pro-5000g-desktop-processors",
+    "r52": "https://ir.amd.com/news-events/press-releases/detail/972/amd-launches-amd-ryzen-5000-series-desktop-processors-the-fastest-gaming-cpus-in-the-world",
+    "r3xt": "https://ir.amd.com/news-events/press-releases/detail/955/amd-offers-enthusiasts-more-choice-than-ever-before-with-new-ryzen-3000xt-processors",
+    "r3950": "https://www.tomshardware.com/news/amd-ryzen-9-3950x-zen-2%2C39615.html",
+    "arrow": "https://en.wikipedia.org/wiki/Arrow_Lake_%28microprocessor%29",
+    "raptor": "https://en.wikipedia.org/wiki/Raptor_Lake",
+    "i11": "https://techgage.com/news/intel-launches-11th-gen-core-processor-series/",
+    "i9": "https://www.tomshardware.com/news/intel-9th-generation-coffee-lake-refresh%2C37898.html",
+    "seriesnv1": "https://en.wikipedia.org/wiki/GeForce_10_series",
+    "seriesnv16": "https://en.wikipedia.org/wiki/GeForce_16_series",
+    "seriesnv2": "https://en.wikipedia.org/wiki/GeForce_20_series",
+    "seriesnv3": "https://en.wikipedia.org/wiki/GeForce_30_series",
+    "seriesnv4": "https://en.wikipedia.org/wiki/GeForce_40_series",
+    "seriesnv5": "https://en.wikipedia.org/wiki/GeForce_50_series",
+    "seriesamd400": "https://en.wikipedia.org/wiki/Radeon_400_series",
+    "seriesamd500": "https://en.wikipedia.org/wiki/Radeon_500_series",
+    "seriesamdV": "https://en.wikipedia.org/wiki/Radeon_RX_Vega_series",
+    "seriesamd5": "https://en.wikipedia.org/wiki/Radeon_RX_5000_series",
+    "seriesamd6": "https://en.wikipedia.org/wiki/Radeon_RX_6000_series",
+    "seriesamd7": "https://en.wikipedia.org/wiki/Radeon_RX_7000_series",
+    "seriesamd9": "https://en.wikipedia.org/wiki/Radeon_RX_9000_series"
   },
   "prices": {
     "rtx-5080-16gb": {
@@ -130,8 +155,8 @@
     },
     "gtx-1650-4gb": {
       "usd": 149,
-      "year": 2019,
-      "source": "nv1650"
+      "year": 2020,
+      "source": "seriesnv16"
     },
     "gtx-1060-6gb": {
       "usd": 249,
@@ -259,7 +284,7 @@
       "source": "r9x3d"
     },
     "core-ultra-5-225": {
-      "usd": 183,
+      "usd": 236,
       "year": 2025,
       "source": "ultra225"
     },
@@ -372,6 +397,1041 @@
       "usd": 289,
       "year": 2021,
       "source": "i12"
+    },
+    "ryzen-5-7500x3d": {
+      "usd": 269,
+      "year": 2025,
+      "source": "r75x3"
+    },
+    "ryzen-9-7900": {
+      "usd": 429,
+      "year": 2023,
+      "source": "r7"
+    },
+    "ryzen-7-8700g": {
+      "usd": 329,
+      "year": 2024,
+      "source": "r57"
+    },
+    "ryzen-5-8600g": {
+      "usd": 229,
+      "year": 2024,
+      "source": "r57"
+    },
+    "ryzen-5-8500g": {
+      "usd": 179,
+      "year": 2024,
+      "source": "r57"
+    },
+    "ryzen-7-8700f": {
+      "usd": 269,
+      "year": 2024,
+      "source": "r8f"
+    },
+    "ryzen-5-8400f": {
+      "usd": 169,
+      "year": 2024,
+      "source": "r8f"
+    },
+    "ryzen-9-5900xt": {
+      "usd": 349,
+      "year": 2024,
+      "source": "r5xt"
+    },
+    "ryzen-7-5800xt": {
+      "usd": 249,
+      "year": 2024,
+      "source": "r5xt"
+    },
+    "ryzen-7-5700": {
+      "usd": 175,
+      "year": 2024,
+      "source": "r57"
+    },
+    "ryzen-5-5600gt": {
+      "usd": 140,
+      "year": 2024,
+      "source": "r57"
+    },
+    "ryzen-5-5500gt": {
+      "usd": 125,
+      "year": 2024,
+      "source": "r57"
+    },
+    "ryzen-5-5600x3d": {
+      "usd": 229,
+      "year": 2023,
+      "source": "r56x3"
+    },
+    "ryzen-7-5700g": {
+      "usd": 359,
+      "year": 2021,
+      "source": "r5g"
+    },
+    "ryzen-5-5600g": {
+      "usd": 259,
+      "year": 2021,
+      "source": "r5g"
+    },
+    "ryzen-9-5950x": {
+      "usd": 799,
+      "year": 2020,
+      "source": "r52"
+    },
+    "ryzen-9-5900x": {
+      "usd": 549,
+      "year": 2020,
+      "source": "r52"
+    },
+    "ryzen-7-5800x": {
+      "usd": 449,
+      "year": 2020,
+      "source": "r52"
+    },
+    "ryzen-5-5600x": {
+      "usd": 299,
+      "year": 2020,
+      "source": "r52"
+    },
+    "ryzen-9-3900xt": {
+      "usd": 499,
+      "year": 2020,
+      "source": "r3xt"
+    },
+    "ryzen-7-3800xt": {
+      "usd": 399,
+      "year": 2020,
+      "source": "r3xt"
+    },
+    "ryzen-5-3600xt": {
+      "usd": 249,
+      "year": 2020,
+      "source": "r3xt"
+    },
+    "ryzen-9-3950x": {
+      "usd": 749,
+      "year": 2019,
+      "source": "r3950"
+    },
+    "ryzen-9-3900x": {
+      "usd": 499,
+      "year": 2019,
+      "source": "r3"
+    },
+    "ryzen-7-3800x": {
+      "usd": 399,
+      "year": 2019,
+      "source": "r3"
+    },
+    "ryzen-7-3700x": {
+      "usd": 329,
+      "year": 2019,
+      "source": "r3"
+    },
+    "ryzen-5-3600x": {
+      "usd": 249,
+      "year": 2019,
+      "source": "r3"
+    },
+    "core-ultra-9-285": {
+      "usd": 549,
+      "year": 2025,
+      "source": "arrow"
+    },
+    "core-ultra-7-265kf": {
+      "usd": 379,
+      "year": 2024,
+      "source": "arrow"
+    },
+    "core-ultra-7-265": {
+      "usd": 384,
+      "year": 2025,
+      "source": "arrow"
+    },
+    "core-ultra-7-265f": {
+      "usd": 369,
+      "year": 2025,
+      "source": "arrow"
+    },
+    "core-ultra-5-245kf": {
+      "usd": 294,
+      "year": 2024,
+      "source": "arrow"
+    },
+    "core-ultra-5-245": {
+      "usd": 270,
+      "year": 2025,
+      "source": "arrow"
+    },
+    "core-ultra-5-235": {
+      "usd": 247,
+      "year": 2025,
+      "source": "arrow"
+    },
+    "core-ultra-5-225f": {
+      "usd": 221,
+      "year": 2025,
+      "source": "ultra225"
+    },
+    "core-i9-14900ks": {
+      "usd": 689,
+      "year": 2024,
+      "source": "raptor"
+    },
+    "core-i9-14900kf": {
+      "usd": 564,
+      "year": 2023,
+      "source": "raptor"
+    },
+    "core-i9-14900": {
+      "usd": 549,
+      "year": 2024,
+      "source": "raptor"
+    },
+    "core-i9-14900f": {
+      "usd": 524,
+      "year": 2024,
+      "source": "raptor"
+    },
+    "core-i7-14700kf": {
+      "usd": 384,
+      "year": 2023,
+      "source": "raptor"
+    },
+    "core-i7-14700": {
+      "usd": 384,
+      "year": 2024,
+      "source": "raptor"
+    },
+    "core-i7-14700f": {
+      "usd": 359,
+      "year": 2024,
+      "source": "raptor"
+    },
+    "core-i5-14600": {
+      "usd": 255,
+      "year": 2024,
+      "source": "raptor"
+    },
+    "core-i5-14500": {
+      "usd": 232,
+      "year": 2024,
+      "source": "raptor"
+    },
+    "core-i5-14400": {
+      "usd": 221,
+      "year": 2024,
+      "source": "raptor"
+    },
+    "core-i3-14100": {
+      "usd": 134,
+      "year": 2024,
+      "source": "raptor"
+    },
+    "core-i9-13900kf": {
+      "usd": 564,
+      "year": 2022,
+      "source": "raptor"
+    },
+    "core-i9-13900": {
+      "usd": 549,
+      "year": 2023,
+      "source": "raptor"
+    },
+    "core-i9-13900f": {
+      "usd": 524,
+      "year": 2023,
+      "source": "raptor"
+    },
+    "core-i7-13700kf": {
+      "usd": 384,
+      "year": 2022,
+      "source": "raptor"
+    },
+    "core-i7-13700": {
+      "usd": 384,
+      "year": 2023,
+      "source": "raptor"
+    },
+    "core-i7-13700f": {
+      "usd": 359,
+      "year": 2023,
+      "source": "raptor"
+    },
+    "core-i5-13600kf": {
+      "usd": 294,
+      "year": 2022,
+      "source": "raptor"
+    },
+    "core-i5-13600": {
+      "usd": 255,
+      "year": 2023,
+      "source": "raptor"
+    },
+    "core-i5-13500": {
+      "usd": 232,
+      "year": 2023,
+      "source": "raptor"
+    },
+    "core-i5-13400": {
+      "usd": 221,
+      "year": 2023,
+      "source": "raptor"
+    },
+    "core-i5-13400f": {
+      "usd": 196,
+      "year": 2023,
+      "source": "raptor"
+    },
+    "core-i3-13100": {
+      "usd": 134,
+      "year": 2023,
+      "source": "raptor"
+    },
+    "core-i3-13100f": {
+      "usd": 109,
+      "year": 2023,
+      "source": "raptor"
+    },
+    "core-i9-12900ks": {
+      "usd": 739,
+      "year": 2022,
+      "source": "i12"
+    },
+    "core-i9-12900k": {
+      "usd": 589,
+      "year": 2021,
+      "source": "i12"
+    },
+    "core-i9-12900kf": {
+      "usd": 564,
+      "year": 2021,
+      "source": "i12"
+    },
+    "core-i9-12900": {
+      "usd": 489,
+      "year": 2022,
+      "source": "i12"
+    },
+    "core-i9-12900f": {
+      "usd": 464,
+      "year": 2022,
+      "source": "i12"
+    },
+    "core-i7-12700kf": {
+      "usd": 384,
+      "year": 2021,
+      "source": "i12"
+    },
+    "core-i7-12700": {
+      "usd": 339,
+      "year": 2022,
+      "source": "i12"
+    },
+    "core-i7-12700f": {
+      "usd": 314,
+      "year": 2022,
+      "source": "i12"
+    },
+    "core-i5-12600kf": {
+      "usd": 264,
+      "year": 2021,
+      "source": "i12"
+    },
+    "core-i5-12600": {
+      "usd": 223,
+      "year": 2022,
+      "source": "i12"
+    },
+    "core-i5-12500": {
+      "usd": 202,
+      "year": 2022,
+      "source": "i12"
+    },
+    "core-i5-12400": {
+      "usd": 192,
+      "year": 2022,
+      "source": "i12"
+    },
+    "core-i3-12300": {
+      "usd": 143,
+      "year": 2022,
+      "source": "i12"
+    },
+    "core-i3-12100": {
+      "usd": 122,
+      "year": 2022,
+      "source": "i12"
+    },
+    "core-i3-12100f": {
+      "usd": 97,
+      "year": 2022,
+      "source": "i12"
+    },
+    "core-i9-10900k": {
+      "usd": 488,
+      "year": 2020,
+      "source": "i10"
+    },
+    "core-i9-10900kf": {
+      "usd": 472,
+      "year": 2020,
+      "source": "i10"
+    },
+    "core-i7-10700k": {
+      "usd": 374,
+      "year": 2020,
+      "source": "i10"
+    },
+    "core-i7-10700kf": {
+      "usd": 349,
+      "year": 2020,
+      "source": "i10"
+    },
+    "core-i7-10700": {
+      "usd": 323,
+      "year": 2020,
+      "source": "i10"
+    },
+    "core-i7-10700f": {
+      "usd": 298,
+      "year": 2020,
+      "source": "i10"
+    },
+    "core-i5-10600k": {
+      "usd": 262,
+      "year": 2020,
+      "source": "i10"
+    },
+    "core-i5-10600kf": {
+      "usd": 237,
+      "year": 2020,
+      "source": "i10"
+    },
+    "core-i5-10400": {
+      "usd": 182,
+      "year": 2020,
+      "source": "i10"
+    },
+    "core-i3-10100": {
+      "usd": 122,
+      "year": 2020,
+      "source": "i10"
+    },
+    "core-i9-9900k": {
+      "usd": 488,
+      "year": 2018,
+      "source": "i9"
+    },
+    "core-i7-9700k": {
+      "usd": 374,
+      "year": 2018,
+      "source": "i9"
+    },
+    "core-i5-9600k": {
+      "usd": 262,
+      "year": 2018,
+      "source": "i9"
+    },
+    "core-i9-11900k": {
+      "usd": 539,
+      "year": 2021,
+      "source": "i11"
+    },
+    "core-i9-11900kf": {
+      "usd": 513,
+      "year": 2021,
+      "source": "i11"
+    },
+    "core-i9-11900": {
+      "usd": 439,
+      "year": 2021,
+      "source": "i11"
+    },
+    "core-i9-11900f": {
+      "usd": 422,
+      "year": 2021,
+      "source": "i11"
+    },
+    "core-i7-11700k": {
+      "usd": 399,
+      "year": 2021,
+      "source": "i11"
+    },
+    "core-i7-11700kf": {
+      "usd": 374,
+      "year": 2021,
+      "source": "i11"
+    },
+    "core-i7-11700": {
+      "usd": 323,
+      "year": 2021,
+      "source": "i11"
+    },
+    "core-i7-11700f": {
+      "usd": 298,
+      "year": 2021,
+      "source": "i11"
+    },
+    "core-i5-11600k": {
+      "usd": 262,
+      "year": 2021,
+      "source": "i11"
+    },
+    "core-i5-11600kf": {
+      "usd": 237,
+      "year": 2021,
+      "source": "i11"
+    },
+    "core-i5-11600": {
+      "usd": 213,
+      "year": 2021,
+      "source": "i11"
+    },
+    "core-i5-11500": {
+      "usd": 192,
+      "year": 2021,
+      "source": "i11"
+    },
+    "core-i5-11400": {
+      "usd": 182,
+      "year": 2021,
+      "source": "i11"
+    },
+    "core-i5-11400f": {
+      "usd": 157,
+      "year": 2021,
+      "source": "i11"
+    },
+    "rtx-5090-d-32gb": {
+      "usd": null,
+      "year": 2025,
+      "source": "seriesnv5"
+    },
+    "rtx-5090-d-v2-24gb": {
+      "usd": null,
+      "year": 2025,
+      "source": "seriesnv5"
+    },
+    "rtx-5090-32gb": {
+      "usd": 1999,
+      "year": 2025,
+      "source": "seriesnv5"
+    },
+    "rtx-4090-24gb": {
+      "usd": 1599,
+      "year": 2022,
+      "source": "seriesnv4"
+    },
+    "rtx-4090-d-24gb": {
+      "usd": null,
+      "year": 2023,
+      "source": "seriesnv4"
+    },
+    "rtx-4080-super-16gb": {
+      "usd": 999,
+      "year": 2024,
+      "source": "seriesnv4"
+    },
+    "rtx-4080-16gb": {
+      "usd": 1199,
+      "year": 2022,
+      "source": "seriesnv4"
+    },
+    "rtx-4070-ti-super-16gb": {
+      "usd": 799,
+      "year": 2024,
+      "source": "seriesnv4"
+    },
+    "rtx-4070-ti-12gb": {
+      "usd": 799,
+      "year": 2023,
+      "source": "seriesnv4"
+    },
+    "rtx-4070-super-12gb": {
+      "usd": 599,
+      "year": 2024,
+      "source": "seriesnv4"
+    },
+    "rtx-4070-12gb": {
+      "usd": 599,
+      "year": 2023,
+      "source": "seriesnv4"
+    },
+    "rtx-4070-gddr6-12gb": {
+      "usd": null,
+      "year": 2024,
+      "source": "seriesnv4"
+    },
+    "rtx-4060-ti-16gb": {
+      "usd": 499,
+      "year": 2023,
+      "source": "seriesnv4"
+    },
+    "rtx-4060-ti-8gb": {
+      "usd": 399,
+      "year": 2023,
+      "source": "seriesnv4"
+    },
+    "rtx-3090-ti-24gb": {
+      "usd": 1999,
+      "year": 2022,
+      "source": "seriesnv3"
+    },
+    "rtx-3090-24gb": {
+      "usd": 1499,
+      "year": 2020,
+      "source": "seriesnv3"
+    },
+    "rtx-3080-ti-12gb": {
+      "usd": 1199,
+      "year": 2021,
+      "source": "seriesnv3"
+    },
+    "rtx-3080-12gb": {
+      "usd": null,
+      "year": 2022,
+      "source": "seriesnv3"
+    },
+    "rtx-3080-10gb": {
+      "usd": 699,
+      "year": 2020,
+      "source": "seriesnv3"
+    },
+    "rtx-3070-ti-8gb": {
+      "usd": 599,
+      "year": 2021,
+      "source": "seriesnv3"
+    },
+    "rtx-3070-8gb": {
+      "usd": 499,
+      "year": 2020,
+      "source": "seriesnv3"
+    },
+    "rtx-3060-ti-8gb": {
+      "usd": 399,
+      "year": 2020,
+      "source": "seriesnv3"
+    },
+    "rtx-3060-ti-gddr6x-8gb": {
+      "usd": null,
+      "year": 2022,
+      "source": "seriesnv3"
+    },
+    "rtx-3060-8gb": {
+      "usd": null,
+      "year": 2022,
+      "source": "seriesnv3"
+    },
+    "titan-rtx-24gb": {
+      "usd": 2499,
+      "year": 2018,
+      "source": "seriesnv2"
+    },
+    "rtx-2080-ti-11gb": {
+      "usd": 999,
+      "year": 2018,
+      "source": "seriesnv2"
+    },
+    "rtx-2080-super-8gb": {
+      "usd": 699,
+      "year": 2019,
+      "source": "seriesnv2"
+    },
+    "rtx-2080-8gb": {
+      "usd": 699,
+      "year": 2018,
+      "source": "seriesnv2"
+    },
+    "rtx-2070-super-8gb": {
+      "usd": 499,
+      "year": 2019,
+      "source": "seriesnv2"
+    },
+    "rtx-2070-8gb": {
+      "usd": 499,
+      "year": 2018,
+      "source": "seriesnv2"
+    },
+    "rtx-2060-super-8gb": {
+      "usd": 399,
+      "year": 2019,
+      "source": "seriesnv2"
+    },
+    "rtx-2060-12gb": {
+      "usd": null,
+      "year": 2021,
+      "source": "seriesnv2"
+    },
+    "rtx-2060-6gb": {
+      "usd": 349,
+      "year": 2019,
+      "source": "seriesnv2"
+    },
+    "gtx-1660-ti-6gb": {
+      "usd": 279,
+      "year": 2019,
+      "source": "seriesnv16"
+    },
+    "gtx-1660-6gb": {
+      "usd": 219,
+      "year": 2019,
+      "source": "seriesnv16"
+    },
+    "gtx-1650-super-4gb": {
+      "usd": 159,
+      "year": 2019,
+      "source": "seriesnv16"
+    },
+    "gtx-1650-gddr5-4gb": {
+      "usd": 149,
+      "year": 2019,
+      "source": "seriesnv16"
+    },
+    "gtx-1630-4gb": {
+      "usd": null,
+      "year": 2022,
+      "source": "seriesnv16"
+    },
+    "titan-xp-12gb": {
+      "usd": 1200,
+      "year": 2017,
+      "source": "seriesnv1"
+    },
+    "titan-x-12gb": {
+      "usd": 1200,
+      "year": 2016,
+      "source": "seriesnv1"
+    },
+    "gtx-1080-ti-11gb": {
+      "usd": 699,
+      "year": 2017,
+      "source": "seriesnv1"
+    },
+    "gtx-1080-8gb": {
+      "usd": 599,
+      "year": 2016,
+      "source": "seriesnv1"
+    },
+    "gtx-1070-ti-8gb": {
+      "usd": 449,
+      "year": 2017,
+      "source": "seriesnv1"
+    },
+    "gtx-1070-8gb": {
+      "usd": 379,
+      "year": 2016,
+      "source": "seriesnv1"
+    },
+    "gtx-1060-gddr5x-6gb": {
+      "usd": null,
+      "year": 2018,
+      "source": "seriesnv1"
+    },
+    "gtx-1060-5gb": {
+      "usd": null,
+      "year": 2017,
+      "source": "seriesnv1"
+    },
+    "gtx-1060-3gb": {
+      "usd": 199,
+      "year": 2016,
+      "source": "seriesnv1"
+    },
+    "gtx-1050-ti-4gb": {
+      "usd": 139,
+      "year": 2016,
+      "source": "seriesnv1"
+    },
+    "gtx-1050-3gb": {
+      "usd": null,
+      "year": 2018,
+      "source": "seriesnv1"
+    },
+    "gtx-1050-2gb": {
+      "usd": 109,
+      "year": 2016,
+      "source": "seriesnv1"
+    },
+    "rx-9060-8gb": {
+      "usd": null,
+      "year": 2025,
+      "source": "seriesamd9"
+    },
+    "rx-9050-8gb": {
+      "usd": null,
+      "year": 2026,
+      "source": "seriesamd9"
+    },
+    "rx-9050-4gb": {
+      "usd": null,
+      "year": 2026,
+      "source": "seriesamd9"
+    },
+    "rx-7900-xtx-24gb": {
+      "usd": 999,
+      "year": 2022,
+      "source": "seriesamd7"
+    },
+    "rx-7900-xt-20gb": {
+      "usd": 899,
+      "year": 2022,
+      "source": "seriesamd7"
+    },
+    "rx-7900-gre-16gb": {
+      "usd": 549,
+      "year": 2024,
+      "source": "seriesamd7"
+    },
+    "rx-7800-xt-16gb": {
+      "usd": 499,
+      "year": 2023,
+      "source": "seriesamd7"
+    },
+    "rx-7700-xt-12gb": {
+      "usd": 449,
+      "year": 2023,
+      "source": "seriesamd7"
+    },
+    "rx-7700-16gb": {
+      "usd": null,
+      "year": 2025,
+      "source": "seriesamd7"
+    },
+    "rx-7650-gre-8gb": {
+      "usd": null,
+      "year": 2025,
+      "source": "seriesamd7"
+    },
+    "rx-7600-xt-16gb": {
+      "usd": 329,
+      "year": 2024,
+      "source": "seriesamd7"
+    },
+    "rx-7600-8gb": {
+      "usd": 269,
+      "year": 2023,
+      "source": "seriesamd7"
+    },
+    "rx-7400-8gb": {
+      "usd": null,
+      "year": 2025,
+      "source": "seriesamd7"
+    },
+    "rx-6950-xt-16gb": {
+      "usd": 1099,
+      "year": 2022,
+      "source": "seriesamd6"
+    },
+    "rx-6900-xt-16gb": {
+      "usd": 999,
+      "year": 2020,
+      "source": "seriesamd6"
+    },
+    "rx-6800-xt-16gb": {
+      "usd": 649,
+      "year": 2020,
+      "source": "seriesamd6"
+    },
+    "rx-6800-16gb": {
+      "usd": 579,
+      "year": 2020,
+      "source": "seriesamd6"
+    },
+    "rx-6750-xt-12gb": {
+      "usd": 549,
+      "year": 2022,
+      "source": "seriesamd6"
+    },
+    "rx-6750-gre-12gb": {
+      "usd": 289,
+      "year": 2023,
+      "source": "seriesamd6"
+    },
+    "rx-6750-gre-10gb": {
+      "usd": 269,
+      "year": 2023,
+      "source": "seriesamd6"
+    },
+    "rx-6700-xt-12gb": {
+      "usd": 479,
+      "year": 2021,
+      "source": "seriesamd6"
+    },
+    "rx-6700-10gb": {
+      "usd": null,
+      "year": 2022,
+      "source": "seriesamd6"
+    },
+    "rx-6650-xt-8gb": {
+      "usd": 399,
+      "year": 2022,
+      "source": "seriesamd6"
+    },
+    "rx-6600-xt-8gb": {
+      "usd": 379,
+      "year": 2021,
+      "source": "seriesamd6"
+    },
+    "rx-6500-xt-8gb": {
+      "usd": 219,
+      "year": 2022,
+      "source": "seriesamd6"
+    },
+    "rx-6500-xt-4gb": {
+      "usd": 199,
+      "year": 2022,
+      "source": "seriesamd6"
+    },
+    "rx-6400-4gb": {
+      "usd": 159,
+      "year": 2022,
+      "source": "seriesamd6"
+    },
+    "rx-5700-xt-50th-8gb": {
+      "usd": 449,
+      "year": 2019,
+      "source": "seriesamd5"
+    },
+    "rx-5700-xt-8gb": {
+      "usd": 399,
+      "year": 2019,
+      "source": "seriesamd5"
+    },
+    "rx-5700-8gb": {
+      "usd": 349,
+      "year": 2019,
+      "source": "seriesamd5"
+    },
+    "rx-5600-xt-6gb": {
+      "usd": 279,
+      "year": 2020,
+      "source": "seriesamd5"
+    },
+    "rx-5600-6gb": {
+      "usd": null,
+      "year": 2020,
+      "source": "seriesamd5"
+    },
+    "rx-5500-xt-8gb": {
+      "usd": 199,
+      "year": 2019,
+      "source": "seriesamd5"
+    },
+    "rx-5500-xt-4gb": {
+      "usd": 169,
+      "year": 2019,
+      "source": "seriesamd5"
+    },
+    "rx-5500-4gb": {
+      "usd": null,
+      "year": 2019,
+      "source": "seriesamd5"
+    },
+    "rx-5300-xt-4gb": {
+      "usd": null,
+      "year": 2019,
+      "source": "seriesamd5"
+    },
+    "rx-5300-3gb": {
+      "usd": null,
+      "year": 2020,
+      "source": "seriesamd5"
+    },
+    "vii-16gb": {
+      "usd": 699,
+      "year": 2019,
+      "source": "seriesamdV"
+    },
+    "rx-vega-64-8gb": {
+      "usd": 499,
+      "year": 2017,
+      "source": "seriesamdV"
+    },
+    "rx-vega-56-8gb": {
+      "usd": 399,
+      "year": 2017,
+      "source": "seriesamdV"
+    },
+    "rx-590-8gb": {
+      "usd": 279,
+      "year": 2018,
+      "source": "seriesamd500"
+    },
+    "rx-580-8gb": {
+      "usd": 229,
+      "year": 2017,
+      "source": "seriesamd500"
+    },
+    "rx-580-4gb": {
+      "usd": 199,
+      "year": 2017,
+      "source": "seriesamd500"
+    },
+    "rx-580-2048sp-8gb": {
+      "usd": null,
+      "year": 2018,
+      "source": "seriesamd500"
+    },
+    "rx-570-8gb": {
+      "usd": null,
+      "year": 2017,
+      "source": "seriesamd500"
+    },
+    "rx-570-4gb": {
+      "usd": 169,
+      "year": 2017,
+      "source": "seriesamd500"
+    },
+    "rx-560-4gb": {
+      "usd": null,
+      "year": 2017,
+      "source": "seriesamd500"
+    },
+    "rx-560-2gb": {
+      "usd": 99,
+      "year": 2017,
+      "source": "seriesamd500"
+    },
+    "rx-550-4gb": {
+      "usd": null,
+      "year": 2017,
+      "source": "seriesamd500"
+    },
+    "rx-550-2gb": {
+      "usd": 79,
+      "year": 2017,
+      "source": "seriesamd500"
+    },
+    "rx-480-8gb": {
+      "usd": 239,
+      "year": 2016,
+      "source": "seriesamd400"
+    },
+    "rx-480-4gb": {
+      "usd": 199,
+      "year": 2016,
+      "source": "seriesamd400"
+    },
+    "rx-470-8gb": {
+      "usd": null,
+      "year": 2016,
+      "source": "seriesamd400"
+    },
+    "rx-470-4gb": {
+      "usd": 179,
+      "year": 2016,
+      "source": "seriesamd400"
+    },
+    "rx-460-4gb": {
+      "usd": 139,
+      "year": 2016,
+      "source": "seriesamd400"
+    },
+    "rx-460-2gb": {
+      "usd": 109,
+      "year": 2016,
+      "source": "seriesamd400"
     }
   }
 }

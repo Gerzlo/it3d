@@ -1,0 +1,377 @@
+{
+  "sources": {
+    "nv50": "https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics",
+    "nv5060": "https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Blackwell-GeForce-RTX-Arrives-for-Every-Gamer-Starting-at-299/default.aspx",
+    "nv5050": "https://www.nvidia.com/en-us/geforce/news/mecha-break-dlss-4-multi-frame-gen-geforce-game-ready-driver/",
+    "nv4060": "https://nvidianews.nvidia.com/news/geforce-rtx-4060-family-is-here-nvidias-revolutionary-ada-lovelace-architecture-comes-to-core-gamers-everywhere-starting-at-299",
+    "nv3060": "https://nvidianews.nvidia.com/news/nvidia-introduces-geforce-rtx-3060-next-generation-of-the-worlds-most-popular-gpu/",
+    "nv3050": "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3050-graphics-cards/",
+    "nv30506": "https://videocardz.com/nvidia/geforce-30/geforce-rtx-3050-6gb",
+    "nv1660": "https://www.nvidia.com/en-us/geforce/news/nvidia-geforce-gtx-1660-super-1650-super/",
+    "nv1650": "https://nvidianews.nvidia.com/news/nvidia-supercharges-record-80-gaming-laptop-models-with-turing-powered-gtx-16-series-gpus",
+    "nv1060": "https://nvidianews.nvidia.com/news/a-quantum-leap-for-every-gamer-nvidia-unveils-the-geforce-gtx-1060",
+    "rx9070": "https://ir.amd.com/news-events/press-releases/detail/1238/amd-unveils-next-generation-amd-rdna-4-architecture-with-the-launch-of-amd-radeon-rx-9000-series-graphics-cards",
+    "rx9060": "https://newsroom.amd.com/news/amd-introduces-new-radeon-graphics-cards-and-ryzen/",
+    "rx6600": "https://ir.amd.com/news-events/press-releases/detail/1023/amd-radeon-rx-6600-graphics-card-delivers-incredible-high-refresh-rate-1080p-gaming",
+    "computex26": "https://www.amd.com/en/blogs/2026/amd-computex-2026-10-years-of-am4-am5-support-through.html",
+    "r3": "https://ir.amd.com/news-events/press-releases/detail/899/amd-unleashes-ultimate-pc-gaming-platform-with-worldwide-availability-of-amd-radeon-rx-5700-series-graphics-cards-and-amd-ryzen-3000-series-desktop-processors",
+    "r5": "https://ir.amd.com/news-events/press-releases/detail/1053/amd-launches-the-ultimate-gaming-processor-brings-enthusiast-performance-to-an-expanded-lineup-of-ryzen-desktop-processors",
+    "r57": "https://ir.amd.com/news-events/press-releases/detail/1177/amd-reveals-next-gen-desktop-processors-for-extreme-pc-gaming-and-creator-performance",
+    "r7": "https://ir.amd.com/news-events/press-releases/detail/1111/amdextends-its-leadership-with-the-introduction-of-its-broadest-portfolio-of-high-performance-pc-products-for-mobile-and-desktop",
+    "r7x": "https://ir.amd.com/news-events/press-releases/detail/1089/amdlaunches-ryzen-7000-series-desktop-processors-with-zen-4-architecture-the-fastest-core-in-gaming",
+    "r7x3d": "https://www.tomshardware.com/news/amd-announces-ryzen-7000x3d-pricing-dollar449-to-dollar699-starting-feb-28th",
+    "r76x3d": "https://www.tomshardware.com/pc-components/cpus/amd-launches-ryzen-5-7600x3d-microcenter-exclusive-six-core-zen-4-cpu-with-game-boosting-3d-v-cache",
+    "r75": "https://www.tomshardware.com/news/amd-launches-ryzen-5-7500f-globally",
+    "r9": "https://videocardz.com/newz/amd-ryzen-9000-official-pricing-is-finally-here-from-279-for-6-core-9600x-to-649-for-16-core-9950x",
+    "r98": "https://ir.amd.com/news-events/press-releases/detail/1225/the-gaming-legend-continues-amd-introduces-next-generation-amd-ryzen-7-9800x3d-processor",
+    "r985": "https://www.techpowerup.com/345503/amd-officially-confirms-ryzen-7-9850x3d-msrp-usd-499-launching-on-january-29",
+    "r9x3d": "https://www.tomshardware.com/pc-components/cpus/amd-announces-usd699-ryzen-9-9950x3d-and-usd599-ryzen-9-9900x3d-arrives-march-12th",
+    "r992": "https://newsroom.amd.com/news/amd-launches-ryzen-9-9950x3d2-dual-edition-processor/",
+    "i8": "https://www.tomshardware.com/news/intel-coffee-lake-amd-ryzen%2C35546.html",
+    "i10": "https://www.tomshardware.com/news/intel-comet-lake-s-cores-53-ghz-high-power-better-pricing",
+    "i12": "https://en.wikipedia.org/wiki/Alder_Lake",
+    "i13": "https://download.intel.com/newsroom/2022/2022innovation/13th-Gen-Intel-Core-Desktop-Media-presentation.pdf#page=34",
+    "i14": "https://www.tomshardware.com/news/intel-core-i9-14900k-cpu-review",
+    "i14f": "https://download.intel.com/newsroom/2024/client-computing/Media-Deck-Intel-Core-Processors-HXU-Mobile-65-35W-Desktop.pdf#page=26",
+    "ultra": "https://download.intel.com/newsroom/2024/client-computing/Intel-Core-Ultra-200S-Series-Presentation.pdf#page=45",
+    "ultraPlus": "https://www.intel.com/content/www/us/en/newsroom/news/client-computing/intel-announces-new-intel-core-ultra-200s-plus-series-desktop-processors.html",
+    "ultra225": "https://www.intel.com/content/www/us/en/products/sku/241070/intel-core-ultra-5-processor-225-20m-cache-up-to-4-90-ghz/specifications.html"
+  },
+  "prices": {
+    "rtx-5080-16gb": {
+      "usd": 999,
+      "year": 2025,
+      "source": "nv50"
+    },
+    "rtx-5070-ti-16gb": {
+      "usd": 749,
+      "year": 2025,
+      "source": "nv50"
+    },
+    "rx-9070-xt-16gb": {
+      "usd": 599,
+      "year": 2025,
+      "source": "rx9070"
+    },
+    "rx-9070-16gb": {
+      "usd": 549,
+      "year": 2025,
+      "source": "rx9070"
+    },
+    "rtx-5070-12gb": {
+      "usd": 549,
+      "year": 2025,
+      "source": "nv50"
+    },
+    "rtx-5060-ti-16gb": {
+      "usd": 429,
+      "year": 2025,
+      "source": "nv5060"
+    },
+    "rx-9070-gre-12gb": {
+      "usd": 549,
+      "year": 2026,
+      "source": "computex26"
+    },
+    "rx-9060-xt-16gb": {
+      "usd": 349,
+      "year": 2025,
+      "source": "rx9060"
+    },
+    "rtx-5060-ti-8gb": {
+      "usd": 379,
+      "year": 2025,
+      "source": "nv5060"
+    },
+    "rx-9060-xt-8gb": {
+      "usd": 299,
+      "year": 2025,
+      "source": "rx9060"
+    },
+    "rtx-5060-8gb": {
+      "usd": 299,
+      "year": 2025,
+      "source": "nv5060"
+    },
+    "rtx-4060-8gb": {
+      "usd": 299,
+      "year": 2023,
+      "source": "nv4060"
+    },
+    "rtx-5050-8gb": {
+      "usd": 249,
+      "year": 2025,
+      "source": "nv5050"
+    },
+    "rtx-3060-12gb": {
+      "usd": 329,
+      "year": 2021,
+      "source": "nv3060"
+    },
+    "rx-6600-8gb": {
+      "usd": 329,
+      "year": 2021,
+      "source": "rx6600"
+    },
+    "rtx-3050-8gb": {
+      "usd": 249,
+      "year": 2022,
+      "source": "nv3050"
+    },
+    "rtx-3050-6gb": {
+      "usd": 169,
+      "year": 2024,
+      "source": "nv30506"
+    },
+    "gtx-1660-super-6gb": {
+      "usd": 229,
+      "year": 2019,
+      "source": "nv1660"
+    },
+    "gtx-1650-4gb": {
+      "usd": 149,
+      "year": 2019,
+      "source": "nv1650"
+    },
+    "gtx-1060-6gb": {
+      "usd": 249,
+      "year": 2016,
+      "source": "nv1060"
+    },
+    "ryzen-7-9800x3d": {
+      "usd": 479,
+      "year": 2024,
+      "source": "r98"
+    },
+    "ryzen-7-7800x3d": {
+      "usd": 449,
+      "year": 2023,
+      "source": "r7x3d"
+    },
+    "ryzen-7-9700x": {
+      "usd": 359,
+      "year": 2024,
+      "source": "r9"
+    },
+    "core-i5-14600kf": {
+      "usd": 294,
+      "year": 2023,
+      "source": "i14"
+    },
+    "ryzen-7-7700": {
+      "usd": 329,
+      "year": 2023,
+      "source": "r7"
+    },
+    "ryzen-5-7600": {
+      "usd": 229,
+      "year": 2023,
+      "source": "r7"
+    },
+    "ryzen-5-7500f": {
+      "usd": 179,
+      "year": 2023,
+      "source": "r75"
+    },
+    "ryzen-7-5800x3d": {
+      "usd": 449,
+      "year": 2022,
+      "source": "r5"
+    },
+    "core-i5-14400f": {
+      "usd": 196,
+      "year": 2024,
+      "source": "i14f"
+    },
+    "ryzen-7-5700x": {
+      "usd": 299,
+      "year": 2022,
+      "source": "r5"
+    },
+    "ryzen-5-5600": {
+      "usd": 199,
+      "year": 2022,
+      "source": "r5"
+    },
+    "core-i5-12400f": {
+      "usd": 167,
+      "year": 2022,
+      "source": "i12"
+    },
+    "ryzen-5-5500": {
+      "usd": 159,
+      "year": 2022,
+      "source": "r5"
+    },
+    "core-i3-14100f": {
+      "usd": 109,
+      "year": 2024,
+      "source": "i14f"
+    },
+    "ryzen-5-3600": {
+      "usd": 199,
+      "year": 2019,
+      "source": "r3"
+    },
+    "core-i5-10400f": {
+      "usd": 157,
+      "year": 2020,
+      "source": "i10"
+    },
+    "core-i5-8400": {
+      "usd": 182,
+      "year": 2017,
+      "source": "i8"
+    },
+    "ryzen-9-9950x3d2": {
+      "usd": 899,
+      "year": 2026,
+      "source": "r992"
+    },
+    "ryzen-7-9850x3d": {
+      "usd": 499,
+      "year": 2026,
+      "source": "r985"
+    },
+    "ryzen-7-7700x3d": {
+      "usd": 329,
+      "year": 2026,
+      "source": "computex26"
+    },
+    "core-ultra-7-270k-plus": {
+      "usd": 299,
+      "year": 2026,
+      "source": "ultraPlus"
+    },
+    "core-ultra-5-250k-plus": {
+      "usd": 199,
+      "year": 2026,
+      "source": "ultraPlus"
+    },
+    "ryzen-9-9950x3d": {
+      "usd": 699,
+      "year": 2025,
+      "source": "r9x3d"
+    },
+    "ryzen-9-9900x3d": {
+      "usd": 599,
+      "year": 2025,
+      "source": "r9x3d"
+    },
+    "core-ultra-5-225": {
+      "usd": 183,
+      "year": 2025,
+      "source": "ultra225"
+    },
+    "core-ultra-9-285k": {
+      "usd": 589,
+      "year": 2024,
+      "source": "ultra"
+    },
+    "core-ultra-7-265k": {
+      "usd": 394,
+      "year": 2024,
+      "source": "ultra"
+    },
+    "core-ultra-5-245k": {
+      "usd": 309,
+      "year": 2024,
+      "source": "ultra"
+    },
+    "ryzen-9-9950x": {
+      "usd": 649,
+      "year": 2024,
+      "source": "r9"
+    },
+    "ryzen-9-9900x": {
+      "usd": 499,
+      "year": 2024,
+      "source": "r9"
+    },
+    "ryzen-5-9600x": {
+      "usd": 279,
+      "year": 2024,
+      "source": "r9"
+    },
+    "ryzen-5-7600x3d": {
+      "usd": 299,
+      "year": 2024,
+      "source": "r76x3d"
+    },
+    "ryzen-7-5700x3d": {
+      "usd": 249,
+      "year": 2024,
+      "source": "r57"
+    },
+    "core-i9-14900k": {
+      "usd": 589,
+      "year": 2023,
+      "source": "i14"
+    },
+    "core-i7-14700k": {
+      "usd": 409,
+      "year": 2023,
+      "source": "i14"
+    },
+    "core-i5-14600k": {
+      "usd": 319,
+      "year": 2023,
+      "source": "i14"
+    },
+    "ryzen-9-7950x3d": {
+      "usd": 699,
+      "year": 2023,
+      "source": "r7x3d"
+    },
+    "ryzen-9-7900x3d": {
+      "usd": 599,
+      "year": 2023,
+      "source": "r7x3d"
+    },
+    "ryzen-9-7950x": {
+      "usd": 699,
+      "year": 2022,
+      "source": "r7x"
+    },
+    "ryzen-9-7900x": {
+      "usd": 549,
+      "year": 2022,
+      "source": "r7x"
+    },
+    "ryzen-7-7700x": {
+      "usd": 399,
+      "year": 2022,
+      "source": "r7x"
+    },
+    "ryzen-5-7600x": {
+      "usd": 299,
+      "year": 2022,
+      "source": "r7x"
+    },
+    "core-i9-13900k": {
+      "usd": 589,
+      "year": 2022,
+      "source": "i13"
+    },
+    "core-i7-13700k": {
+      "usd": 409,
+      "year": 2022,
+      "source": "i13"
+    },
+    "core-i5-13600k": {
+      "usd": 319,
+      "year": 2022,
+      "source": "i13"
+    },
+    "core-i7-12700k": {
+      "usd": 409,
+      "year": 2021,
+      "source": "i12"
+    },
+    "core-i5-12600k": {
+      "usd": 289,
+      "year": 2021,
+      "source": "i12"
+    }
+  }
+}

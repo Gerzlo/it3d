@@ -624,3 +624,47 @@ select, input, button { touch-action: manipulation; }
   #games-root .data-table td, .game-results table td { font-size: .8rem; }
   .specs-list > div { flex-wrap: wrap; }
 }
+
+
+/* Фирменная отметка всегда сопровождается названием модели или марки. */
+[data-brand="NVIDIA"] { --maker: #63a500; }
+[data-brand="AMD"] { --maker: #e4433d; }
+[data-brand="Intel"] { --maker: #1687ef; }
+[data-brand]::before {
+  content: "";
+  display: inline-block;
+  vertical-align: .09em;
+  width: .6em;
+  height: .6em;
+  border-radius: 50%;
+  background: var(--maker);
+  margin-right: .48em;
+}
+.choose-model {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 8px 14px;
+  width: 100%;
+  min-height: 46px;
+  background: var(--bg-input);
+  color: var(--text);
+  font: inherit;
+  font-weight: 530;
+  line-height: 1.24;
+  cursor: pointer;
+}
+.choose-model::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 2px 0 10px;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+}
+.choose-model:hover { border-color: var(--accent); }

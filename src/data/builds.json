@@ -25,7 +25,7 @@
     "gpuId": "rx-9060-xt-16gb",
     "cpuId": "ryzen-5-5600",
     "parts": [
-      { "role": "Процессор", "name": "AMD Ryzen 5 5600 OEM (или 5700X за +4 200 ₽)", "price": 11299 },
+      { "role": "Процессор", "name": "AMD Ryzen 5 5600 OEM", "price": 11299 },
       { "role": "Видеокарта", "name": "PowerColor RX 9060 XT Reaper 16 ГБ", "price": 96799 },
       { "role": "Плата", "name": "GIGABYTE B550M DS3H R2 (PCIe 4.0)", "price": 8999 },
       { "role": "ОЗУ", "name": "G.Skill Aegis 32 ГБ DDR4-3200 (2×16)", "price": 27799 },

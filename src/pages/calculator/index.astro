@@ -1,4 +1,5 @@
 ---
+import ModelPicker from '../../components/ModelPicker.astro';
 import Layout from '../../layouts/Layout.astro';
 import { gpus, cpus } from '../../lib/hardware';
 import { ArrowDown, RotateCcw } from '@lucide/astro';
@@ -8,23 +9,23 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
   description="Рассчитайте стоимость замены видеокарты с учётом продажи старой. Проверьте блок питания, PCIe и результаты игровых тестов.">
   <div class="page-head">
     <h1>Калькулятор апгрейда ПК</h1>
-    <p class="lead">Сколько стоит замена видеокарты и хватит ли блока питания?</p>
   </div>
 
+  <ModelPicker/>
   <div class="grid-2 calculator">
     <form class="card" id="config">
       <label>Процессор
-        <select id="calc-cpu" name="cpu">
+        <select id="calc-cpu" aria-label="Процессор" name="cpu">
           {cpus.map(c => <option value={c.slug} selected={c.slug === 'ryzen-5-5600'}>{c.name} · {c.socket}</option>)}
         </select>
       </label>
-      <label>Какую видеокарту хотите купить
-        <select id="calc-gpu" name="gpu">
+      <label>Новая видеокарта
+        <select id="calc-gpu" aria-label="Новая видеокарта" name="gpu">
           {gpus.map(g => <option value={g.slug} selected={g.slug === 'rx-9060-xt-16gb'}>{g.name}</option>)}
         </select>
       </label>
-      <label>Какая видеокарта стоит сейчас
-        <select id="calc-old-gpu" name="old">
+      <label>Текущая видеокарта
+        <select id="calc-old-gpu" aria-label="Текущая видеокарта" name="old">
           <option value="">Без сравнения</option>
           {gpus.map(g => <option value={g.slug}>{g.name}</option>)}
         </select>
@@ -64,17 +65,18 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
       </details>
       <details class="option" id="custom-costs">
         <summary>Свои цены и продажа старой карты</summary>
+        <p>Введите все суммы в одной валюте.</p>
         <div class="costs">
-          <label>Видеокарта, ₽
+          <label>Видеокарта
             <input type="number" inputmode="numeric" name="price" min="1" max="99999999" placeholder="Своя цена" />
           </label>
-          <label>Новый блок питания, ₽
+          <label>Новый блок питания
             <input type="number" inputmode="numeric" name="power" min="0" max="99999999" placeholder="Если нужен" />
           </label>
-          <label>Прочие расходы, ₽
+          <label>Прочие расходы
             <input type="number" inputmode="numeric" name="extra" min="0" max="99999999" placeholder="0" />
           </label>
-          <label hidden id="sale-row">Продажа старой карты, ₽
+          <label hidden id="sale-row">Продажа старой карты
             <input type="number" inputmode="numeric" name="sale" min="0" max="99999999" placeholder="0" />
           </label>
         </div>
@@ -86,17 +88,6 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
     </form>
 
     <div id="calc-output" tabindex="-1">
-      <section class="card">
-        <h2>На покупку понадобится</h2>
-        <p id="price-source"></p>
-        <div class="total" id="budget" aria-live="polite"></div>
-        <p id="cost-note"></p>
-        <div id="after-sale" hidden>
-          <span id="sale-label"></span>
-          <strong id="difference"></strong>
-        </div>
-        <a class="text-link" id="dns" target="_blank" rel="noopener noreferrer">Посмотреть в магазине ↗</a>
-      </section>
       <section class="card">
         <h2>Питание и совместимость</h2>
         <div class="callout" id="power-check"></div>
@@ -121,10 +112,22 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
           <a class="btn btn-secondary btn-sm" id="compare">Сравнить карты</a>
         </div>
       </section>
+      <section class="card">
+        <h2 id="cost-title">Цена видеокарты на старте</h2>
+        <p id="price-source"></p>
+        <div class="total" id="budget" aria-live="polite"></div>
+        <p id="cost-note"></p>
+        <div id="after-sale" hidden>
+          <span id="sale-label"></span>
+          <strong id="difference"></strong>
+        </div>
+        <a class="text-link" id="launch-source" target="_blank" rel="noopener noreferrer">Источник цены ↗</a>
+      </section>
     </div>
   </div>
   <script>
-    import { gpus, cpus, games, formatRub, formatFps, meta } from '../../lib/hardware';
+    import { enhanceSelect } from '../../lib/picker';
+    import { gpus, cpus, games, launch, formatFps } from '../../lib/hardware';
 
     const form = document.querySelector<HTMLFormElement>('#config')!;
     const controls = form.elements;
@@ -140,9 +143,10 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
       } else if (/^\d{1,8}$/.test(value)) control.value = value;
     }
 
+    const refresh = ['cpu','gpu','old'].map(key=>enhanceSelect(field(key) as HTMLSelectElement,key==='cpu'?'cpu':'gpu',key==='old'));
     const prices = document.querySelector<HTMLDetailsElement>('#custom-costs')!;
     const monitor = document.querySelector<HTMLDetailsElement>('#monitor')!;
-    prices.open = ['price','extra','sale','power','old'].some(key => params.has(key));
+    prices.open = ['price','extra','sale','power'].some(key => params.has(key));
     monitor.open = field('pcie').value !== 'auto' || field('hz').value !== '144';
 
     function compute() {
@@ -161,30 +165,28 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
       sale.disabled = !old || old.id === gpu.id;
       element('sale-row').hidden = sale.disabled;
       const manual = field('price') as HTMLInputElement;
-      const dnsPrice = gpu.dns.inStock ? gpu.dns.price : null;
-      manual.placeholder = dnsPrice ? formatRub(dnsPrice) : 'Своя цена';
-      if (!dnsPrice || insufficient) prices.open = true;
-      const price = manual.value ? Number(manual.value) : dnsPrice;
+      const start = launch(gpu);
       const power = Number(field('power').value);
-      const total = (price ?? 0) + power + Number(field('extra').value);
+      const extra = Number(field('extra').value);
+      const custom = !!(manual.value || power || extra || !sale.disabled && sale.value);
+      const total = Number(manual.value) + power + extra;
       const net = total - Number(sale.value);
       const invalid = !!form.querySelector('input:invalid');
-      element('price-source').textContent = manual.value
-        ? gpu.shortName + ' · ваша цена'
-        : dnsPrice ? gpu.dns.model + ' · ' + meta.pricesDate : gpu.shortName + ' · нет цены в каталоге';
-      element('budget').textContent = invalid ? 'Проверьте суммы' : price ? formatRub(total) : 'Укажите цену карты';
-      element('cost-note').textContent = invalid ? 'Введите целые суммы в рублях в пределах поля.'
-        : insufficient && !power ? 'Добавьте цену блока питания в разделе «Свои цены».'
-        : 'Учтены видеокарта и указанные вами расходы.';
-      element('after-sale').hidden = !price || invalid || sale.disabled || !Number(sale.value);
+      element('cost-title').textContent = custom ? 'Ваши расходы' : 'Цена видеокарты на старте';
+      element('price-source').textContent = gpu.shortName + (custom ? ' · в вашей валюте' : ' · США, ' + start.year);
+      element('budget').textContent = !custom ? start.label : invalid ? 'Проверьте суммы'
+        : manual.value ? total.toLocaleString('ru-RU') : 'Укажите цену карты';
+      element('cost-note').textContent = !custom ? 'Для расчёта доплаты откройте «Свои цены» и введите стоимость покупки.'
+        : invalid ? 'Укажите целые суммы.' : insufficient && !power ? 'Учтите стоимость нового блока питания.' : '';
+      element('after-sale').hidden = !manual.value || invalid || sale.disabled || !Number(sale.value);
       element('sale-label').textContent = net >= 0 ? 'Доплата после продажи' : 'Остаток после покупки';
-      element('difference').textContent = formatRub(Math.abs(net));
-      link('dns').hidden = !gpu.dns.url;
-      if (gpu.dns.url) link('dns').href = gpu.dns.url;
+      element('difference').textContent = Math.abs(net).toLocaleString('ru-RU');
+      link('launch-source').hidden = custom;
+      link('launch-source').href = start.url;
 
       const score = gpu.fps[resolution];
       element('fps').textContent = formatFps(score) + ' FPS · ' + label;
-      element('test-info').textContent = 'Сводный ориентир для ' + gpu.shortName + ' на Ultra. ' + gpu.benchmarkNote;
+      element('test-info').textContent = 'Сводный ориентир для ' + gpu.shortName + ' на Ultra.';
       element('gain').hidden = !old;
       if (old) {
         const previous = old.fps[resolution];
@@ -193,7 +195,8 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
           : 'Сейчас ' + old.shortName + ' · ' + formatFps(previous) + ' FPS. Разница по тестам ' +
             (diff > 0 ? '+' : '') + formatFps(Number(diff.toFixed(1))) + ' FPS.';
       }
-      const risk = gpu.fps.fhd > cpu.maxRecommendedGpuFhd;
+      const risk = cpu.maxRecommendedGpuFhd != null && gpu.fps.fhd > cpu.maxRecommendedGpuFhd;
+      element('balance').hidden = cpu.maxRecommendedGpuFhd == null;
       element('balance').classList.toggle('warn', risk);
       element('balance').textContent = risk
         ? 'В 1080p процессор ' + cpu.shortName + ' может ограничить частоту кадров. Сверьте результат с тестом вашей игры.'
@@ -213,7 +216,7 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
       }
       link('details').href = '/gpu/' + gpu.slug + '/';
       link('compare').hidden = !old || old.id === gpu.id;
-      if (old) link('compare').href = '/compare/?type=gpu&a=' + old.slug + '&b=' + gpu.slug;
+      if (old) link('compare').href = '/compare/?type=gpu&a=' + old.slug + '&b=' + gpu.slug + '&res=' + resolution;
 
       const supply = element('power-check');
       supply.className = 'callout' + (!watts || insufficient ? ' warn' : '');
@@ -245,11 +248,11 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
       if (event.target === field('gpu')) field('price').value = '';
       if (event.target === field('old')) {
         field('sale').value = '';
-        if (field('old').value) prices.open = true;
       }
       compute();
     });
     form.addEventListener('reset', () => requestAnimationFrame(() => {
+      refresh.forEach(update=>update());
       prices.open = monitor.open = false;
       compute();
     }));

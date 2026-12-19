@@ -1,36 +1,33 @@
 ---
 import { Search, RotateCcw, ArrowRight, SlidersHorizontal } from '@lucide/astro';
-import { gpus, cpus, formatRub, formatFps } from '../lib/hardware';
+import { catalog, launch, cpuTests, formatFps } from '../lib/hardware';
 interface Props { kind: 'gpu' | 'cpu' }
 const { kind } = Astro.props;
 const gpu = kind === 'gpu';
-const items = gpu ? gpus : cpus;
-const groups = gpu
-  ? { fhd: '1080p', qhd: '1440p', uhd: '4K' }
-  : { all: 'Все сокеты', AM4: 'AM4', AM5: 'AM5', LGA1700: 'LGA1700' };
+const items = catalog(kind);
+const groups = { fhd: '1080p', qhd: '1440p', uhd: '4K' };
+const sockets = [...new Set(items.flatMap(item=>'socket' in item ? [item.socket] : []))];
 const brands = Array.from(new Set(items.map(item => item.brand)));
 const sorts = gpu
-  ? { fps: 'Сначала быстрые', value: 'Сначала выгодные', price: 'Сначала дешёвые', vram: 'Больше памяти' }
-  : { gaming: 'По скорости в играх', multi: 'По многопоточности', price: 'Сначала дешёвые', value: 'Сначала выгодные' };
+  ? { fps: 'По среднему FPS', price: 'По цене на старте', vram: 'По объёму памяти', year: 'Сначала новые' }
+  : { year: 'Сначала новые', gaming: 'По скорости в играх', multi: 'По многопоточности', price: 'По цене на старте' };
 ---
 
 <div class="page-head">
-  <h1>Рейтинг {gpu ? 'видеокарт' : 'процессоров'}</h1>
-  <p class="lead">
-    {gpu
-      ? 'Средний FPS на настройках Ultra. Отметьте две карты для сравнения.'
-      : 'Выберите сокет вашей платы. В играх 100 баллов соответствует Ryzen 7 9800X3D.'}
-  </p>
+  <h1>{gpu ? 'Видеокарты' : 'Процессоры'}</h1>
 </div>
 
 <form id="filters" class="control-bar" data-kind={kind}>
-  <div class="seg-group" role="group" aria-label={gpu ? 'Разрешение' : 'Сокет'}>
+  {gpu ? <div class="seg-group" role="group" aria-label="Разрешение">
     {Object.entries(groups).map(([key,title],index) => (
       <label class="seg-btn">
-        <input type="radio" name={gpu ? 'res' : 'socket'} value={key} checked={!index} />{title}
+        <input type="radio" name="res" value={key} checked={!index} />{title}
       </label>
     ))}
-  </div>
+  </div> : <select name="socket" aria-label="Сокет">
+    <option value="all">Все сокеты</option>
+    {sockets.map(socket=><option>{socket}</option>)}
+  </select>}
   <label class="catalog-search">
     <Search size={18} />
     <input type="search" name="q" aria-label="Поиск модели" placeholder="Поиск модели" />
@@ -52,9 +49,7 @@ const sorts = gpu
   <select name="sort" aria-label="Сортировка">
     {Object.entries(sorts).map(([key,label]) => <option value={key}>{label}</option>)}
   </select>
-  <label class="check-pill">
-    <input type="checkbox" name="stock" value="1" />Только в наличии
-  </label>
+
   </div>
 </form>
 <div class="results-head">
@@ -69,7 +64,7 @@ const sorts = gpu
         <th>Модель</th>
         <th>{gpu ? 'Память и шина' : 'Платформа'}</th>
         <th id="metric">{gpu ? '1080p Ultra' : 'Игры'}</th>
-        <th>Цена</th>
+        <th>Цена на старте</th>
         <th>{gpu ? 'Питание' : 'Ядра и потоки'}</th>
         <th>Сравнение</th>
       </tr>
@@ -77,16 +72,16 @@ const sorts = gpu
     <tbody>
       {items.map(item => {
         const isCard = 'fps' in item;
-        const scores = isCard ? item.fps : { gaming:item.gamingIndex, multi:item.multiIndex };
+        const scores = isCard ? item.fps : { gaming:item.game2026, multi:item.multi2026 };
 
         return (
-          <tr data-brand={item.brand} data-spec={isCard ? item.vram : item.socket}
-            data-price={item.dns.price} data-stock={String(item.dns.inStock)}
+          <tr data-maker={item.brand} data-spec={isCard ? item.vram : item.socket}
+            data-price={launch(item).usd} data-year={launch(item).year}
             data-name={item.shortName} data-slug={item.slug} data-scores={JSON.stringify(scores)}>
             <td class="product">
-              <a class="row-link" href={'/' + kind + '/' + item.slug + '/'}>{item.name}</a>
+              <a class="row-link" data-brand={item.brand} href={'/' + kind + '/' + item.slug + '/'}>{item.shortName}</a>
               <span class="row-sub">
-                {isCard ? item.brand + ' · ' + item.arch : item.igpu ? 'Встроенная графика' : 'Без встроенной графики'}
+                {item.brand} · {isCard ? item.year : launch(item).year}
               </span>
             </td>
             <td class="spec">
@@ -96,13 +91,11 @@ const sorts = gpu
             <td class="bar-cell">
               <span class="bar-row">
                 <span class="bar-track"><span class="bar-fill"></span></span>
-                <strong>{formatFps(isCard ? item.fps.fhd : item.gamingIndex)}</strong>
+                <strong>{formatFps(isCard ? item.fps.fhd : item.game2026)}</strong>
               </span>
             </td>
             <td class="price">
-              <strong>{item.dns.price ? formatRub(item.dns.price) : 'Нет цены'}</strong>
-              <span class="row-sub unit-cost"></span>
-              {item.dns.price && !item.dns.inStock && <span class="row-sub">Нет в наличии</span>}
+              <a href={launch(item).url} target="_blank" rel="noopener noreferrer" title="Источник стартовой цены"><strong>{launch(item).label}</strong></a>
             </td>
             <td class="requirements">
               {isCard ? 'БП от ' + item.recommendedPsu + ' Вт' : item.cores + ' / ' + item.threads + ' · L3 ' + item.l3Mb + ' МБ'}
@@ -121,6 +114,10 @@ const sorts = gpu
   <div id="no-results" hidden>Под эти условия нет моделей. Измените фильтры или сбросьте их.</div>
 </div>
 
+<p class="test-note">
+  {gpu ? 'Средний FPS на Ultra по сводке IT 3D. Для части моделей приведены ориентиры.' :
+    <><a href={cpuTests} target="_blank" rel="noopener noreferrer">Tom’s Hardware, 2026 ↗</a> · 100 % в играх — Ryzen 7 9850X3D, в многопоточных задачах — Ryzen 9 9950X3D2. Прочерк — нет замера.</>}
+</p>
 <div class="compare-tray">
   <div id="tray-text" role="status"></div>
   <button id="tray-go" type="button" class="btn btn-primary btn-sm">Сравнить <ArrowRight size={16} /></button>
@@ -128,7 +125,8 @@ const sorts = gpu
 </div>
 
 <script>
-  import { formatFps, formatRub } from '../lib/hardware';
+  import { formatFps,normalize as clean } from '../lib/hardware';
+  import { keys } from '../lib/comparison';
   const form = document.querySelector<HTMLFormElement>('#filters')!;
   const kind = form.dataset.kind!;
   const gpu = kind === 'gpu';
@@ -141,18 +139,18 @@ const sorts = gpu
     row,
     name: row.dataset.name!,
     slug: row.dataset.slug!,
-    price: Number(row.dataset.price) || null,
+    price: Number(row.dataset.price),
+    year: Number(row.dataset.year),
     spec: row.dataset.spec!,
-    scores: JSON.parse(row.dataset.scores!) as Record<string, number>,
+    scores: JSON.parse(row.dataset.scores!) as Record<string, number | null>,
     button: row.querySelector('button')!,
   }));
   const tray = document.querySelector<HTMLElement>('.compare-tray')!;
   const action = document.querySelector<HTMLButtonElement>('#tray-go')!;
   const selected: typeof rows = [];
   const labels: Record<string,string> = {
-    fhd:'1080p Ultra', qhd:'1440p Ultra', uhd:'4K Ultra', gaming:'Игры', multi:'Многопоточность',
+    fhd:'1080p Ultra', qhd:'1440p Ultra', uhd:'4K Ultra', gaming:'Игры', multi:'Все потоки',
   };
-  const clean = (s: string) => s.toLowerCase().replace(/[^a-zа-яё0-9]/g, '');
 
   function filter() {
     const params = new URLSearchParams();
@@ -164,35 +162,35 @@ const sorts = gpu
     const metric = gpu ? params.get('res')! : sort === 'multi' ? 'multi' : 'gaming';
     document.querySelector('#metric')!.textContent = labels[metric];
 
-    const visible = rows.filter(({row,spec,price}) => {
-      const match = clean(row.dataset.brand + ' ' + row.querySelector('a')!.textContent!).includes(query)
-        && (brand === 'all' || brand === row.dataset.brand)
-        && (gpu ? Number(spec) >= Number(params.get('vram')) : socket === 'all' || socket === spec)
-        && (!params.has('stock') || (!!price && row.dataset.stock === 'true'));
+    const visible = rows.filter(({row,spec}) => {
+      const match = clean(row.dataset.maker + ' ' + row.querySelector('a')!.textContent! + ' ' + spec).includes(query)
+        && (brand === 'all' || brand === row.dataset.maker)
+        && (gpu ? Number(spec) >= Number(params.get('vram')) : socket === 'all' || socket === spec);
       row.hidden = !match;
       return match;
     });
-    const maximum = Math.max(1, ...visible.map(item => item.scores[metric]));
+    const maximum = Math.max(1, ...visible.map(item => item.scores[metric] ?? 0));
     visible.sort((a,b) => {
-      if (sort === 'price') return (a.price ?? Infinity) - (b.price ?? Infinity);
-      if (sort === 'value') return (a.price ?? Infinity) / a.scores[metric] - (b.price ?? Infinity) / b.scores[metric];
+      if (sort === 'price') return a.price - b.price;
+      if (sort === 'year') return b.year - a.year;
       if (sort === 'vram' && a.spec !== b.spec) return Number(b.spec) - Number(a.spec);
-      return b.scores[metric] - a.scores[metric];
+      return (b.scores[metric] ?? -1) - (a.scores[metric] ?? -1);
     });
-    for (const {row,scores,price} of visible) {
+    for (const {row,scores} of visible) {
       const score = scores[metric];
-      row.querySelector('.bar-row strong')!.textContent = formatFps(score) + (gpu ? ' FPS' : ' балл.');
-      row.querySelector<HTMLElement>('.bar-fill')!.style.width = (score / maximum * 100) + '%';
-      row.querySelector('.unit-cost')!.textContent = price ? formatRub(price / score) + (gpu ? ' / FPS' : ' / балл') : '';
+      row.querySelector('.bar-row strong')!.textContent = score == null ? '—' : formatFps(score) + (gpu ? ' FPS' : ' %');
+      row.querySelector<HTMLElement>('.bar-track')!.style.visibility = score == null ? 'hidden' : 'visible';
+      row.querySelector<HTMLElement>('.bar-cell')!.dataset.test = labels[metric];
+      row.querySelector<HTMLElement>('.bar-fill')!.style.width = ((score ?? 0) / maximum * 100) + '%';
       body.append(row);
     }
     document.querySelector('#matches')!.textContent = 'Показано ' + visible.length + ' из ' + rows.length;
     document.querySelector<HTMLElement>('#no-results')!.hidden = visible.length > 0;
     const url = new URL(location.href);
     for (const [key,value] of [...params]) {
-      if (!value || ['all','0','fhd','fps','gaming'].includes(value) && key !== 'q') params.delete(key);
+      if (!value || ['all','0','fhd',gpu?'fps':'year'].includes(value) && key !== 'q') params.delete(key);
     }
-    const extraCount = ['stock', 'brand', 'sort', 'vram'].filter(key => params.has(key)).length;
+    const extraCount = ['brand', 'sort', 'vram'].filter(key => params.has(key)).length;
     document.querySelector('#filter-count')!.textContent = extraCount ? '(' + extraCount + ')' : '';
     url.search = params.toString();
     history.replaceState(null, '', url);
@@ -203,12 +201,18 @@ const sorts = gpu
       const active = selected.includes(item);
       item.button.setAttribute('aria-pressed', String(active));
       item.button.textContent = active ? '✓ Выбрано' : '+ Сравнить';
-      item.button.disabled = !active && selected.length === 2;
+      item.button.disabled = !active && selected.length >= 5;
     }
     tray.classList.toggle('visible', !!selected.length);
-    document.querySelector('#tray-text')!.textContent = selected.map(item => item.name).join(' и ')
-      + (selected.length === 1 ? ' · выберите вторую модель' : '');
-    action.disabled = selected.length !== 2;
+    const trayText = document.querySelector('#tray-text')!;
+    trayText.textContent = 'Выбрано ' + selected.length + ' из 5';
+    for (const {row,name} of selected) {
+      const tag = document.createElement('span');
+      tag.dataset.brand = row.dataset.maker;
+      tag.textContent = name;
+      trayText.append(tag);
+    }
+    action.disabled = selected.length < 2;
   }
   for (const item of rows) {
     item.button.setAttribute('aria-label', 'Сравнить ' + item.name);
@@ -220,7 +224,10 @@ const sorts = gpu
     });
   }
   action.addEventListener('click', () => {
-    location.href = '/compare/?' + new URLSearchParams({type: kind, a:selected[0].slug, b:selected[1].slug});
+    const params = new URLSearchParams({type:kind});
+    selected.forEach((item,i)=>params.set(keys[i],item.slug));
+    if (gpu) params.set('res',String(new FormData(form).get('res')));
+    location.assign('/compare/?' + params);
   });
   document.querySelector('#tray-clear')!.addEventListener('click', () => {
     selected.length = 0;
@@ -246,6 +253,11 @@ const sorts = gpu
 </script>
 
 <style>
+  #tray-text { font-size:.86rem; display:flex; flex-wrap:wrap; gap:4px 12px; }
+  .compare-tray { width:max-content; max-width:min(900px, calc(100vw - 24px)); }
+  .test-note { color:var(--text-muted); font-size:.85rem; }
+  .test-note a, .price a { color:var(--accent); }
+  .price a:hover { text-decoration:underline; }
   .seg-btn { position: relative; text-align: center; white-space: nowrap; }
   .seg-btn input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   .seg-btn:has(:checked), .pick button[aria-pressed=true] { background: var(--primary); color: white; }
@@ -265,11 +277,8 @@ const sorts = gpu
   .catalog-search:focus-within { border-color: var(--accent); }
   .catalog-search input { font: inherit; border: 0; width: 100%; min-width: 0; height: 42px; background: none; color: var(--text); }
   .control-bar { margin-bottom: 0; }
-  .control-bar label.check-pill { min-height: 44px; }
-  .check-pill input { accent-color: var(--primary); width: 17px; height: 17px; }
   .results-head { display: flex; justify-content: space-between; align-items: center; font-size: .875rem; color: var(--text-muted); margin: 6px 0; }
   .results-head button { font-family: inherit; border: 0; background: none; cursor: pointer; min-height: 44px; }
-  .price .unit-cost { color: var(--accent); white-space: nowrap; }
   #toggle-extra { display: none; }
   #extra-filters { display: contents; }
   .bar-fill { display: block; }
@@ -284,7 +293,7 @@ const sorts = gpu
       display: grid;
       gap: 8px;
       grid-template-columns: minmax(0,1fr) auto;
-      grid-template-areas: 'product product' 'score score' 'spec req' 'price pick';
+      grid-template-areas: 'product product' 'spec req' 'score score' 'price pick';
       border-top: 1px solid var(--border);
       padding: 16px 0;
     }
@@ -295,7 +304,15 @@ const sorts = gpu
     .rating .requirements { grid-area: req; text-align: right; }
     .rating .price { grid-area: price; font-size: 1.05rem; }
     .rating .pick { grid-area: pick; text-align: right; }
-    .rating .product .row-sub { display: none; }
+    .rating .product .row-sub { display:inline; margin-left:10px; }
+    .rating .requirements { max-width:160px; }
+    .rating .product { flex-wrap:wrap; }
+    .rating .product { display:flex; align-items:baseline; justify-content:space-between; }
+    .rating .price::before { content:'На старте '; color:var(--text-muted); font-size:.83rem; }
+    .rating .bar-cell { display:flex; align-items:center; gap:10px; }
+    .rating .bar-cell::before { content:attr(data-test); font-size:.82rem; color:var(--text-muted); }
+    .rating .bar-row { flex:1; }
+    .rating .bar-row strong { white-space:nowrap; }
     .rating .requirements, .rating .spec { color: var(--text-muted); font-size: .82rem; }
   }
   @media(max-width: 720px) {
@@ -307,11 +324,13 @@ const sorts = gpu
     #filter-count:empty { display: none; }
     #extra-filters { display: grid; grid-column: 1/-1; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
     #toggle-extra[aria-expanded=false] + #extra-filters { display: none; }
-    select[name=sort], .check-pill, .control-bar[data-kind=cpu] select { grid-column: 1 / -1; }
+    select[name=sort], .control-bar[data-kind=cpu] select { grid-column: 1 / -1; }
     .control-bar select { padding: 6px; }
     .control-bar .seg-btn { font-size: .79rem; display: grid; place-items: center; }
-    .control-bar .check-pill { background: none; border: 0; justify-content: flex-start; padding: 0; }
     .results-head, .results-head button { font-size: .78rem; }
     .rating .requirements { max-width: 138px; }
+    .compare-tray { width:calc(100% - 24px); }
+    #tray-text { white-space:nowrap; overflow:auto; flex-wrap:nowrap; padding-bottom:4px; }
+    .rating .product .row-sub { font-size:.74rem; white-space:nowrap; }
   }
 </style>

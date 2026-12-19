@@ -1,43 +1,27 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import HardwareDrawing from '../components/HardwareDrawing.astro';
-import {
-  gpus, cpus, builds, formatRub, formatFps, pricePerFps,
-  getPriceDelta, popularGpuPairs, popularCpuPairs, priceHistory,
-} from '../lib/hardware';
+import ModelPicker from '../components/ModelPicker.astro';
+import { selection } from '../lib/comparison';
+import { gpus, cpus, builds, launch, formatFps, popularGpuPairs, popularCpuPairs } from '../lib/hardware';
 import {
   Gpu, Cpu, Gamepad2, Calculator, ArrowRightLeft, ArrowRight, PcCase,
-  ChevronDown, ChevronRight, ArrowDown, ArrowUp,
+  ChevronDown, ChevronRight, Plus, ListChecks,
 } from '@lucide/astro';
 
 const links = [
   { title: 'FPS в играх', detail: 'Посмотреть тесты своей карты', icon: Gamepad2, url: '/games/' },
-  { title: 'Калькулятор апгрейда', detail: 'Проверить сборку и узнать доплату', icon: Calculator, url: '/calculator/' },
+  { title: 'Калькулятор апгрейда', detail: 'Проверить питание и совместимость', icon: Calculator, url: '/calculator/' },
   { title: 'Рейтинг процессоров', detail: 'Выбрать процессор под свою плату', icon: Cpu, url: '/cpu/' },
-  { title: 'Готовые сборки ПК', detail: 'Посмотреть состав и стоимость', icon: PcCase, url: '#builds' },
+  { title: 'Готовые сборки ПК', detail: 'Посмотреть состав сборок', icon: PcCase, url: '#builds' },
 ];
 
 const resolutions = { fhd: '1080p', qhd: '1440p', uhd: '4K' };
 const rankings = (Object.keys(resolutions) as (keyof typeof resolutions)[]).map(res => {
-  const available = gpus.filter(g => g.dns.inStock && g.dns.price && g.fps[res] >= 60);
-  available.sort((a,b) => a.dns.price! / a.fps[res] - b.dns.price! / b.fps[res]);
-  return {
-    res, label: resolutions[res], entries: available.slice(0,5),
-    max: Math.max(...available.slice(0,5).map(g => g.fps[res]), 1),
-  };
+  const entries = [...gpus].sort((a,b)=>b.fps[res]-a.fps[res]).slice(0,5);
+  return { entries, res, label:resolutions[res], max:entries[0].fps[res] };
 });
-
-const first = priceHistory.snapshots[0];
-const last = priceHistory.snapshots.at(-1);
-const ruDate = (date: string) => date.split('-').reverse().join('.');
-const movers = gpus.flatMap(gpu => {
-  if (!first || !last) return [];
-  const before = (first.prices as Record<string,number>)[gpu.id];
-  const after = (last.prices as Record<string,number>)[gpu.id];
-  const delta = getPriceDelta(after, before);
-  return delta ? [{ gpu, delta, before, after }] : [];
-}).sort((a,b) => Math.abs(b.delta.pct) - Math.abs(a.delta.pct));
-
+const initial = selection('gpu');
 const pairs = [...popularGpuPairs.slice(0,4), ...popularCpuPairs.slice(0,2)];
 const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
 ---
@@ -53,30 +37,17 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
           <button type="button" aria-pressed="true" data-type="gpu"><Gpu size={21} />Видеокарты</button>
           <button type="button" aria-pressed="false" data-type="cpu"><Cpu size={20} />Процессоры</button>
         </div>
-        <input type="hidden" name="type" value="gpu" />
         <div class="selection">
-          {(['gpu', 'cpu'] as const).map(type => (
-            <fieldset class="choices" data-kind={type} hidden={type === 'cpu'} disabled={type === 'cpu'}>
-              {['a','b'].map((key,i) => (
-                <>
-                  {i === 1 && <button class="swap" type="button" aria-label="Поменять местами" title="Поменять местами">
-                    <ArrowRightLeft size={20} />
-                  </button>}
-                  <label>
-                    <select name={key} aria-label={i === 0 ? 'Первая модель' : 'Вторая модель'}>
-                      {(type === 'gpu' ? gpus : cpus).map(item => (
-                        <option value={item.slug} selected={item.id === (type === 'gpu' ? popularGpuPairs : popularCpuPairs)[0][i]}>
-                          {item.shortName}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown size={18} />
-                  </label>
-                </>
-              ))}
-            </fieldset>
-          ))}
+          <div class="choices">
+            {Array.from({length:5}, (_,i)=>(
+              <button type="button" class="choose-model" aria-haspopup="dialog" hidden={i>=2}>
+                {initial[i] && <span data-brand={initial[i].brand}>{initial[i].shortName}</span>}
+              </button>
+            ))}
+            <button type="button" aria-label="Поменять местами" class="swap"><ArrowRightLeft size={20}/></button>
+          </div>
           <div class="quick-foot">
+            <button type="button" id="add-model"><Plus size={18}/><ListChecks size={18}/><span>Добавить модель</span> <small>2 / 5</small></button>
             <button type="submit">Сравнить <ArrowRight size={19} /></button>
           </div>
         </div>
@@ -84,35 +55,34 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
     </div>
   </section>
 
+  <ModelPicker/>
   <div class="overview">
     <section class="ranking">
       <div class="heading">
-        <h2>Выгодные видеокарты</h2>
+        <h2>Видеокарты в играх</h2>
         <div class="seg-group" role="group" aria-label="Разрешение в рейтинге">
           {rankings.map(({res,label}, i) => <button class:list={['seg-btn',{active:!i}]} data-res={res} aria-pressed={!i}>{label}</button>)}
         </div>
       </div>
-      <p class="note">От 60 FPS на Ultra. Чем ниже цена за кадр, тем лучше.</p>
+      <p class="note">Пять лидеров по среднему FPS на настройках Ultra.</p>
       {rankings.map(({entries,res,max},i) => (
         <div data-rank={res} hidden={i!==0}>
           <div class="row table-head">
-            <span>Модель</span><span>Средний FPS</span><span>Цена</span><span>₽ за FPS</span>
+            <span>Модель</span><span>Средний FPS</span><span>Цена на старте</span>
           </div>
           {entries.map(g => (
             <a class="row" href={'/gpu/' + g.slug + '/'}>
-              <strong>{g.shortName}</strong>
+              <strong data-brand={g.brand}>{g.shortName}</strong>
               <span class="score">
                 <span class="bar-track"><span class="bar-fill" style={'width:' + (100*g.fps[res]/max) + '%'}></span></span>
                 {formatFps(g.fps[res])}
               </span>
-              <span>{formatRub(g.dns.price)}</span>
-              <strong>{formatRub(pricePerFps(g,res))}</strong>
+              <span>{launch(g).label}</span>
             </a>
           ))}
-          {!entries.length && <p>Нет моделей с ценой и результатом от 60 FPS.</p>}
         </div>
       ))}
-      <a href="/gpu/?sort=value" class="text-link" id="full-rank">Все видеокарты <ArrowRight size={17} /></a>
+      <a href="/gpu/?sort=fps" class="text-link" id="full-rank">Все видеокарты <ArrowRight size={17} /></a>
     </section>
     <nav class="tasks" aria-label="Инструменты">
       <h2>Инструменты</h2>
@@ -141,7 +111,7 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
         if (!a || !b) return null;
         return (
           <a href={'/compare/' + a.slug + '-vs-' + b.slug + '/'}>
-            <span>{a.shortName} <span class="or">или</span> {b.shortName}</span>
+            <span><span data-brand={a.brand}>{a.shortName}</span> <span class="or">или</span> <span data-brand={b.brand}>{b.shortName}</span></span>
             <ChevronRight size={17}/>
           </a>
         );
@@ -152,7 +122,6 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
   <section class="section" id="builds">
     <h2>Готовые сборки ПК</h2>
     {builds.map(build => {
-      const total = build.parts.reduce((sum, part) => sum + part.price, 0);
       const cpu = models.get(build.cpuId);
       const gpu = models.get(build.gpuId);
       const config = new URLSearchParams({
@@ -164,13 +133,12 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
         <details class="build">
           <summary>
             <strong>{build.title}</strong>
-            <span>{cpu?.shortName} · {gpu?.shortName}</span>
-            <b>{formatRub(total)}</b>
+            <span><span data-brand={cpu?.brand}>{cpu?.shortName}</span> · <span data-brand={gpu?.brand}>{gpu?.shortName}</span></span>
             <ChevronDown size={19}/>
           </summary>
           <dl>
             {build.parts.map(part => (
-              <div><dt>{part.role}</dt><dd>{part.name}</dd><dd>{formatRub(part.price)}</dd></div>
+              <div><dt>{part.role}</dt><dd>{part.name}</dd></div>
             ))}
           </dl>
           <div class="build-links">
@@ -180,66 +148,42 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
         </details>
       );
     })}
-    <p class="note">Стоимость сборок рассчитана по ценам на 18.12.2026.</p>
-  </section>
-
-  <section class="section" id="prices">
-    <details>
-      <summary><h2>Как менялись цены на видеокарты</h2><ChevronDown size={20}/></summary>
-      {first && last && movers.length > 0 ? (
-        <div class="price-list">
-          <div class="row table-head">
-            <span>Модель</span><span>{ruDate(first.date)}</span><span>{ruDate(last.date)}</span><span>Разница</span>
-          </div>
-          {movers.map(({gpu,delta,before,after}) => (
-            <a class="row" href={'/gpu/' + gpu.slug + '/'}>
-              <strong>{gpu.shortName}</strong>
-              <span>{formatRub(before)}</span>
-              <span>{formatRub(after)}</span>
-              <span class:list={['change',{up:delta.diff>0,down:delta.diff<0}]}>
-                {delta.diff > 0 ? <ArrowUp size={15}/> : delta.diff < 0 && <ArrowDown size={15}/>}
-                {Math.abs(delta.pct).toFixed(1).replace('.',',')}%
-              </span>
-            </a>
-          ))}
-        </div>
-      ) : <p>Для сравнения пока недостаточно данных.</p>}
-    </details>
   </section>
   <script>
+    import {selection,comparisonUrl} from '../lib/comparison';
+    import {openPicker,brandName} from '../lib/picker';
+    import type {Kind} from '../lib/hardware';
     const quick = document.querySelector<HTMLFormElement>('.quick')!;
     const types = quick.querySelectorAll<HTMLButtonElement>('[data-type]');
-    const choices = quick.querySelectorAll<HTMLFieldSetElement>('fieldset');
-    types.forEach(button => button.addEventListener('click', () => {
-      const type = button.dataset.type!;
-      quick.querySelector<HTMLInputElement>('[name=type]')!.value = type;
-      types.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-      choices.forEach(group => {
-        group.hidden = group.disabled = group.dataset.kind !== type;
-      });
-    }));
-    choices.forEach(group => {
-      const [a,b] = group.querySelectorAll('select');
-      function sync() {
-        for (const select of [a,b]) {
-          const other = select === a ? b : a;
-          for (const option of select.options) option.disabled = option.value === other.value;
-        }
-      }
-      group.querySelector('button')!.addEventListener('click', () => {
-        [a.value, b.value] = [b.value, a.value];
-        sync();
-      });
-      group.addEventListener('change', sync);
-      window.addEventListener('pageshow', sync);
-      sync();
-    });
+    const buttons = quick.querySelectorAll<HTMLButtonElement>('.choose-model');
+    const add = quick.querySelector<HTMLButtonElement>('#add-model')!;
+    const swap = quick.querySelector<HTMLButtonElement>('.swap')!;
+    const picks = { gpu:selection('gpu'), cpu:selection('cpu') };
+    let kind: Kind = 'gpu';
 
-    function showPrices() {
-      if (location.hash === '#prices') document.querySelector<HTMLDetailsElement>('#prices details')!.open = true;
+    function draw() {
+      const current = picks[kind];
+      types.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.type===kind)));
+      buttons.forEach((b,i)=>{
+        b.hidden = !current[i];
+        if (b.hidden) return;
+        b.replaceChildren(brandName(current[i]));
+        b.setAttribute('aria-label','Заменить ' + current[i].brand + ' ' + current[i].shortName);
+      });
+      add.classList.toggle('full',current.length===5);
+      add.querySelector('span')!.textContent = current.length===5 ? 'Изменить список' : 'Добавить модель';
+      add.querySelector('small')!.textContent = current.length + ' / 5';
+      swap.hidden = current.length>2;
     }
-    window.addEventListener('hashchange', showPrices);
-    showPrices();
+    function edit(index?:number) {
+      openPicker({kind,chosen:picks[kind],index,onSelect:models=>{picks[kind]=models; draw();}});
+    }
+    buttons.forEach((b,i)=>b.onclick=()=>edit(i));
+    types.forEach(b=>b.onclick=()=>{kind=b.dataset.type as Kind; draw();});
+    swap.onclick=()=>{picks[kind].reverse(); draw();};
+    add.onclick=()=>edit();
+    quick.onsubmit=e=>{e.preventDefault(); location.assign(comparisonUrl(kind,picks[kind]));};
+    draw();
 
     const resolutions = document.querySelectorAll<HTMLButtonElement>('[data-res]');
     resolutions.forEach(button => button.addEventListener('click', () => {
@@ -250,7 +194,7 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
       document.querySelectorAll<HTMLElement>('[data-rank]').forEach(list => {
         list.hidden = list.dataset.rank !== button.dataset.res;
       });
-      document.querySelector<HTMLAnchorElement>('#full-rank')!.href = '/gpu/?sort=value&res=' + button.dataset.res;
+      document.querySelector<HTMLAnchorElement>('#full-rank')!.href = '/gpu/?sort=fps&res=' + button.dataset.res;
     }));
   </script>
 </Layout>
@@ -276,7 +220,7 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
   }
   h1 { font-size: clamp(2.1rem, 3.4vw, 2.85rem); font-weight: 610; margin: 0 0 25px; letter-spacing: -.038em; }
   .quick { width: min(60%, 700px); }
-  .types, .selection, .types button, .swap, .quick-foot button {
+  .types, .types button, .swap, .quick-foot button {
     display: flex;
     align-items: center;
   }
@@ -295,32 +239,11 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
   .types button { border-bottom: 2px solid transparent; }
   .types button[aria-pressed=true] { border-color: var(--sky); color: #fff; }
   .types button[aria-pressed=true] :global(svg), .types button:hover, .swap:hover { color: var(--sky); }
-  .selection { gap: 16px; }
-  .choices {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    flex: 1;
-    min-width: 0;
-    display: grid;
-    grid-template-columns: minmax(0,1fr) 48px minmax(0,1fr);
-    align-items: center;
-  }
-  .choices label { position: relative; min-width: 0; }
-  .choices select {
-    appearance: none;
-    width: 100%;
-    background: #fff;
-    color: #0c2235;
-    color-scheme: light;
-    font-size: 1rem;
-    font-weight: 520;
-    padding: 0 35px 0 16px;
-    border: 0;
-  }
-  .choices label :global(svg) { position: absolute; top: calc(50% - 9px); right: 12px; color: #416076; pointer-events: none; }
-  .swap { justify-content: center; }
-  .quick-foot button, .choices select { height: 52px; border-radius: 6px; }
+  .choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 14px; align-items: center; }
+  .choices:has(.swap:not([hidden])) { grid-template-columns: minmax(0,1fr) 44px minmax(0,1fr); column-gap: 4px; }
+  .choices .choose-model { background: white; border: 0; color: #0c2235; min-height: 52px; }
+  .swap { justify-content:center; grid-row:1; grid-column:2; }
+  .quick-foot { display:flex; align-items:center; justify-content:space-between; margin-top: 16px; }
   .quick-foot button {
     justify-content: center;
     font: inherit;
@@ -330,9 +253,15 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
     border: none;
     padding: 0 24px;
     cursor: pointer;
-    gap: 14px;
+    gap: 12px;
+    height: 48px;
+    border-radius: 6px;
   }
-  .quick-foot button:hover { background: #50d1ff; }
+  .quick-foot button[type=submit]:hover { background: #50d1ff; }
+  #add-model { font-weight:500; background: none; color:white; padding: 0; gap: 6px; font-size:.94rem; }
+  #add-model:hover { color:var(--sky); }
+  #add-model small { color:#bcd3de; }
+  #add-model.full :global(svg:first-child), #add-model:not(.full) :global(svg:nth-child(2)) {display:none;}
   .overview {
     display: grid;
     grid-template-columns: minmax(0,1.9fr) minmax(0,1fr);
@@ -348,7 +277,7 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
   .ranking .seg-btn.active { color: white; background: var(--primary); }
   .row {
     display: grid;
-    grid-template-columns: 1.48fr 1.3fr 1fr .8fr;
+    grid-template-columns: 1.48fr 1.3fr 1fr;
     align-items: center;
     min-height: 53px;
     gap: 14px;
@@ -390,24 +319,17 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
   summary :global(svg) { flex-shrink: 0; margin-left: auto; }
   details[open] summary :global(svg) { transform: rotate(180deg); }
   .build { border-bottom: 1px solid var(--border); }
-  .build summary { display: grid; grid-template-columns: 1fr 1fr auto 24px; }
+  .build summary { display: grid; grid-template-columns: 1fr 1fr 24px; }
   .build summary span { color: var(--text-muted); font-size: .92rem; }
   .build dl { margin: 0; padding: 14px 22px; background: var(--bg-elevated); border-radius: 6px; }
-  .build dl div { display: grid; grid-template-columns: minmax(155px,25%) 1fr auto; gap: 12px; padding: 8px 0; font-size: .93rem; }
+  .build dl div { display: grid; grid-template-columns: minmax(155px,25%) 1fr; gap: 12px; padding: 8px 0; font-size: .93rem; }
   .build dt { color: var(--text-muted); }
   .build dd { margin: 0; }
   .build-links { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 18px 0; }
-  #builds .note { margin-top: 14px; font-size: .83rem; }
-  #prices { margin-top: 20px; }
-  #prices .row { grid-template-columns: 1.4fr 1fr 1fr .8fr; }
-  .change { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
-  .up { color: var(--rose); }
-  .down { color: var(--green); }
   @media(max-width: 1120px) {
     .quick { width: 64%; }
     .quick-foot button { padding: 0 18px; gap: 8px; }
     .diagram { width: 36%; right: 0; }
-    .choices select { padding-left: 12px; }
     .tasks a { gap: 12px; }
     .pairs-list { grid-template-columns: repeat(2,1fr); }
   }
@@ -428,9 +350,8 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
     .diagram { width: 30%; top: 31%; opacity: .78; }
     .quick { width: 100%; }
     .hero .container { padding-block: 28px; }
-    .choices { grid-template-columns: minmax(0,1fr) 44px minmax(0,1fr); }
-    .build summary { grid-template-columns: 1fr auto 20px; gap: 4px 10px; }
-    .build summary span { grid-row: 2; grid-column: 1/-1; font-size: .82rem; }
+    .build summary { grid-template-columns: 1fr 20px; gap: 4px 10px; }
+    .build summary > span { grid-row: 2; grid-column: 1/-1; font-size: .82rem; }
     .build dl { padding: 10px 12px; }
     .build dl div { grid-template-columns: 1fr auto; gap: 0 8px; font-size: .85rem; }
     .build dt { grid-column: span 2; font-size: .78rem; }
@@ -445,11 +366,13 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
     .types { margin-bottom: 14px; gap: 22px; }
     .types button { font-size: .94rem; gap: 7px; }
     .types button :global(svg) { width: 18px; }
-    .selection { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; }
-    .choices { grid-template-columns: minmax(0,1fr) 44px; gap: 8px; }
-    .swap { grid-column: 2; grid-row: 1 / 3; color: #fff; transform: rotate(90deg); }
-    .quick-foot button, .choices select { width: 100%; height: 48px; }
-    .quick-foot button { gap: 10px; }
+    .choices, .choices:has(.swap:not([hidden])) { grid-template-columns: minmax(0,1fr); gap:8px; }
+    .choices:has(.swap:not([hidden])) { grid-template-columns:minmax(0,1fr) 44px; }
+    .swap { grid-row:1/3; color:white; transform:rotate(90deg); }
+    .choices .choose-model { min-height: 46px; }
+    .quick-foot { flex-wrap:wrap; margin-top: 8px; }
+    .quick-foot button[type=submit] { gap:8px; padding-inline:16px; }
+    #add-model { font-size:.86rem; gap:4px; }
     .overview { margin-top: 6px; }
     .tasks { grid-template-columns: 1fr; gap: 0; }
     .tasks a { grid-template-columns: 26px 1fr 18px; gap: 12px; padding: 15px 0; }
@@ -461,20 +384,19 @@ const models = new Map([...gpus, ...cpus].map(model => [model.id, model]));
     .note { font-size: .82rem; margin-bottom: 10px; }
     .score { display: block; }
     .score .bar-track { display: none; }
-    .row { grid-template-columns: minmax(0,1fr) 46px 76px 60px; gap: 6px; font-size: .86rem; line-height: 1.35; }
+    .row { grid-template-columns: minmax(0,1.7fr) .8fr .9fr; gap: 6px; font-size: .86rem; line-height: 1.35; }
     .table-head { font-size: .76rem; }
     .section { margin-top: 28px; }
     .pairs { padding-top: 24px; }
     .build summary { font-size: .93rem; }
-    #prices .row { grid-template-columns: minmax(0,1fr) 76px 76px 62px; }
-    .change { gap: 1px; }
+
   }
   @media(max-width: 360px) {
     h1 { font-size: 1.31rem; }
     .diagram { width: 38%; top: 13%; }
     .types button { font-size: .875rem; }
-    .row, #prices .row { font-size: .76rem; gap: 3px; }
-    #prices .row { grid-template-columns: 1fr 67px 67px 58px; }
+    #add-model small { display:none; }
+    .row { font-size: .76rem; gap: 3px; }
     .table-head { font-size: .72rem; }
   }
 </style>

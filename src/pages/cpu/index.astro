@@ -1,20 +1,9 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Rating from '../../components/Rating.astro';
-import { cpus, formatRub } from '../../lib/hardware';
-const old = cpus.find(cpu => cpu.id === 'ryzen-7-5800x3d');
-const current = cpus.find(cpu => cpu.id === 'ryzen-7-9800x3d');
 ---
-
-<Layout title="Рейтинг процессоров — игры, многопоточность и цены"
-  description="Сравните модели AMD и Intel по игровому индексу, производительности в рабочих задачах, сокету и цене."
+<Layout title="Каталог процессоров — характеристики и тесты"
+  description="Сравнение процессоров по характеристикам, результатам тестов и ценам на старте продаж."
   active="cpu">
   <Rating kind="cpu" />
-  <details class="callout">
-    <summary>Что учесть при апгрейде AM4</summary>
-    {old?.dns.price && current?.dns.price && old.dns.price > current.dns.price &&
-      <p>{old.shortName} стоит {formatRub(old.dns.price)}, а {current.shortName} — {formatRub(current.dns.price)}. При переходе на AM5 учитывайте расходы на плату и память DDR5.</p>}
-    <p>Ryzen 5 5500 поддерживает PCIe 3.0. Карты с восемью линиями PCIe могут терять производительность при нехватке видеопамяти.</p>
-  </details>
 </Layout>
-<style>.callout { margin-top: 20px; } p:last-child { margin-bottom: 0; }</style>

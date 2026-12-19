@@ -3,7 +3,7 @@ import gpusData from '../data/gpus.json';
 import cpusData from '../data/cpus.json';
 import gamesData from '../data/games.json';
 import buildsData from '../data/builds.json';
-import priceHistoryData from '../data/price-history.json';
+import launchData from '../data/launch.json';
 
 export interface Gpu {
   id: string;
@@ -28,19 +28,6 @@ export interface Gpu {
   av1Encode: boolean;
   blenderScore: number | null;
   fps: { fhd: number; qhd: number; uhd: number };
-  benchmarkNote: string;
-  dns: {
-    inStock: boolean;
-    price: number | null;
-    prevPrice: number | null;
-    prevDate: string | null;
-    model: string;
-    url: string | null;
-    searchQuery: string | null;
-  };
-  verdict: string;
-  pros: string[];
-  cons: string[];
   dzenArticle: string | null;
 }
 
@@ -58,21 +45,14 @@ export interface Cpu {
   pcieVersion: string;
   tdp: number;
   igpu: boolean;
-  gamingIndex: number;
-  multiIndex: number;
-  maxRecommendedGpuFhd: number;
-  benchmarkNote: string;
-  dns: {
-    inStock: boolean;
-    price: number | null;
-    prevPrice: number | null;
-    prevDate: string | null;
-    model: string;
-    url: string | null;
-    searchQuery: string | null;
-  };
-  verdict: string;
-  dzenArticle: string | null;
+  baseGHz: number;
+  boostGHz: number;
+  game2026: number | null;
+  multi2026: number | null;
+  gamingIndex?: number;
+  multiIndex?: number;
+  maxRecommendedGpuFhd?: number;
+  dzenArticle?: string | null;
 }
 
 export interface Game {
@@ -106,28 +86,31 @@ export const gpus = gpusData as Gpu[];
 export const cpus = cpusData as Cpu[];
 export const games = gamesData as Game[];
 export const builds = buildsData as Build[];
-export const priceHistory = priceHistoryData;
+export type Model = Gpu | Cpu;
+export type Kind = 'gpu' | 'cpu';
+export type Resolution = keyof Gpu['fps'];
+export const resolutions = { fhd: '1080p', qhd: '1440p', uhd: '4K' };
+export const cpuTests = 'https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html';
+export const gpuTests = 'https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html';
 
-export function formatRub(val: number | null | undefined): string {
-  if (val === null || val === undefined || !Number.isFinite(val)) return '—';
-  return Math.round(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + '\u00A0₽';
+export function launch(item: Model) {
+  const { usd, year, source } = launchData.prices[item.id as keyof typeof launchData.prices];
+  const url = launchData.sources[source as keyof typeof launchData.sources];
+  if (!url || !usd || !year) throw new Error('Проверьте цену и источник для ' + item.name);
+  return { usd, year, url, label: '$' + usd };
+}
+
+export function catalog(type: Kind): Model[] {
+  return type === 'gpu' ? gpus : [...cpus].sort((a,b) => launch(b).year - launch(a).year);
+}
+
+export function normalize(value: string) {
+  return value.toLowerCase().replace(/[^a-zа-яё0-9]/g, '');
 }
 
 export function formatFps(val: number | null | undefined): string {
   if (val === null || val === undefined || !Number.isFinite(val)) return '—';
   return Number.isInteger(val) ? String(val) : val.toFixed(1).replace('.', ',');
-}
-
-export function pricePerFps(gpu: Gpu, res: 'fhd' | 'qhd' | 'uhd' = 'fhd'): number | null {
-  if (!gpu.dns.price || !gpu.fps[res]) return null;
-  return Math.round(gpu.dns.price / gpu.fps[res]);
-}
-
-export function getPriceDelta(price: number | null, prevPrice: number | null) {
-  if (!price || !prevPrice) return null;
-  const diff = price - prevPrice;
-  const pct = (diff / prevPrice) * 100;
-  return { diff, pct };
 }
 
 export const popularGpuPairs: [string, string][] = [

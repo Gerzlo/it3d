@@ -2,7 +2,7 @@
 import '@fontsource-variable/golos-text';
 import '../styles/global.css';
 import { Search, Sun, Moon, Menu, X, ArrowUpRight } from '@lucide/astro';
-import { meta, gpus, cpus, games } from '../lib/hardware';
+import { meta } from '../lib/hardware';
 
 interface Props {
   title: string;
@@ -26,11 +26,8 @@ const nav = [
 
 const searchItems = [
   { title: 'Готовые сборки ПК', type: 'Раздел', href: '/#builds' },
-  { title: 'Изменения цен', type: 'Раздел', href: '/#prices' },
   ...nav.map(item => ({ title: item.label, type: 'Раздел', href: item.href })),
-  ...gpus.map(g => ({ title: g.name, type: 'Видеокарта', href: '/gpu/' + g.slug + '/' })),
-  ...cpus.map(c => ({ title: c.name, type: 'Процессор', href: '/cpu/' + c.slug + '/' })),
-  ...games.map(g => ({ title: g.name, type: 'Игра', href: '/games/?game=' + g.id })),
+
 ];
 ---
 
@@ -72,7 +69,6 @@ const searchItems = [
             </a>
           ))}
           <a class="nav-link mobile-only" href="/#builds">Сборки ПК</a>
-          <a class="nav-link mobile-only" href="/#prices">Изменения цен</a>
         </nav>
         <div class="header-actions">
           <a class="channel" href={meta.dzenUrl} target="_blank" rel="noopener noreferrer">Дзен <ArrowUpRight size={16} /></a>
@@ -97,7 +93,7 @@ const searchItems = [
       <div id="results">
         {searchItems.map(item => (
           <a href={item.href} data-title={item.title}>
-            {item.title}<small>{item.type}</small>
+            <span>{item.title}</span><small>{item.type}</small>
           </a>
         ))}
         <p hidden role="status">Ничего не найдено. Попробуйте часть названия модели.</p>
@@ -119,10 +115,12 @@ const searchItems = [
           </a>
         </div>
         <div class="footer-line">
-          <span>Источник цен — DNS, {meta.pricesDate}. Цены зависят от города.</span>
+          <span>Цены в долларах США на момент выхода.</span>
           <details>
-            <summary>Источники тестов</summary>
+            <summary>Цены и источники тестов</summary>
             <ul>
+              <li>Стартовые цены указаны по анонсам и обзорам. Для Intel приведена рекомендованная цена для заказчиков (RCP) или заявленная цена «от». Нажмите на цену в характеристиках, чтобы открыть источник.</li>
+              <li><a class="text-link" href="https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html" target="_blank" rel="noopener noreferrer">Tom’s Hardware · тесты процессоров 2026 ↗</a></li>
               {meta.sources.map(source => <li><b>{source.name} · {source.date}</b><br/>{source.note}</li>)}
             </ul>
           </details>
@@ -131,6 +129,7 @@ const searchItems = [
     </footer>
 
     <script>
+      import {gpus,cpus,games,normalize} from '../lib/hardware';
       const themeButton = document.querySelector('#theme-toggle')!;
       themeButton.addEventListener('click', () => {
         const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -163,7 +162,25 @@ const searchItems = [
       const input = document.querySelector<HTMLInputElement>('#search-input')!;
       const results = document.querySelector<HTMLElement>('#results')!;
       const links = Array.from(results.querySelectorAll('a'));
-      const normalize = (text: string) => text.toLowerCase().replace(/[^а-яёa-z0-9]/g, '');
+      function append(title:string, type:string, url:string, brand?:string) {
+        const a = document.createElement('a');
+        const name = document.createElement('span');
+        const label = document.createElement('small');
+        name.textContent = title;
+        label.textContent = type;
+        if (brand) name.dataset.brand=brand;
+        a.href = url;
+        a.dataset.title = title;
+        a.append(name,label);
+        links.push(a);
+        results.append(a);
+      }
+      function indexModels() {
+        for (const g of gpus) append(g.name,'Видеокарта','/gpu/'+g.slug+'/',g.brand);
+        for (const c of cpus) append(c.name,'Процессор','/cpu/'+c.slug+'/',c.brand);
+        for (const g of games) append(g.name,'Игра','/games/?game='+g.id);
+      }
+      document.querySelector('#open-search')!.addEventListener('click',indexModels,{once:true});
       function filter() {
         const query = normalize(input.value);
         for (const link of links) {

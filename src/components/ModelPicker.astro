@@ -1,0 +1,73 @@
+---
+import { Search, X } from '@lucide/astro';
+---
+<dialog id="picker" aria-labelledby="pick-title">
+  <header>
+    <h2 id="pick-title"></h2>
+    <button class="icon-btn" type="button" aria-label="Закрыть выбор"><X size={21}/></button>
+  </header>
+  <div class="search-bar">
+    <Search size={20}/>
+    <input type="search" aria-label="Найти модель" autocomplete="off" enterkeyhint="search" />
+  </div>
+  <div class="pick-filters" role="group" aria-label="Производитель"></div>
+  <button type="button" class="pick-remove" hidden></button>
+  <div class="pick-list"></div>
+  <footer>
+    <span role="status"></span>
+    <button type="button" class="btn btn-primary">Готово</button>
+  </footer>
+</dialog>
+<style is:global>
+  #picker {
+    width: min(94vw, 512px);
+    height: min(80dvh, 674px);
+    max-height: 100dvh;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: var(--bg-card);
+    color: var(--text);
+  }
+  #picker:focus-visible { outline:none; }
+  #picker[open] { display: flex; flex-direction: column; }
+  #picker::backdrop { background: #04142391; }
+  #picker header, #picker footer, .pick-filters, .pick-list button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #picker header { padding: 10px 12px 4px 20px; }
+  #picker h2 { font-size: 1.15rem; margin: 0; }
+  #picker .search-bar { background: var(--bg-elevated); border: 1px solid var(--border); margin: 0 16px; border-radius: 6px; padding: 0 12px; gap: 4px; }
+  #picker input { font-size: 16px; }
+  .pick-filters { padding-inline: 16px; justify-content: start; border-bottom: 1px solid var(--border); }
+  .pick-filters button, .pick-list button { background: none; color: inherit; border: 0; cursor: pointer; font: inherit; }
+  .pick-filters button { padding: 12px 9px; font-size: .94rem; border-bottom: 2px solid transparent; }
+  .pick-filters [aria-pressed=true] { border-color: var(--accent); color: var(--accent); font-weight: 580; }
+  #picker .pick-remove { background:none; border:0; border-bottom:1px solid var(--border); color:var(--rose); text-align:left; font-size:.92rem; padding: 14px 18px; cursor:pointer; }
+  .pick-list { overflow: auto; overscroll-behavior: contain; flex: 1; padding-bottom: env(safe-area-inset-bottom); }
+  .pick-list button { width: 100%; padding: 12px 20px; text-align: left; min-height: 53px; font-weight: 510; border-bottom: 1px solid var(--border); }
+  .pick-list button:focus-visible { outline-offset: -3px; }
+  .pick-list small { font-size: .84rem; color: var(--text-muted); white-space: nowrap; margin-left: auto; }
+  .pick-list p { margin: 20px; color: var(--text-muted); }
+  .pick-list [aria-pressed=true], .pick-list button:enabled:hover { background: var(--bg-hover); }
+  .pick-list button::after { content: ''; width: 18px; height: 18px; flex: none; }
+  .pick-list.multi button::after { border: 1px solid var(--border-strong); border-radius: 4px; }
+  .pick-list button[aria-pressed=true]::after {
+    content: '✓'; border-color: var(--primary); background: var(--primary); border-radius: 4px;
+    color: white; text-align: center; font: 600 14px/18px system-ui;
+  }
+  #picker footer { padding: 10px 18px max(10px,env(safe-area-inset-bottom)); font-size: .91rem; border-top: 1px solid var(--border); }
+  #picker footer button { min-width: 108px; }
+  @media(max-width: 620px) {
+    #picker { inset: auto 0 0; margin: 0; width: 100%; max-width: 100%; height: 87dvh; border-radius: 16px 16px 0 0; }
+    .pick-list button { padding-inline: 16px; }
+  }
+  @media(max-height: 500px) {
+    #picker { height: 100dvh; }
+    #picker header { padding-top: 0; }
+    .pick-filters button { padding: 5px 8px; }
+  }
+</style>

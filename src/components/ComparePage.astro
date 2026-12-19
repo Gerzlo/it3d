@@ -3,17 +3,17 @@ import Layout from '../layouts/Layout.astro';
 import Comparison from './Comparison.astro';
 import { ChevronRight } from '@lucide/astro';
 import { gpus, cpus, popularCpuPairs, popularGpuPairs } from '../lib/hardware';
-import { choosePair, type Kind } from '../lib/comparison';
+import { selection, type Kind } from '../lib/comparison';
 
 interface Props { kind?: Kind; left?: string; right?: string }
 const { kind = 'gpu', left, right } = Astro.props;
-const { a,b } = choosePair(kind, left, right);
+const [a,b] = selection(kind, [left, right]);
 const title = left && right
   ? a.shortName + ' и ' + b.shortName + ' — сравнение характеристик и цен'
   : 'Сравнение видеокарт и процессоров';
 const description = left && right
   ? 'Производительность, цена и характеристики ' + a.name + ' и ' + b.name + '.'
-  : 'Сравните цены, производительность и совместимость двух моделей.';
+  : 'Сравните характеристики, цены на старте и тесты от двух до пяти моделей.';
 const groups = [
   { title: 'Видеокарты', pairs: popularGpuPairs, models: gpus },
   { title: 'Процессоры', pairs: popularCpuPairs, models: cpus },
@@ -36,7 +36,7 @@ const groups = [
             const y = group.models.find(m => m.id === second);
             return x && y && (
               <a href={'/compare/' + x.slug + '-vs-' + y.slug + '/'}>
-                <span>{x.shortName} <small>или</small> {y.shortName}</span><ChevronRight size={17} />
+                <span><span data-brand={x.brand}>{x.shortName}</span> <small>или</small> <span data-brand={y.brand}>{y.shortName}</span></span><ChevronRight size={17} />
               </a>
             );
           })}

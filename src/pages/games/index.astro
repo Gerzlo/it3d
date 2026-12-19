@@ -1,4 +1,5 @@
 ---
+import ModelPicker from '../../components/ModelPicker.astro';
 import Layout from '../../layouts/Layout.astro';
 import { games, gpus } from '../../lib/hardware';
 ---
@@ -10,9 +11,9 @@ import { games, gpus } from '../../lib/hardware';
 >
   <div class="page-head">
     <h1>FPS в играх</h1>
-    <p class="lead">FPS показывает, сколько кадров в секунду выдаёт видеокарта.</p>
   </div>
 
+  <ModelPicker/>
   <div class="control-bar">
     <div class="seg-group" id="games-mode">
       <button type="button" class="seg-btn active" data-mode="by-game">По игре</button>
@@ -54,7 +55,8 @@ import { games, gpus } from '../../lib/hardware';
     </tr>
   </template>
   <script>
-    import { games, gpus, formatFps, formatRub } from '../../lib/hardware';
+    import { enhanceSelect } from '../../lib/picker';
+    import { games, gpus, formatFps, launch } from '../../lib/hardware';
     const root = document.getElementById('games-root')!;
     const gameSelect = document.querySelector<HTMLSelectElement>('#game-select')!;
     const gpuSelect = document.querySelector<HTMLSelectElement>('#gpu-select')!;
@@ -68,6 +70,8 @@ import { games, gpus } from '../../lib/hardware';
     gameSelect.value = games.find(game => game.id === params.get('game'))?.id ?? games[0].id;
     gpuSelect.value = gpus.find(gpu => gpu.id === params.get('gpu'))?.id ?? 'rtx-5060-8gb';
 
+    enhanceSelect(gpuSelect,'gpu');
+    const gpuButton = gpuSelect.nextElementSibling as HTMLButtonElement;
     function describeFps(fps: number, badge: HTMLElement) {
       badge.className = 'badge' + (fps < 40 ? ' badge-bad' : fps < 60 ? ' badge-warn' : ' badge-good');
       badge.textContent = fps >= 100 ? 'Очень плавно' : fps >= 60 ? 'Плавно' : fps >= 40 ? 'Ниже 60 FPS' : 'Ниже 40 FPS';
@@ -78,7 +82,7 @@ import { games, gpus } from '../../lib/hardware';
       const currentGpu = gpus.find(gpu => gpu.id === gpuSelect.value)!;
       const quality = labels[resolution];
       gameSelect.hidden = !byGame;
-      gpuSelect.hidden = byGame;
+      gpuButton.hidden = byGame;
       const url = new URL(location.href);
       url.searchParams.delete(byGame ? 'gpu' : 'game');
       url.searchParams.set(byGame ? 'game' : 'gpu', byGame ? currentGame.id : currentGpu.id);
@@ -94,13 +98,14 @@ import { games, gpus } from '../../lib/hardware';
       root.dataset.res = resolution;
       const heading = document.createElement('h2');
       heading.textContent = (byGame ? currentGame.name : currentGpu.name) + ' · ' + quality;
+      if (!byGame) heading.dataset.brand = currentGpu.brand;
       root.replaceChildren(heading);
       const wrap = document.createElement('div');
       wrap.className = 'table-wrap';
       const table = document.createElement('table');
       table.className = 'data-table';
       const header = table.createTHead().insertRow();
-      const columns = byGame ? ['Видеокарта', 'Средний FPS', 'Плавность', 'Цена']
+      const columns = byGame ? ['Видеокарта', 'Средний FPS', 'Плавность', 'На старте']
         : ['Игра', '1080p', '1440p', '4K', 'Плавность в ' + quality];
       for (const title of columns) {
         const th = document.createElement('th');
@@ -123,11 +128,12 @@ import { games, gpus } from '../../lib/hardware';
           const row = template.content.cloneNode(true) as DocumentFragment;
           const link = row.querySelector('a')!;
           link.href = '/gpu/' + gpu.slug + '/';
-          link.textContent = gpu.name;
+          link.textContent = gpu.shortName;
+          link.dataset.brand = gpu.brand;
           const fps = result[resolution];
           row.querySelector<HTMLElement>('.bar-fill')!.style.width = (fps / results[0][resolution] * 100) + '%';
           row.querySelector('strong')!.textContent = formatFps(fps) + ' FPS';
-          row.querySelector('.mono')!.textContent = formatRub(gpu.dns.price);
+          row.querySelector('.mono')!.textContent = launch(gpu).label;
           describeFps(fps, row.querySelector<HTMLElement>('.badge')!);
           body.append(row);
         }
@@ -183,6 +189,10 @@ import { games, gpus } from '../../lib/hardware';
 
 
 <style>
+  .control-bar :global(.choose-model) { flex: 1 1 230px; }
+  @media(max-width:720px) {
+    #games-root.by-game :global(.mono)::before { content:'На старте '; color:var(--text-muted); font-size:.8rem; }
+  }
   #games-root :global(h2) { margin: 24px 0 10px; font-size: 1.22rem; }
   #games-root :global(details) { margin-bottom: 12px; color: var(--text-muted); font-size: .9rem; }
   #games-root :global(summary) { padding-block: 4px; color: var(--accent); }

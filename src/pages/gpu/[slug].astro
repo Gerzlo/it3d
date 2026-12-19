@@ -48,7 +48,7 @@ const rivals = gpus
   </div>
 
   <div class="card">
-    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px;">
+    <div class="product-intro">
       <div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
           <span class:list={['badge', gpu.brand === 'NVIDIA' ? 'badge-nv' : 'badge-amd']}>{gpu.brand}</span>
@@ -66,7 +66,7 @@ const rivals = gpus
           Цена DNS ({meta.pricesDate})
         </div>
         <div class="mono" style="font-size: 1.7rem; font-weight: 800; color: var(--accent); margin: 4px 0;">
-          {gpu.dns.price ? formatRub(gpu.dns.price) : 'Нет в продаже'}
+          {gpu.dns.price ? formatRub(gpu.dns.price) : 'Нет цены'}
         </div>
         <div style="font-size: 0.8rem; color: var(--text-muted);">{gpu.dns.model}</div>
         {delta && delta.diff !== 0 && (
@@ -76,6 +76,9 @@ const rivals = gpus
         )}
         <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
           <a href={`/calculator/?gpu=${gpu.slug}`} class="btn btn-primary btn-sm">Проверить с моим ПК</a>
+          {gpu.dns.url && (
+            <a href={gpu.dns.url} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">В DNS ↗</a>
+          )}
           {gpu.dzenArticle && (
             <a href={gpu.dzenArticle} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
               Статья в Дзене ↗
@@ -87,17 +90,17 @@ const rivals = gpus
 
     <div class="grid-3" style="margin-top: 22px;">
       <div class="fps-tile">
-        <span class="tile-label">1080p Ultra (натив)</span>
+        <span class="tile-label">1080p Ultra</span>
         <strong class="mono tile-val">{formatFps(gpu.fps.fhd)} FPS</strong>
         {gpu.dns.price && <span class="mono tile-sub">{formatRub(pricePerFps(gpu, 'fhd'))} за 1 FPS</span>}
       </div>
       <div class="fps-tile">
-        <span class="tile-label">1440p Ultra (натив)</span>
+        <span class="tile-label">1440p Ultra</span>
         <strong class="mono tile-val">{formatFps(gpu.fps.qhd)} FPS</strong>
         {gpu.dns.price && <span class="mono tile-sub">{formatRub(pricePerFps(gpu, 'qhd'))} за 1 FPS</span>}
       </div>
       <div class="fps-tile">
-        <span class="tile-label">4K Ultra (натив)</span>
+        <span class="tile-label">4K Ultra</span>
         <strong class="mono tile-val">{formatFps(gpu.fps.uhd)} FPS</strong>
         {gpu.dns.price && <span class="mono tile-sub">{formatRub(pricePerFps(gpu, 'uhd'))} за 1 FPS</span>}
       </div>
@@ -121,7 +124,7 @@ const rivals = gpus
     </div>
 
     <div class="card">
-      <h2>Плюсы и подводные камни</h2>
+      <h2>Плюсы и ограничения</h2>
       <div style="margin-bottom: 14px;">
         <div class="badge badge-good" style="margin-bottom: 8px;">Плюсы</div>
         <ul class="bullet-list">
@@ -140,7 +143,8 @@ const rivals = gpus
   {gameRows.length > 0 && (
     <section class="section">
       <h2>Замеры {gpu.shortName} в играх</h2>
-      <div class="table-wrap">
+      <a class="text-link" style="margin-bottom:14px" href={'/games/?gpu=' + gpu.id}>Смотреть условия тестов →</a>
+      <div class="table-wrap game-results">
         <table class="data-table">
           <thead>
             <tr>
@@ -155,12 +159,12 @@ const rivals = gpus
             {gameRows.map(({ game, res }) => (
               <tr>
                 <td>
-                  <strong>{game.name}</strong>
+                  <a class="row-link" href={'/games/?game=' + game.id}>{game.name}</a>
                   <span class="row-sub">{game.genre}</span>
                 </td>
-                <td class="mono"><strong>{res.fhd} FPS</strong></td>
-                <td class="mono">{res.qhd} FPS</td>
-                <td class="mono">{res.uhd} FPS</td>
+                <td class="mono"><strong>{formatFps(res.fhd)} FPS</strong></td>
+                <td class="mono">{formatFps(res.qhd)} FPS</td>
+                <td class="mono">{formatFps(res.uhd)} FPS</td>
                 <td style="font-size: 0.82rem; color: var(--text-muted);">{game.source}</td>
               </tr>
             ))}
@@ -171,7 +175,7 @@ const rivals = gpus
   )}
 
   <section class="section">
-    <h2>Сравнить {gpu.shortName} с ближайшими конкурентами</h2>
+    <h2>Близкие по FPS видеокарты</h2>
     <div class="grid-4">
       {rivals.map((r) => (
         <a
@@ -190,7 +194,7 @@ const rivals = gpus
 
 <style>
   .price-box {
-    min-width: 260px;
+    min-width: 0;
     padding: 16px;
     border-radius: var(--radius-sm);
     background: var(--bg-input);

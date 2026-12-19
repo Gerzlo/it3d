@@ -1,292 +1,274 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { gpus, cpus, meta, formatRub } from '../../lib/hardware';
+import { gpus, cpus, meta } from '../../lib/hardware';
+import { Wallet, Gauge, PlugZap, Settings2, ArrowDown, RotateCcw } from '@lucide/astro';
 ---
 
-<Layout
-  title="Калькулятор апгрейда ПК, совместимости и блока питания"
-  description="Проверьте, потянет ли ваш процессор и блок питания новую видеокарту RTX 5060, RX 9060 XT или RTX 5070: упор в CPU, PCIe 3.0, 8 ГБ VRAM и смета по ценам DNS."
-  active="calculator"
->
+<Layout title="Калькулятор апгрейда ПК" active="calculator"
+  description="Рассчитайте стоимость замены видеокарты с учётом продажи старой. Проверьте блок питания, PCIe и результаты игровых тестов.">
   <div class="page-head">
-    <div class="page-eyebrow">Интерактивная проверка ПК · цены DNS на {meta.pricesDate}</div>
-    <h1>Калькулятор апгрейда и блока питания ПК</h1>
-    <p class="lead">
-      Укажите комплектующие вашего ПК и желаемую видеокарту — сразу получите честную проверку:
-      упрётся ли карта в процессор, выдержит ли старый блок питания, нет ли ловушки PCIe 3.0 x8
-      и во сколько реально обойдётся апгрейд в DNS.
-    </p>
+    <div class="page-eyebrow">Цены DNS от {meta.pricesDate}</div>
+    <h1>Калькулятор апгрейда ПК</h1>
+    <p class="lead">Выберите процессор и видеокарту. Расчёт обновится сразу.</p>
   </div>
 
-  <div class="grid-2" style="align-items: start;">
-    <div class="card">
-      <h2>Параметры вашего ПК</h2>
-      <div class="calc-form">
-        <label>
-          <span>Ваш процессор (или планируемый)</span>
-          <select id="calc-cpu">
-            {cpus.map((c) => (
-              <option value={c.slug} selected={c.slug === 'ryzen-5-5600'}>
-                {c.name} ({c.socket}, PCIe {c.pcieVersion})
-              </option>
-            ))}
+  <div class="grid-2 calculator">
+    <form class="card" id="config">
+      <h2><Settings2 /> Ваша сборка</h2>
+      <label>Процессор
+        <select id="calc-cpu" name="cpu">
+          {cpus.map(c => <option value={c.slug} selected={c.slug === 'ryzen-5-5600'}>{c.name} · {c.socket}</option>)}
+        </select>
+      </label>
+      <label>Новая видеокарта
+        <select id="calc-gpu" name="gpu">
+          {gpus.map(g => <option value={g.slug} selected={g.slug === 'rx-9060-xt-16gb'}>{g.name}</option>)}
+        </select>
+      </label>
+      <label>Текущая видеокарта
+        <select id="calc-old-gpu" name="old">
+          <option value="">Без сравнения</option>
+          {gpus.map(g => <option value={g.slug}>{g.name}</option>)}
+        </select>
+      </label>
+      <div class="double">
+        <label>Разрешение
+          <select id="calc-res" name="res">
+            <option value="fhd">1080p</option>
+            <option value="qhd">1440p</option>
+            <option value="uhd">4K</option>
           </select>
         </label>
-
-        <label>
-          <span>Видеокарта, которую хотите поставить</span>
-          <select id="calc-gpu">
-            {gpus.map((g) => (
-              <option value={g.slug} selected={g.slug === 'rx-9060-xt-16gb'}>
-                {g.name}{g.dns.price ? ` · ${formatRub(g.dns.price)}` : ' (старая)'}
-              </option>
-            ))}
+        <label>Частота экрана
+          <select id="calc-hz" name="hz">
+            {[60,75,90,120,144,165,180,240,360].map(hz => <option value={hz} selected={hz === 144}>{hz} Гц</option>)}
           </select>
         </label>
-
-        <label>
-          <span>Текущая видеокарта (необязательно — для расчёта прироста)</span>
-          <select id="calc-old-gpu">
-            <option value="">Не указывать (новая сборка / просто проверка)</option>
-            {gpus.map((g) => (
-              <option value={g.slug} selected={g.slug === 'gtx-1660-super-6gb'}>
-                {g.name} ({g.vram} ГБ)
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <div class="grid-2" style="gap: 10px;">
-          <label>
-            <span>Разрешение монитора</span>
-            <select id="calc-res">
-              <option value="fhd" selected>1080p (Full HD)</option>
-              <option value="qhd">1440p (2K)</option>
-              <option value="uhd">4K (2160p)</option>
-            </select>
-          </label>
-          <label>
-            <span>Герцовка экрана</span>
-            <select id="calc-hz">
-              <option value="75">60–75 Гц</option>
-              <option value="180" selected>144–180 Гц</option>
-              <option value="240">240+ Гц (киберспорт)</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="grid-2" style="gap: 10px;">
-          <label>
-            <span>Мощность вашего БП (по линии +12 В)</span>
-            <select id="calc-psu">
-              <option value="350">300–400 Вт (офисный / без 8-pin)</option>
-              <option value="500">500 Вт</option>
-              <option value="600" selected>550–600 Вт</option>
-              <option value="650">650 Вт</option>
-              <option value="750">750 Вт</option>
-              <option value="850">850+ Вт (ATX 3.0/3.1)</option>
-            </select>
-          </label>
-          <label>
-            <span>Материнская плата (слот PCIe)</span>
-            <select id="calc-pcie">
-              <option value="auto" selected>Определить по процессору</option>
-              <option value="3.0">Старая плата PCIe 3.0 (B450 / A520 / H310)</option>
-              <option value="4.0">Современная PCIe 4.0 / 5.0 (B550 / B650 / B760)</option>
-            </select>
-          </label>
-        </div>
       </div>
+      <div class="double">
+        <label>Блок питания
+          <select id="calc-psu" name="psu">
+            <option value="">Не знаю</option>
+            {[300,350,400,450,500,550,600,650,700,750,800,850,900,1000,1200].map(w => <option value={w}>{w} Вт</option>)}
+          </select>
+        </label>
+        <label>Слот на плате
+          <select id="calc-pcie" name="pcie">
+            <option value="auto">По CPU</option>
+            <option value="3.0">PCIe 3.0</option>
+            <option value="4.0">PCIe 4.0</option>
+            <option value="5.0">PCIe 5.0</option>
+          </select>
+        </label>
+      </div>
+      <div class="costs">
+        <h3>Стоимость апгрейда</h3>
+        <label>Видеокарта, ₽
+          <input type="number" inputmode="numeric" name="price" min="1" max="99999999" placeholder="Своя цена" />
+        </label>
+        <label>Новый блок питания, ₽
+          <input type="number" inputmode="numeric" name="power" min="0" max="99999999" placeholder="Если нужен" />
+        </label>
+        <label>Прочие расходы, ₽
+          <input type="number" inputmode="numeric" name="extra" min="0" max="99999999" placeholder="0" />
+        </label>
+        <label hidden id="sale-row">Продажа старой карты, ₽
+          <input type="number" inputmode="numeric" name="sale" min="0" max="99999999" placeholder="0" />
+        </label>
+      </div>
+      <div class="buttons">
+        <button type="submit" class="btn btn-primary">К результатам <ArrowDown size={18}/></button>
+        <button type="reset" class="btn btn-secondary"><RotateCcw size={16}/> Сбросить</button>
+      </div>
+    </form>
+
+    <div id="calc-output" tabindex="-1">
+      <section class="card">
+        <h2><Wallet /> Бюджет на покупку</h2>
+        <p id="price-source"></p>
+        <div class="total" id="budget" aria-live="polite"></div>
+        <p id="cost-note"></p>
+        <div id="after-sale" hidden>
+          <span id="sale-label"></span>
+          <strong id="difference"></strong>
+        </div>
+        <a class="text-link" id="dns" target="_blank" rel="noopener noreferrer">Проверить цену в DNS ↗</a>
+      </section>
+      <section class="card">
+        <h2><Gauge /> Производительность</h2>
+        <div class="total" id="fps"></div>
+        <p id="test-info"></p>
+        <p id="gain"></p>
+        <div class="callout" id="balance"></div>
+        <div id="tested">
+          <h3>Диапазон по играм</h3>
+          <p id="range"></p>
+          <a class="text-link" id="games">Тесты и настройки игр →</a>
+        </div>
+        <div class="buttons">
+          <a class="btn btn-secondary btn-sm" id="details">О видеокарте</a>
+          <a class="btn btn-secondary btn-sm" id="compare">Сравнить карты</a>
+        </div>
+      </section>
+      <section class="card">
+        <h2><PlugZap /> Совместимость</h2>
+        <div class="callout" id="power-check"></div>
+        <ul id="checks"></ul>
+      </section>
     </div>
-
-    <div id="calc-output" style="display: grid; gap: 14px;"></div>
   </div>
+  <script>
+    import { gpus, cpus, games, formatRub, formatFps, meta } from '../../lib/hardware';
 
-  <script id="calc-data" type="application/json" set:html={JSON.stringify({ gpus, cpus, pricesDate: meta.pricesDate })} />
-  <script is:inline>
-    (function () {
-      var data = JSON.parse(document.getElementById('calc-data').textContent);
-      var params = new URLSearchParams(window.location.search);
+    const form = document.querySelector<HTMLFormElement>('#config')!;
+    const controls = form.elements;
+    const field = (name: string) => controls.namedItem(name) as HTMLSelectElement | HTMLInputElement;
+    const element = (id: string) => document.getElementById(id)!;
+    const link = (id: string) => element(id) as HTMLAnchorElement;
+    const params = new URLSearchParams(location.search);
+    for (const control of form.querySelectorAll('input,select')) {
+      const value = params.get(control.name);
+      if (!value) continue;
+      if (control instanceof HTMLSelectElement) {
+        if ([...control.options].some(option => option.value === value)) control.value = value;
+      } else if (/^\d{1,8}$/.test(value)) control.value = value;
+    }
 
-      var selCpu = document.getElementById('calc-cpu');
-      var selGpu = document.getElementById('calc-gpu');
-      var selOldGpu = document.getElementById('calc-old-gpu');
-      var selRes = document.getElementById('calc-res');
-      var selHz = document.getElementById('calc-hz');
-      var selPsu = document.getElementById('calc-psu');
-      var selPcie = document.getElementById('calc-pcie');
-      var out = document.getElementById('calc-output');
+    function compute() {
+      const cpu = cpus.find(c => c.slug === field('cpu').value)!;
+      const gpu = gpus.find(g => g.slug === field('gpu').value)!;
+      const old = gpus.find(g => g.slug === field('old').value);
+      const resolution = field('res').value as keyof typeof gpu.fps;
+      const label = { fhd: '1080p', qhd: '1440p', uhd: '4K' }[resolution];
+      const hz = field('hz').value;
+      const watts = Number(field('psu').value);
+      const insufficient = watts > 0 && watts < gpu.recommendedPsu;
+      const pcie = field('pcie').value;
+      const bus = pcie === 'auto' ? Number(cpu.pcieVersion) : Math.min(Number(cpu.pcieVersion),Number(pcie));
 
-      if (params.get('cpu') && data.cpus.some(function (x) { return x.slug === params.get('cpu'); })) selCpu.value = params.get('cpu');
-      if (params.get('gpu') && data.gpus.some(function (x) { return x.slug === params.get('gpu'); })) selGpu.value = params.get('gpu');
+      const sale = field('sale') as HTMLInputElement;
+      sale.disabled = !old || old.id === gpu.id;
+      element('sale-row').hidden = sale.disabled;
+      const manual = field('price') as HTMLInputElement;
+      const dnsPrice = gpu.dns.inStock ? gpu.dns.price : null;
+      manual.placeholder = dnsPrice ? formatRub(dnsPrice) : 'Своя цена';
+      const price = manual.value ? Number(manual.value) : dnsPrice;
+      const power = Number(field('power').value);
+      const total = (price ?? 0) + power + Number(field('extra').value);
+      const net = total - Number(sale.value);
+      const invalid = !!form.querySelector('input:invalid');
+      element('price-source').textContent = manual.value
+        ? gpu.shortName + ' · ваша цена'
+        : dnsPrice ? gpu.dns.model + ' · DNS, ' + meta.pricesDate : gpu.shortName + ' · нет цены в DNS';
+      element('budget').textContent = invalid ? 'Проверьте суммы' : price ? formatRub(total) : 'Укажите цену карты';
+      element('cost-note').textContent = invalid ? 'Введите целые суммы в рублях в пределах поля.'
+        : insufficient && !power ? 'Цена нового блока питания пока не учтена. Введите её в разделе стоимости.'
+        : 'В сумму входят видеокарта и указанные вами расходы. Процессор в смету не входит.';
+      element('after-sale').hidden = !price || invalid || sale.disabled || !Number(sale.value);
+      element('sale-label').textContent = net >= 0 ? 'Доплата после продажи' : 'Остаток после покупки';
+      element('difference').textContent = formatRub(Math.abs(net));
+      link('dns').hidden = !gpu.dns.url;
+      if (gpu.dns.url) link('dns').href = gpu.dns.url;
 
-      function fmtRub(n) {
-        if (!n) return '—';
-        return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + '\u00A0₽';
+      const score = gpu.fps[resolution];
+      element('fps').textContent = formatFps(score) + ' FPS · ' + label;
+      element('test-info').textContent = 'Сводный ориентир для ' + gpu.shortName + ' на Ultra. ' + gpu.benchmarkNote;
+      element('gain').hidden = !old;
+      if (old) {
+        const previous = old.fps[resolution];
+        const diff = score - previous;
+        element('gain').textContent = old.id === gpu.id ? 'Выбрана одна и та же видеокарта.'
+          : 'Сейчас ' + old.shortName + ' · ' + formatFps(previous) + ' FPS. Разница по тестам ' +
+            (diff > 0 ? '+' : '') + formatFps(Number(diff.toFixed(1))) + ' FPS.';
       }
-
-      function compute() {
-        var cpu = data.cpus.find(function (x) { return x.slug === selCpu.value; }) || data.cpus[0];
-        var gpu = data.gpus.find(function (x) { return x.slug === selGpu.value; }) || data.gpus[0];
-        var oldGpu = selOldGpu.value ? data.gpus.find(function (x) { return x.slug === selOldGpu.value; }) : null;
-        var res = selRes.value;
-        var hz = Number(selHz.value);
-        var psuW = Number(selPsu.value);
-        var effectivePcie = selPcie.value === 'auto' ? cpu.pcieVersion : selPcie.value;
-
-        // 1. Баланс CPU + GPU (честный инженерный ориентир, не фейковый FPS до десятых)
-        var rawFps = gpu.fps[res];
-        var cpuFactor = 1.0;
-        var balanceStatus = 'good';
-        var balanceTitle = 'Отличный баланс процессора и видеокарты';
-        var balanceDesc = cpu.shortName + ' уверенно нагружает ' + gpu.shortName + ' в выбранном разрешении.';
-
-        // В 1080p упор в CPU максимален; в 1440p и 4K упор смещается на GPU (TechSpot #3193 / #3206)
-        var resTolerance = res === 'fhd' ? 1.0 : (res === 'qhd' ? 1.28 : 1.58);
-        var cpuCeiling = cpu.maxRecommendedGpuFhd * resTolerance;
-        if (gpu.fps.fhd > cpuCeiling) {
-          var ratio = cpuCeiling / gpu.fps.fhd;
-          cpuFactor = Math.max(0.62, Math.min(0.95, ratio));
-          if (cpuFactor < 0.78) {
-            balanceStatus = 'bad';
-            balanceTitle = 'Сильный упор в процессор (' + cpu.shortName + ')';
-            balanceDesc = 'В ' + (res === 'fhd' ? '1080p' : res === 'qhd' ? '1440p' : '4K') + ' ваш ' + cpu.shortName + ' будет заметно тормозить ' + gpu.shortName + ' (потеря до ~' + Math.round((1 - cpuFactor) * 100) + ' % от стендовых обзоров на 9800X3D). Разумнее взять карту попроще или запланировать апгрейд CPU.';
-          } else {
-            balanceStatus = 'warn';
-            balanceTitle = 'Лёгкий упор в процессор в CPU-тяжёлых играх';
-            balanceDesc = 'В большинстве сюжетных игр связка отработает хорошо, но в открытых мирах (Stalker 2, Hogwarts Legacy, CS2) процессор ' + cpu.shortName + ' срежет ~' + Math.round((1 - cpuFactor) * 100) + ' % от максимума обзоров.';
-          }
-        }
-
-        // Поправка на PCIe 3.0 + 8 линий PCIe + 8 ГБ VRAM
-        var pcieRisk = effectivePcie === '3.0' && gpu.pcieLanes === 8 && gpu.vram <= 8;
-        var estLow = Math.round(rawFps * cpuFactor * (pcieRisk ? 0.80 : 0.90));
-        var estHigh = Math.round(rawFps * cpuFactor * 1.02);
-
-        // 2. Проверка БП
-        var estSystemPower = gpu.tdp + cpu.tdp + 85;
-        var psuOk = psuW >= gpu.recommendedPsu;
-        var needPsuCost = 0;
-        var psuClass = 'good';
-        var psuTitle = 'Вашего БП (' + psuW + ' Вт) достаточно';
-        var psuDesc = 'Расчётное пиковое потребление всего ПК ~' + estSystemPower + ' Вт. Рекомендуемый минимум для ' + gpu.shortName + ' — от ' + gpu.recommendedPsu + ' Вт (' + gpu.connector + ').';
-
-        if (!psuOk) {
-          psuClass = 'bad';
-          needPsuCost = gpu.recommendedPsu >= 750 ? 8399 : 5199;
-          psuTitle = 'Блок питания нужно менять (нужно от ' + gpu.recommendedPsu + ' Вт)';
-          psuDesc = 'Текущие ' + psuW + ' Вт ниже безопасного порога для ' + gpu.shortName + ' (TDP ' + gpu.tdp + ' Вт, разъём ' + gpu.connector + '). Заложите в бюджет ' + (gpu.recommendedPsu >= 750 ? 'БП 750–850 Вт ATX 3.1 (~8 400 ₽)' : 'БП 650 Вт уровня MSI MAG A650BN (~5 200 ₽)') + '.';
-        } else if (gpu.connector.indexOf('12V-2x6') !== -1 && psuW < 850) {
-          psuClass = 'warn';
-          psuTitle = 'Мощности хватает, но проверьте кабель 12V-2x6';
-          psuDesc = 'У ' + gpu.shortName + ' разъём 12V-2x6 (16-pin). Если на вашем БП его нет, подключайте комплектный переходник строго от ДВУХ отдельных кабелей 8-pin, а не сдвоенным хвостом.';
-        } else if (psuW <= 400 && gpu.connector.indexOf('Без доп') === -1) {
-          psuClass = 'bad';
-          needPsuCost = 5199;
-          psuTitle = 'Проверьте наличие кабеля 8-pin PCIe';
-          psuDesc = 'В офисных БП на 300–400 Вт часто нет кабеля 8-pin. Без замены БП встанет только RTX 3050 6 ГБ.';
-        }
-
-        // 3. Подводные камни и чеклист проверок на своём ПК
-        var checks = [];
-        if (pcieRisk) {
-          checks.push('⚠️ <strong>Ловушка PCIe 3.0 + x8:</strong> ' + gpu.shortName + ' имеет только 8 линий PCIe и ' + gpu.vram + ' ГБ памяти. На PCIe 3.0 при переполнении буфера просадки 1% low будут жёсткими — для старой платы безопаснее карта с шиной x16 (например, RX 9060 XT 16 ГБ или RTX 3060 12 ГБ).');
-        }
-        if (gpu.vram <= 8 && res !== 'fhd') {
-          checks.push('⚠️ <strong>Порог 8 ГБ VRAM в ' + (res === 'qhd' ? '1440p' : '4K') + ':</strong> для экранов выше Full HD в свежих играх на Unreal Engine 5 рекомендуется минимум 12–16 ГБ видеопамяти.');
-        }
-        if (hz >= 144) {
-          checks.push('🖥️ <strong>Монитор ' + hz + ' Гц:</strong> подключайте строго через кабель <strong>DisplayPort 1.4</strong> — многие 2K-мониторы режут HDMI до 120–144 Гц.');
-        }
-        if (gpu.lengthMm >= 260) {
-          checks.push('📏 <strong>Замерьте корпус рулеткой:</strong> типовая длина ' + gpu.shortName + ' от ~' + gpu.lengthMm + ' мм (убедитесь, что карта не упрётся в передние вентиляторы или корзину дисков).');
-        }
-        if (cpu.socket === 'AM4' && cpu.gamingIndex < 60) {
-          checks.push('💡 <strong>Выгодный апгрейд CPU без смены платы:</strong> на ваш сокет AM4 можно поставить <strong>Ryzen 5 5600</strong> (11 299 ₽) или <strong>Ryzen 7 5700X</strong> (15 499 ₽) после обновления BIOS — это дешевле переезда на AM5 в 5 раз.');
-        }
-        if (checks.length === 0) {
-          checks.push('✅ Явных конфликтов совместимости по CPU, шине PCIe и памяти не найдено. Перед покупкой сверьте длину карты в миллиметрах и включите XMP/EXPO и Resizable BAR в BIOS.');
-        }
-
-        // 4. Прирост от старой карты + бюджет
-        var upgradeHtml = '';
-        if (oldGpu && oldGpu.id !== gpu.id) {
-          var mult = gpu.fps[res] / Math.max(oldGpu.fps[res], 1);
-          var pctGain = (mult - 1) * 100;
-          upgradeHtml =
-            '<div class="callout ' + (mult >= 1.5 ? '' : 'warn') + '">' +
-              '<strong>Прирост относительно вашей ' + oldGpu.shortName + ':</strong> ' +
-              (mult >= 1.05
-                ? 'видеокарта мощнее в <strong class="mono">×' + mult.toFixed(2) + '</strong> (+' + Math.round(pctGain) + ' % по чистому GPU). ' + (mult < 1.35 ? 'Прирост скромный — стоит подумать, окупает ли он покупку.' : 'Это ощутимый скачок уровня графики.')
-                : 'выбранная карта не быстрее вашей текущей ' + oldGpu.shortName + '!') +
-            '</div>';
-        }
-
-        var totalBudget = (gpu.dns.price || 0) + needPsuCost;
-        var budgetHtml = gpu.dns.price
-          ? '<div class="card">' +
-              '<h3 style="margin-bottom:8px;">Ориентировочная смета в DNS (' + data.pricesDate + ')</h3>' +
-              '<div style="display:grid;gap:6px;font-size:0.9rem;">' +
-                '<div style="display:flex;justify-content:space-between;"><span>' + gpu.dns.model + '</span><strong class="mono">' + fmtRub(gpu.dns.price) + '</strong></div>' +
-                (needPsuCost ? '<div style="display:flex;justify-content:space-between;color:var(--amber);"><span>Новый блок питания от ' + gpu.recommendedPsu + ' Вт</span><strong class="mono">~' + fmtRub(needPsuCost) + '</strong></div>' : '') +
-                '<div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border);font-size:1.05rem;"><strong>Итого</strong><strong class="mono" style="color:var(--accent);">' + fmtRub(totalBudget) + '</strong></div>' +
-              '</div>' +
-              '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">' +
-                '<a href="/gpu/' + gpu.slug + '/" class="btn btn-secondary btn-sm">Карточка ' + gpu.shortName + '</a>' +
-                '<a href="/compare/?type=gpu&a=' + (oldGpu ? oldGpu.slug : 'rtx-5060-8gb') + '&b=' + gpu.slug + '" class="btn btn-secondary btn-sm">Сравнить 1-на-1</a>' +
-              '</div>' +
-            '</div>'
-          : '';
-
-        out.innerHTML =
-          '<div class="card">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">' +
-              '<span class="badge ' + (balanceStatus === 'good' ? 'badge-good' : balanceStatus === 'warn' ? 'badge-warn' : 'badge-bad') + '">Баланс CPU + GPU</span>' +
-              '<span class="mono" style="font-size:0.84rem;color:var(--text-muted);">Расчётный коридор в ' + (res === 'fhd' ? '1080p' : res === 'qhd' ? '1440p' : '4K') + ' Ultra</span>' +
-            '</div>' +
-            '<div class="mono" style="font-size:1.85rem;font-weight:800;color:var(--accent);margin-bottom:6px;">~' + estLow + '–' + estHigh + ' FPS</div>' +
-            '<h3 style="margin-bottom:4px;">' + balanceTitle + '</h3>' +
-            '<p style="margin:0;font-size:0.88rem;color:var(--text-muted);">' + balanceDesc + '</p>' +
-            '<p style="margin:8px 0 0;font-size:0.78rem;color:var(--text-dim);">Ориентир рассчитан от замеров Tom\'s Hardware (стенд 9800X3D) с поправкой на ваш CPU (' + cpu.shortName + ') и шину PCIe ' + effectivePcie + '.</p>' +
-          '</div>' +
-          upgradeHtml +
-          '<div class="card">' +
-            '<span class="badge ' + (psuClass === 'good' ? 'badge-good' : psuClass === 'warn' ? 'badge-warn' : 'badge-bad') + '" style="margin-bottom:8px;">Блок питания и разъёмы</span>' +
-            '<h3 style="margin-bottom:4px;">' + psuTitle + '</h3>' +
-            '<p style="margin:0;font-size:0.88rem;color:var(--text-muted);">' + psuDesc + '</p>' +
-          '</div>' +
-          '<div class="card">' +
-            '<h3 style="margin-bottom:10px;">Что проверить в своём ПК перед покупкой</h3>' +
-            '<ul style="margin:0;padding-left:18px;display:grid;gap:8px;font-size:0.88rem;color:var(--text-muted);">' +
-              checks.map(function (c) { return '<li>' + c + '</li>'; }).join('') +
-            '</ul>' +
-          '</div>' +
-          budgetHtml;
+      const risk = gpu.fps.fhd > cpu.maxRecommendedGpuFhd;
+      element('balance').classList.toggle('warn', risk);
+      element('balance').textContent = risk
+        ? 'В 1080p процессор ' + cpu.shortName + ' может ограничить частоту кадров. Для оценки в ' + label + ' нужны тесты этой пары в конкретной игре.'
+        : 'По ориентиру IT 3D для 1080p карта подходит к ' + cpu.shortName + '. Итоговый FPS зависит от игры, процессора и настроек.';
+      const tests = games.flatMap(game => {
+        const row = game.results.find(r => r.gpuId === gpu.id);
+        return row ? [{ name:game.name, fps:row[resolution] }] : [];
+      }).sort((a,b) => a.fps - b.fps);
+      element('tested').hidden = !tests.length;
+      if (tests.length) {
+        const min = tests[0];
+        const max = tests[tests.length - 1];
+        element('range').textContent = formatFps(min.fps) + ' FPS в ' + min.name +
+          (tests.length > 1 ? ' — ' + formatFps(max.fps) + ' FPS в ' + max.name : '') +
+          '. Настройки и тестовые стенды могут различаться.';
+        link('games').href = '/games/?gpu=' + gpu.id + '&res=' + resolution;
       }
+      link('details').href = '/gpu/' + gpu.slug + '/';
+      link('compare').hidden = !old || old.id === gpu.id;
+      if (old) link('compare').href = '/compare/?type=gpu&a=' + old.slug + '&b=' + gpu.slug;
 
-      [selCpu, selGpu, selOldGpu, selRes, selHz, selPsu, selPcie].forEach(function (el) {
-        el.addEventListener('change', compute);
+      const supply = element('power-check');
+      supply.className = 'callout' + (!watts || insufficient ? ' warn' : '');
+      supply.textContent = (!watts ? 'Проверьте мощность блока питания.' : insufficient
+        ? 'Указанные ' + watts + ' Вт ниже рекомендации.' : 'Указанные ' + watts + ' Вт соответствуют рекомендации по мощности.') +
+        ' Для ' + gpu.shortName + ' в базе указано от ' + gpu.recommendedPsu + ' Вт. Питание карты — ' + gpu.connector + '.';
+      const checks = [
+        'Сверьте разъёмы и кабели с инструкцией к конкретной карте и блоку питания.',
+        'Проверьте место в корпусе. Ориентировочная длина карты — ' + gpu.lengthMm + ' мм.',
+        'Проверьте поддержку ' + label + ' при ' + hz + ' Гц на мониторе, видеовыходе и кабеле.',
+      ];
+      if (pcie === 'auto') checks.push('Процессор поддерживает PCIe ' + cpu.pcieVersion + '. Уточните версию слота на плате.');
+      if (bus <= 3 && gpu.pcieLanes === 8) checks.push('На PCIe 3.0 карта с восемью линиями может терять FPS при нехватке видеопамяти.');
+      if (gpu.vram <= 8 && resolution !== 'fhd') checks.push('В ' + label + ' при нехватке ' + gpu.vram + ' ГБ видеопамяти попробуйте снизить качество текстур.');
+      element('checks').replaceChildren(...checks.map(text => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        return li;
+      }));
+      const url = new URL(location.href);
+      new FormData(form).forEach((value,key) => {
+        if (value) url.searchParams.set(key, String(value));
+        else url.searchParams.delete(key);
       });
+      if (sale.disabled) url.searchParams.delete('sale');
+      history.replaceState(null, '', url);
+    }
+    form.addEventListener('input', event => {
+      if (event.target === field('gpu')) field('price').value = '';
+      if (event.target === field('old')) field('sale').value = '';
       compute();
-    })();
+    });
+    form.addEventListener('reset', () => requestAnimationFrame(compute));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      element('calc-output').focus({preventScroll:true});
+      element('calc-output').scrollIntoView();
+    });
+    compute();
   </script>
 </Layout>
 
 <style>
-  .calc-form {
-    display: grid;
-    gap: 14px;
-  }
-  .calc-form label {
-    display: grid;
-    gap: 5px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-  }
-  .calc-form select {
-    width: 100%;
+  .calculator { align-items: start; gap: 20px; }
+  .calculator h2 { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; margin-bottom: 12px; }
+  h2 :global(svg) { color: var(--accent); flex-shrink: 0; }
+  .calculator form, #calc-output, .costs { display: grid; gap: 16px; }
+  .calculator form h2, .costs h3 { margin: 0; }
+  .double { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .calculator label { display: grid; gap: 6px; font-weight: 650; color: var(--text-muted); font-size: .9rem; }
+  .calculator select, input { width: 100%; }
+  .costs { border-top: 1px solid var(--border); padding-top: 16px; gap: 10px; }
+  .costs label { grid-template-columns: 1fr 40%; align-items: center; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .calculator form .buttons { margin-top: 0; }
+  .total { color: var(--accent); font-weight: 800; font-size: clamp(1.5rem,3vw,2rem); letter-spacing: -.025em; }
+  .card p, #checks { font-size: .9rem; color: var(--text-muted); margin: 6px 0 12px; }
+  #checks { padding-left: 18px; margin: 12px 0 0; }
+  #checks :global(li + li) { margin-top: 8px; }
+  #tested, #after-sale { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px; }
+  #after-sale { display: flex; gap: 12px; justify-content: space-between; margin-bottom: 10px; }
+  #after-sale strong { color: var(--green); }
+  @media(max-width: 720px) {
+    .calculator label { font-size: .82rem; }
+    .double { gap: 8px; }
+    .double select, .costs input { padding-inline: 6px; }
+    .buttons .btn { flex: 1 1 auto; padding-inline: 10px; }
+    .card { min-width: 0; }
   }
 </style>

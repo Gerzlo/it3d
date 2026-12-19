@@ -16,7 +16,7 @@ interface Props {
 const { cpu } = Astro.props;
 
 const matchingGpus = gpus
-  .filter((g) => g.dns.price !== null && g.fps.fhd <= cpu.maxRecommendedGpuFhd + 20)
+  .filter((g) => g.dns.inStock && g.dns.price !== null && g.fps.fhd <= cpu.maxRecommendedGpuFhd)
   .sort((a, b) => b.fps.fhd - a.fps.fhd)
   .slice(0, 4);
 
@@ -36,7 +36,7 @@ const rivals = cpus
   </div>
 
   <div class="card">
-    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px;">
+    <div class="product-intro">
       <div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
           <span class:list={['badge', cpu.brand === 'AMD' ? 'badge-amd' : 'badge-intel']}>{cpu.brand}</span>
@@ -53,11 +53,14 @@ const rivals = cpus
           Цена DNS OEM ({meta.pricesDate})
         </div>
         <div class="mono" style="font-size: 1.7rem; font-weight: 800; color: var(--accent); margin: 4px 0;">
-          {cpu.dns.price ? formatRub(cpu.dns.price) : 'Старый ПК'}
+          {cpu.dns.price ? formatRub(cpu.dns.price) : 'Нет цены'}
         </div>
         <div style="font-size: 0.8rem; color: var(--text-muted);">{cpu.dns.model}</div>
         <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
-          <a href={`/calculator/?cpu=${cpu.slug}`} class="btn btn-primary btn-sm">Подобрать карту под CPU</a>
+          <a href={`/calculator/?cpu=${cpu.slug}`} class="btn btn-primary btn-sm">Подобрать видеокарту</a>
+          {cpu.dns.url && (
+            <a href={cpu.dns.url} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">В DNS ↗</a>
+          )}
           {cpu.dzenArticle && (
             <a href={cpu.dzenArticle} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
               Статья в Дзене ↗
@@ -88,7 +91,7 @@ const rivals = cpus
   </div>
 
   <section class="section">
-    <h2>Оптимальные видеокарты из DNS для {cpu.shortName}</h2>
+    <h2>Видеокарты для {cpu.shortName}</h2>
     <div class="grid-4">
       {matchingGpus.map((g) => (
         <a href={`/calculator/?cpu=${cpu.slug}&gpu=${g.slug}`} class="card-flat link-card">
@@ -115,7 +118,7 @@ const rivals = cpus
 
 <style>
   .price-box {
-    min-width: 260px;
+    min-width: 0;
     padding: 16px;
     border-radius: var(--radius-sm);
     background: var(--bg-input);

@@ -9,27 +9,24 @@ import { games, gpus, meta } from '../../lib/hardware';
   active="games"
 >
   <div class="page-head">
-    <div class="page-eyebrow">Замеры по играм · {meta.pricesDate}</div>
-    <h1>FPS видеокарт в популярных играх</h1>
-    <p class="lead">
-      Выберите игру, чтобы сравнить видеокарты в одном тесте, или переключитесь на режим
-      «Моя видеокарта», чтобы посмотреть, как конкретная модель тянет все 7 игр.
-    </p>
+    <div class="page-eyebrow">Цены DNS от {meta.pricesDate}</div>
+    <h1>FPS в играх</h1>
+    <p class="lead">Выберите игру для сравнения карт или видеокарту для просмотра её результатов. FPS — число кадров в секунду.</p>
   </div>
 
   <div class="control-bar">
     <div class="seg-group" id="games-mode">
       <button type="button" class="seg-btn active" data-mode="by-game">По игре</button>
-      <button type="button" class="seg-btn" data-mode="by-gpu">По моей видеокарте</button>
+      <button type="button" class="seg-btn" data-mode="by-gpu">По видеокарте</button>
     </div>
 
-    <select id="game-select" aria-label="Выберите игру" style="min-width: 230px;">
+    <select id="game-select" aria-label="Выберите игру" style="min-width: 0; flex: 1 1 220px;">
       {games.map((g) => (
         <option value={g.id}>{g.name} ({g.genre})</option>
       ))}
     </select>
 
-    <select id="gpu-select" aria-label="Выберите видеокарту" style="min-width: 230px; display: none;">
+    <select id="gpu-select" aria-label="Выберите видеокарту" style="min-width: 0; flex: 1 1 220px; display: none;">
       {gpus.filter((g) => games.some((gm) => gm.results.some((r) => r.gpuId === g.id))).map((g) => (
         <option value={g.id}>{g.name}</option>
       ))}
@@ -56,21 +53,44 @@ import { games, gpus, meta } from '../../lib/hardware';
       var gameSel = document.getElementById('game-select');
       var gpuSel = document.getElementById('gpu-select');
 
+      var params = new URLSearchParams(location.search);
+      if (payload.games.some(game => game.id === params.get('game'))) state.gameId = params.get('game');
+      if ([...gpuSel.options].some(option => option.value === params.get('gpu'))) {
+        state.gpuId = params.get('gpu');
+        state.mode = 'by-gpu';
+      }
+      if (['fhd', 'qhd', 'uhd'].includes(params.get('res'))) state.res = params.get('res');
+
       function fmtRub(n) {
         if (!n) return '—';
         return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + '\u00A0₽';
       }
       function comfortBadge(fps) {
-        if (fps >= 100) return '<span class="badge badge-good">100+ (под 144–180 Гц)</span>';
-        if (fps >= 60) return '<span class="badge badge-cyan">Комфортные 60+</span>';
-        if (fps >= 40) return '<span class="badge badge-warn">Нужен DLSS / FSR</span>';
-        return '<span class="badge badge-bad">Тяжело / снижать настройки</span>';
+        if (fps >= 100) return '<span class="badge badge-good">Очень плавно</span>';
+        if (fps >= 60) return '<span class="badge badge-cyan">Плавно</span>';
+        if (fps >= 40) return '<span class="badge badge-warn">Ниже 60 FPS</span>';
+        return '<span class="badge badge-bad">Ниже 40 FPS</span>';
       }
 
       function render() {
         var resLabel = { fhd: '1080p', qhd: '1440p', uhd: '4K' }[state.res];
 
-        if (state.mode === 'by-game') {
+        const byGame = state.mode === 'by-game';
+        gameSel.style.display = byGame ? '' : 'none';
+        gpuSel.style.display = byGame ? 'none' : '';
+        const url = new URL(location.href);
+        url.searchParams.delete(byGame ? 'gpu' : 'game');
+        url.searchParams.set(byGame ? 'game' : 'gpu', byGame ? state.gameId : state.gpuId);
+        url.searchParams.set('res', state.res);
+        history.replaceState(null, '', url);
+        document.querySelectorAll('.seg-btn').forEach(button => {
+          const active = button.dataset.mode === state.mode || button.dataset.res === state.res;
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        root.className = byGame ? 'by-game' : 'by-gpu';
+        root.dataset.res = state.res;
+        if (byGame) {
           var gm = payload.games.find(function (x) { return x.id === state.gameId; }) || payload.games[0];
           var rows = gm.results.slice().sort(function (a, b) { return b[state.res] - a[state.res]; });
           var max = Math.max.apply(null, rows.map(function (r) { return r[state.res]; }).concat([1]));
@@ -79,7 +99,7 @@ import { games, gpus, meta } from '../../lib/hardware';
             '<div class="card" style="margin-bottom:16px;">' +
               '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
                 '<span class="badge badge-muted">' + gm.engine + '</span>' +
-                (gm.vramHeavy ? '<span class="badge badge-warn">Прожорлива к VRAM (8 ГБ впритык)</span>' : '') +
+                (gm.vramHeavy ? '<span class="badge badge-warn">Требовательна к видеопамяти</span>' : '') +
                 (gm.cpuHeavy ? '<span class="badge badge-cyan">Зависит от процессора</span>' : '') +
               '</div>' +
               '<h2 style="margin-bottom:6px;">' + gm.name + ' — ' + resLabel + '</h2>' +
@@ -87,7 +107,7 @@ import { games, gpus, meta } from '../../lib/hardware';
               '<div class="callout warn">' + gm.warning + '</div>' +
             '</div>' +
             '<div class="table-wrap"><table class="data-table">' +
-              '<thead><tr><th>Видеокарта</th><th>' + resLabel + ' FPS</th><th>Оценка плавности</th><th>Цена DNS</th></tr></thead>' +
+              '<thead><tr><th>Видеокарта</th><th>' + resLabel + ' FPS</th><th>Плавность</th><th>Цена DNS</th></tr></thead>' +
               '<tbody>' + rows.map(function (r) {
                 var g = gpuById[r.gpuId];
                 if (!g) return '';
@@ -96,7 +116,7 @@ import { games, gpus, meta } from '../../lib/hardware';
                 var fillCls = g.brand === 'NVIDIA' ? 'nv' : 'amd';
                 return '<tr>' +
                   '<td><a class="row-link" href="/gpu/' + g.slug + '/">' + g.name + '</a><span class="row-sub">' + g.vram + ' ГБ ' + g.vramType + '</span></td>' +
-                  '<td class="bar-cell"><div class="bar-row"><div class="bar-track"><div class="bar-fill ' + fillCls + '" style="width:' + pct + '%"></div></div><strong class="mono" style="min-width:62px;text-align:right;">' + fps + ' FPS</strong></div></td>' +
+                  '<td class="bar-cell"><div class="bar-row"><div class="bar-track"><div class="bar-fill ' + fillCls + '" style="width:' + pct + '%"></div></div><strong class="mono" style="min-width:62px;text-align:right;">' + String(fps).replace('.', ',') + ' FPS</strong></div></td>' +
                   '<td>' + comfortBadge(fps) + '</td>' +
                   '<td class="mono">' + fmtRub(g.dns.price) + '</td>' +
                 '</tr>';
@@ -110,43 +130,31 @@ import { games, gpus, meta } from '../../lib/hardware';
 
           root.innerHTML =
             '<div class="card" style="margin-bottom:16px;">' +
-              '<h2 style="margin-bottom:6px;">' + g.name + ' — все игры в ' + resLabel + '</h2>' +
+              '<h2 style="margin-bottom:6px;">' + g.name + ' — тесты в ' + resLabel + '</h2>' +
               '<p style="margin:0;font-size:0.88rem;color:var(--text-muted);">' + g.verdict + '</p>' +
             '</div>' +
             '<div class="table-wrap"><table class="data-table">' +
-              '<thead><tr><th>Игра</th><th>1080p</th><th>1440p</th><th>4K</th><th>Вердикт (' + resLabel + ')</th></tr></thead>' +
+              '<thead><tr><th>Игра</th><th>1080p</th><th>1440p</th><th>4K</th><th>Плавность (' + resLabel + ')</th></tr></thead>' +
               '<tbody>' + items.map(function (it) {
                 return '<tr>' +
-                  '<td><strong>' + it.gm.name + '</strong><span class="row-sub">' + it.gm.genre + ' · ' + it.gm.source + '</span></td>' +
-                  '<td class="mono"><strong>' + it.r.fhd + ' FPS</strong></td>' +
-                  '<td class="mono"><strong>' + it.r.qhd + ' FPS</strong></td>' +
-                  '<td class="mono">' + it.r.uhd + ' FPS</td>' +
+                  '<td><a class="row-link" href="/games/?game=' + it.gm.id + '&res=' + state.res + '">' + it.gm.name + '</a><span class="row-sub">' + it.gm.settingsNote + ' · ' + it.gm.source + '</span></td>' +
+                  '<td class="mono"><strong>' + String(it.r.fhd).replace('.', ',') + ' FPS</strong></td>' +
+                  '<td class="mono"><strong>' + String(it.r.qhd).replace('.', ',') + ' FPS</strong></td>' +
+                  '<td class="mono">' + String(it.r.uhd).replace('.', ',') + ' FPS</td>' +
                   '<td>' + comfortBadge(it.r[state.res]) + '</td>' +
                 '</tr>';
               }).join('') + '</tbody></table></div>';
         }
       }
 
-      document.querySelectorAll('#games-mode .seg-btn').forEach(function (b) {
-        b.addEventListener('click', function () {
-          document.querySelectorAll('#games-mode .seg-btn').forEach(function (x) { x.classList.remove('active'); });
-          b.classList.add('active');
-          state.mode = b.getAttribute('data-mode');
-          gameSel.style.display = state.mode === 'by-game' ? '' : 'none';
-          gpuSel.style.display = state.mode === 'by-gpu' ? '' : 'none';
+      document.querySelectorAll('.seg-btn').forEach(button => {
+        button.addEventListener('click', () => {
+          if (button.dataset.mode) state.mode = button.dataset.mode;
+          if (button.dataset.res) state.res = button.dataset.res;
           render();
         });
       });
-
-      document.querySelectorAll('#game-res .seg-btn').forEach(function (b) {
-        b.addEventListener('click', function () {
-          document.querySelectorAll('#game-res .seg-btn').forEach(function (x) { x.classList.remove('active'); });
-          b.classList.add('active');
-          state.res = b.getAttribute('data-res');
-          render();
-        });
-      });
-
+      gameSel.value = state.gameId;
       gameSel.addEventListener('change', function (e) { state.gameId = e.target.value; render(); });
       gpuSel.addEventListener('change', function (e) { state.gpuId = e.target.value; render(); });
       gpuSel.value = state.gpuId;
@@ -154,3 +162,13 @@ import { games, gpus, meta } from '../../lib/hardware';
     })();
   </script>
 </Layout>
+
+
+<style>
+  #games-root.by-gpu[data-res="fhd"] :global(td:nth-child(2)),
+  #games-root.by-gpu[data-res="qhd"] :global(td:nth-child(3)),
+  #games-root.by-gpu[data-res="uhd"] :global(td:nth-child(4)) {
+    color: var(--accent);
+    font-weight: 800;
+  }
+</style>

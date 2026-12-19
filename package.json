@@ -10,6 +10,8 @@
     "update-prices": "python scripts/update_prices.py"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@lucide/astro": "^1.94.0",
     "astro": "^5.10.0"
   }
 }

@@ -1,0 +1,302 @@
+---
+import { Search, RotateCcw, ArrowRight } from '@lucide/astro';
+import { gpus, cpus, formatRub, formatFps, meta } from '../lib/hardware';
+interface Props { kind: 'gpu' | 'cpu' }
+const { kind } = Astro.props;
+const gpu = kind === 'gpu';
+const items = gpu ? gpus : cpus;
+const groups = gpu
+  ? { fhd: '1080p', qhd: '1440p', uhd: '4K' }
+  : { all: 'Все сокеты', AM4: 'AM4', AM5: 'AM5', LGA1700: 'LGA1700' };
+const brands = Array.from(new Set(items.map(item => item.brand)));
+const sorts = gpu
+  ? { fps: 'Сначала быстрые', value: 'Сначала выгодные', price: 'Сначала дешёвые', vram: 'Больше памяти' }
+  : { gaming: 'По скорости в играх', multi: 'По многопоточности', price: 'Сначала дешёвые', value: 'Сначала выгодные' };
+---
+
+<div class="page-head">
+  <div class="page-eyebrow">Цены DNS от {meta.pricesDate}</div>
+  <h1>Рейтинг {gpu ? 'видеокарт' : 'процессоров'}</h1>
+  <p class="lead">
+    {gpu
+      ? 'Выберите разрешение и сравните средний FPS на настройках Ultra. Чем ниже цена за FPS, тем выгоднее карта.'
+      : 'За 100 баллов в играх принят Ryzen 7 9800X3D. Для апгрейда выберите сокет вашей платы.'}
+  </p>
+</div>
+
+<form id="filters" class="control-bar" data-kind={kind}>
+  <div class="seg-group" role="group" aria-label={gpu ? 'Разрешение' : 'Сокет'}>
+    {Object.entries(groups).map(([key,title],index) => (
+      <label class="seg-btn">
+        <input type="radio" name={gpu ? 'res' : 'socket'} value={key} checked={!index} />{title}
+      </label>
+    ))}
+  </div>
+  <label class="catalog-search">
+    <Search size={18} />
+    <input type="search" name="q" aria-label="Поиск модели" placeholder="Поиск модели" />
+  </label>
+  <select name="brand" aria-label="Производитель">
+    <option value="all">Все бренды</option>
+    {brands.map(brand => <option>{brand}</option>)}
+  </select>
+  {gpu && <select name="vram" aria-label="Видеопамять">
+    <option value="0">Любая память</option>
+    <option value="8">От 8 ГБ</option>
+    <option value="12">От 12 ГБ</option>
+    <option value="16">От 16 ГБ</option>
+  </select>}
+  <select name="sort" aria-label="Сортировка">
+    {Object.entries(sorts).map(([key,label]) => <option value={key}>{label}</option>)}
+  </select>
+  <label class="check-pill">
+    <input type="checkbox" name="stock" value="1" />В наличии в DNS
+  </label>
+</form>
+<div class="results-head">
+  <span role="status" id="matches"></span>
+  <button class="text-link" type="reset" form="filters"><RotateCcw size={15}/> Сбросить фильтры</button>
+</div>
+
+<div class="table-wrap rating">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Модель</th>
+        <th>{gpu ? 'Память и шина' : 'Платформа'}</th>
+        <th id="metric">{gpu ? '1080p Ultra' : 'Игры'}</th>
+        <th>Цена DNS</th>
+        <th>{gpu ? 'Питание' : 'Ядра и потоки'}</th>
+        <th>Сравнение</th>
+      </tr>
+    </thead>
+    <tbody>
+      {items.map(item => {
+        const isCard = 'fps' in item;
+        const scores = isCard ? item.fps : { gaming:item.gamingIndex, multi:item.multiIndex };
+        const brandClass = item.brand === 'NVIDIA' ? 'nv' : item.brand.toLowerCase();
+        return (
+          <tr data-brand={item.brand} data-spec={isCard ? item.vram : item.socket}
+            data-price={item.dns.price} data-stock={String(item.dns.inStock)}
+            data-name={item.shortName} data-slug={item.slug} data-scores={JSON.stringify(scores)}>
+            <td class="product">
+              <a class="row-link" href={'/' + kind + '/' + item.slug + '/'}>{item.name}</a>
+              <span class="row-sub">
+                <span class={'badge badge-' + brandClass}>{item.brand}</span>
+                {isCard ? item.arch : item.igpu ? 'Есть графика' : 'Без графики'}
+              </span>
+            </td>
+            <td class="spec">
+              <strong>{isCard ? item.vram + ' ГБ ' + item.vramType : item.socket}</strong>
+              <span class="row-sub">{isCard ? item.pcie : item.ramType}</span>
+            </td>
+            <td class="bar-cell">
+              <span class="bar-row">
+                <span class="bar-track"><span class={'bar-fill ' + brandClass}></span></span>
+                <strong>{formatFps(isCard ? item.fps.fhd : item.gamingIndex)}</strong>
+              </span>
+            </td>
+            <td class="price">
+              <strong>{item.dns.price ? formatRub(item.dns.price) : 'Нет цены'}</strong>
+              <span class="row-sub unit-cost"></span>
+              {item.dns.price && !item.dns.inStock && <span class="row-sub">Нет в наличии</span>}
+            </td>
+            <td class="requirements">
+              {isCard ? 'БП от ' + item.recommendedPsu + ' Вт' : item.cores + ' / ' + item.threads + ' · L3 ' + item.l3Mb + ' МБ'}
+              <span class:list={['row-sub',{ caution: !isCard && item.pcieVersion === '3.0' }]}>
+                {isCard ? item.connector : 'PCIe ' + item.pcieVersion + ' · ' + item.tdp + ' Вт'}
+              </span>
+            </td>
+            <td class="pick">
+              <button type="button" class="btn btn-secondary btn-sm" aria-pressed="false">+ Сравнить</button>
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+  <div id="no-results" hidden>Под эти условия нет моделей. Измените фильтры или сбросьте их.</div>
+</div>
+
+<div class="compare-tray">
+  <div id="tray-text" role="status"></div>
+  <button id="tray-go" type="button" class="btn btn-primary btn-sm">Сравнить <ArrowRight size={16} /></button>
+  <button id="tray-clear" type="button" class="btn btn-secondary btn-sm">Очистить</button>
+</div>
+
+<script>
+  import { formatFps, formatRub } from '../lib/hardware';
+  const form = document.querySelector<HTMLFormElement>('#filters')!;
+  const kind = form.dataset.kind!;
+  const gpu = kind === 'gpu';
+  const body = document.querySelector<HTMLTableSectionElement>('.rating tbody')!;
+  const rows = [...body.rows].map(row => ({
+    row,
+    name: row.dataset.name!,
+    slug: row.dataset.slug!,
+    price: Number(row.dataset.price) || null,
+    spec: row.dataset.spec!,
+    scores: JSON.parse(row.dataset.scores!) as Record<string, number>,
+    button: row.querySelector('button')!,
+  }));
+  const tray = document.querySelector<HTMLElement>('.compare-tray')!;
+  const action = document.querySelector<HTMLButtonElement>('#tray-go')!;
+  const selected: typeof rows = [];
+  const labels: Record<string,string> = {
+    fhd:'1080p Ultra', qhd:'1440p Ultra', uhd:'4K Ultra', gaming:'Игры', multi:'Многопоточность',
+  };
+  const clean = (s: string) => s.toLowerCase().replace(/[^a-zа-яё0-9]/g, '');
+
+  function filter() {
+    const params = new URLSearchParams();
+    new FormData(form).forEach((value, key) => params.set(key, String(value)));
+    const query = clean(params.get('q') || '');
+    const sort = params.get('sort');
+    const brand = params.get('brand');
+    const socket = params.get('socket');
+    const metric = gpu ? params.get('res')! : sort === 'multi' ? 'multi' : 'gaming';
+    document.querySelector('#metric')!.textContent = labels[metric];
+
+    const visible = rows.filter(({row,spec,price}) => {
+      const match = clean(row.querySelector('a')!.textContent!).includes(query)
+        && (brand === 'all' || brand === row.dataset.brand)
+        && (gpu ? Number(spec) >= Number(params.get('vram')) : socket === 'all' || socket === spec)
+        && (!params.has('stock') || (!!price && row.dataset.stock === 'true'));
+      row.hidden = !match;
+      return match;
+    });
+    const maximum = Math.max(1, ...visible.map(item => item.scores[metric]));
+    visible.sort((a,b) => {
+      if (sort === 'price') return (a.price ?? Infinity) - (b.price ?? Infinity);
+      if (sort === 'value') return (a.price ?? Infinity) / a.scores[metric] - (b.price ?? Infinity) / b.scores[metric];
+      if (sort === 'vram' && a.spec !== b.spec) return Number(b.spec) - Number(a.spec);
+      return b.scores[metric] - a.scores[metric];
+    });
+    for (const {row,scores,price} of visible) {
+      const score = scores[metric];
+      row.querySelector('.bar-row strong')!.textContent = formatFps(score) + (gpu ? ' FPS' : ' балл.');
+      row.querySelector<HTMLElement>('.bar-fill')!.style.width = (score / maximum * 100) + '%';
+      row.querySelector('.unit-cost')!.textContent = price ? formatRub(price / score) + (gpu ? ' / FPS' : ' / балл') : '';
+      body.append(row);
+    }
+    document.querySelector('#matches')!.textContent = 'Модели · ' + visible.length + ' из ' + rows.length;
+    document.querySelector<HTMLElement>('#no-results')!.hidden = visible.length > 0;
+    const url = new URL(location.href);
+    for (const [key,value] of [...params]) {
+      if (!value || ['all','0','fhd','fps','gaming'].includes(value) && key !== 'q') params.delete(key);
+    }
+    url.search = params.toString();
+    history.replaceState(null, '', url);
+  }
+
+  function updateSelection() {
+    for (const item of rows) {
+      const active = selected.includes(item);
+      item.button.setAttribute('aria-pressed', String(active));
+      item.button.textContent = active ? '✓ Выбрано' : '+ Сравнить';
+      item.button.disabled = !active && selected.length === 2;
+    }
+    tray.classList.toggle('visible', !!selected.length);
+    document.querySelector('#tray-text')!.textContent = selected.map(item => item.name).join(' и ')
+      + (selected.length === 1 ? ' · выберите вторую модель' : '');
+    action.disabled = selected.length !== 2;
+  }
+  for (const item of rows) {
+    item.button.setAttribute('aria-label', 'Сравнить ' + item.name);
+    item.button.addEventListener('click', () => {
+      const index = selected.indexOf(item);
+      if (index >= 0) selected.splice(index, 1);
+      else selected.push(item);
+      updateSelection();
+    });
+  }
+  action.addEventListener('click', () => {
+    location.href = '/compare/?' + new URLSearchParams({type: kind, a:selected[0].slug, b:selected[1].slug});
+  });
+  document.querySelector('#tray-clear')!.addEventListener('click', () => {
+    selected.length = 0;
+    updateSelection();
+  });
+  const params = new URLSearchParams(location.search);
+  for (const control of form.querySelectorAll('input,select')) {
+    const value = params.get(control.name);
+    if (!value) continue;
+    if (control instanceof HTMLSelectElement) {
+      if ([...control.options].some(option => option.value === value)) control.value = value;
+    } else if (control.type === 'search') control.value = value;
+    else if (control.value === value) control.checked = true;
+  }
+  form.addEventListener('submit', event => event.preventDefault());
+  form.addEventListener('input', filter);
+  form.addEventListener('reset', () => requestAnimationFrame(filter));
+  filter();
+  updateSelection();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) filter();
+  });
+</script>
+
+<style>
+  .seg-btn { position: relative; text-align: center; white-space: nowrap; }
+  .seg-btn input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .seg-btn:has(:checked), .pick button[aria-pressed=true] { background: var(--primary); color: white; }
+  .seg-btn:focus-within { outline: 2px solid var(--accent); }
+  .catalog-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    color: var(--text-muted);
+    padding: 0 12px;
+    flex: 1 1 165px;
+    min-width: 0;
+  }
+  .catalog-search:focus-within { border-color: var(--accent); }
+  .catalog-search input { font: inherit; border: 0; width: 100%; min-width: 0; height: 42px; background: none; color: var(--text); }
+  .control-bar { margin-bottom: 0; }
+  .control-bar label.check-pill { min-height: 44px; }
+  .check-pill input { accent-color: var(--primary); width: 17px; height: 17px; }
+  .results-head { display: flex; justify-content: space-between; align-items: center; font-size: .875rem; color: var(--text-muted); margin: 6px 0; }
+  .results-head button { font-family: inherit; border: 0; background: none; cursor: pointer; min-height: 44px; }
+  .price .unit-cost { color: var(--accent); white-space: nowrap; }
+  .product .badge { margin-right: 6px; }
+  .bar-fill { display: block; }
+  .bar-cell { width: 20%; }
+  .caution { color: var(--amber); }
+  #no-results { padding: 24px; }
+  @media(max-width: 960px) {
+    .rating { background: none; border: 0; }
+    .rating table, .rating tbody { display: grid; gap: 12px; }
+    .rating thead { display: none; }
+    .rating tbody tr {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: minmax(0,1fr) auto;
+      grid-template-areas: 'product product' 'score score' 'spec req' 'price pick';
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .rating td { padding: 0; border: 0; font-size: .9rem; }
+    .rating .product { grid-area: product; font-size: 1rem; }
+    .rating .bar-cell { grid-area: score; width: auto; }
+    .rating .spec { grid-area: spec; }
+    .rating .requirements { grid-area: req; text-align: right; }
+    .rating .price { grid-area: price; font-size: 1.05rem; }
+    .rating .pick { grid-area: pick; text-align: right; }
+    .rating .requirements, .rating .spec { padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  }
+  @media(max-width: 720px) {
+    .control-bar { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+    .control-bar > * { grid-column: 1 / -1; min-width: 0; }
+    .control-bar[data-kind=gpu] select:not([name=sort]) { grid-column: auto; }
+    .control-bar select { padding: 6px; }
+    .control-bar .seg-btn { font-size: .79rem; display: grid; place-items: center; }
+    .control-bar .check-pill { background: none; border: 0; justify-content: flex-start; padding: 0; }
+    .results-head, .results-head button { font-size: .78rem; }
+    .rating .requirements { max-width: 138px; }
+  }
+</style>

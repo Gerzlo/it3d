@@ -1,4 +1,5 @@
 ---
+import { ArrowRightLeft } from '@lucide/astro';
 import Layout from '../../layouts/Layout.astro';
 import {
   gpus,
@@ -19,12 +20,9 @@ const cpuMap = new Map(cpus.map((c) => [c.id, c]));
   active="compare"
 >
   <div class="page-head">
-    <div class="page-eyebrow">Сравнение 1-на-1 · цены DNS на {meta.pricesDate}</div>
-    <h1>Сравнение видеокарт и процессоров</h1>
-    <p class="lead">
-      Выберите любые две модели: сайт покажет разницу в реальных FPS, переплату в рублях DNS,
-      цену каждого добавленного кадра и предупредит о скрытых ограничениях (8 ГБ VRAM, PCIe x8, БП).
-    </p>
+    <div class="page-eyebrow">Цены DNS от {meta.pricesDate}</div>
+    <h1>Сравнение комплектующих</h1>
+    <p class="lead">Сравните цены и результаты тестов. Нажмите на название модели, чтобы открыть характеристики.</p>
   </div>
 
   <div class="control-bar" style="justify-content: space-between;">
@@ -33,18 +31,17 @@ const cpuMap = new Map(cpus.map((c) => [c.id, c]));
       <button type="button" class="seg-btn" data-type="cpu">Процессоры</button>
     </div>
 
-    <div style="display: flex; flex-wrap: wrap; gap: 10px; flex: 1; justify-content: flex-end;">
-      <select id="cmp-a" aria-label="Модель А" style="min-width: 220px; flex: 1; max-width: 340px;"></select>
-      <button id="cmp-swap" type="button" class="btn btn-secondary btn-sm" title="Поменять местами">⇄</button>
-      <select id="cmp-b" aria-label="Модель Б" style="min-width: 220px; flex: 1; max-width: 340px;"></select>
+    <div class="pair-select">
+      <select id="cmp-a" aria-label="Модель А"></select>
+      <button id="cmp-swap" type="button" class="btn btn-secondary btn-sm" title="Поменять местами" aria-label="Поменять местами"><ArrowRightLeft size={17} /></button>
+      <select id="cmp-b" aria-label="Модель Б"></select>
     </div>
   </div>
 
   <div id="cmp-root"></div>
 
   <section class="section">
-    <h2>Готовые страницы популярных сравнений</h2>
-    <p class="section-sub" style="margin-bottom: 14px;">Отдельные быстрые страницы для самых частых развилок:</p>
+    <h2>Популярные сравнения</h2>
     <div class="pairs-grid">
       {popularGpuPairs.map(([aId, bId]) => {
         const a = gpuMap.get(aId);
@@ -84,7 +81,7 @@ const cpuMap = new Map(cpus.map((c) => [c.id, c]));
       var swapBtn = document.getElementById('cmp-swap');
 
       function fmtRub(n) {
-        if (n === null || n === undefined) return 'Нет в продаже';
+        if (n === null || n === undefined) return 'Нет цены';
         return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + '\u00A0₽';
       }
       function fmtFps(n) {
@@ -100,14 +97,12 @@ const cpuMap = new Map(cpus.map((c) => [c.id, c]));
         var defA = prefA || (type === 'gpu' ? 'rtx-5060-8gb' : 'ryzen-5-5600');
         var defB = prefB || (type === 'gpu' ? 'rx-9060-xt-16gb' : 'ryzen-5-7500f');
 
-        var opts = list.map(function (item) {
-          var p = item.dns.price ? ' · ' + fmtRub(item.dns.price) : ' (старая)';
-          return '<option value="' + item.slug + '">' + item.name + p + '</option>';
-        }).join('');
-        selA.innerHTML = opts;
-        selB.innerHTML = opts;
-        if (list.some(function (x) { return x.slug === defA; })) selA.value = defA;
-        if (list.some(function (x) { return x.slug === defB; })) selB.value = defB;
+        const options = list.map(item => new Option(item.shortName, item.slug));
+        selA.replaceChildren(...options);
+        selB.innerHTML = selA.innerHTML;
+        if (list.some(x => x.slug === defA)) selA.value = defA;
+        if (list.some(x => x.slug === defB)) selB.value = defB;
+        if (selA.value === selB.value) selB.value = list.find(x => x.slug !== selA.value).slug;
       }
 
       function renderBar(label, valA, valB, unit, nameA, nameB) {
@@ -115,7 +110,7 @@ const cpuMap = new Map(cpus.map((c) => [c.id, c]));
         var diff = pctDiff(valB, valA);
         var diffStr = Math.abs(diff) < 1
           ? 'паритет'
-          : (diff > 0 ? nameB + ' быстрее на +' + diff.toFixed(1) + ' %' : nameA + ' быстрее на +' + Math.abs(pctDiff(valA, valB)).toFixed(1) + ' %');
+          : (diff > 0 ? nameB + ' быстрее на ' + diff.toFixed(1).replace('.', ',') + ' %' : nameA + ' быстрее на ' + Math.abs(pctDiff(valA, valB)).toFixed(1).replace('.', ',') + ' %');
 
         return '<div class="cmp-bar-block">' +
           '<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">' +
@@ -146,15 +141,15 @@ const cpuMap = new Map(cpus.map((c) => [c.id, c]));
           var slower = faster === b ? a : b;
           var extraRub = faster.dns.price - slower.dns.price;
           var extraFps = faster.fps.qhd - slower.fps.qhd;
-          var rubPerExtra = extraFps > 0.5 && extraRub > 0 ? Math.round(extraRub / extraFps) : null;
+          var rubPerExtra = extraFps > 0 && extraRub > 0 ? Math.round(extraRub / extraFps) : null;
 
           priceSummary =
             '<div class="callout ' + (extraRub <= 0 ? '' : 'cyan') + '" style="margin-top:16px;">' +
-              '<strong>Экономика выбора (цены DNS на ' + data.pricesDate + '):</strong> ' +
+              '<strong>Разница в цене.</strong> ' +
               (pDiff === 0
                 ? 'Обе карты стоят одинаково — <strong>' + fmtRub(a.dns.price) + '</strong>.'
                 : '<strong>' + (pDiff > 0 ? b.shortName : a.shortName) + '</strong> дороже на <strong class="mono">' + fmtRub(Math.abs(pDiff)) + '</strong>.') +
-              (extraRub < 0
+              (extraRub < 0 && extraFps > 0
                 ? ' При этом <strong>' + faster.shortName + '</strong> ещё и быстрее в 1440p — переплачивать за более дорогую карту в чистом растре смысла нет.'
                 : (rubPerExtra
                   ? ' В 1440p Ultra доплата добавляет <strong class="mono">+' + fmtFps(extraFps) + ' FPS</strong> (~<strong class="mono">' + fmtRub(rubPerExtra) + '</strong> за каждый новый кадр).'
@@ -164,7 +159,7 @@ const cpuMap = new Map(cpus.map((c) => [c.id, c]));
           var mult = (b.fps.fhd / a.fps.fhd).toFixed(2);
           priceSummary =
             '<div class="callout" style="margin-top:16px;">' +
-              '<strong>Апгрейд со старой карты:</strong> переход с <strong>' + a.shortName + '</strong> на <strong>' + b.shortName + '</strong> меняет производительность в 1080p в <strong class="mono">×' + mult + '</strong> (' + fmtFps(a.fps.fhd) + ' → ' + fmtFps(b.fps.fhd) + ' FPS).' +
+              '<strong>Разница в тестах.</strong> переход с <strong>' + a.shortName + '</strong> на <strong>' + b.shortName + '</strong> меняет производительность в 1080p в <strong class="mono">×' + mult + '</strong> (' + fmtFps(a.fps.fhd) + ' → ' + fmtFps(b.fps.fhd) + ' FPS).' +
             '</div>';
         }
 
@@ -190,49 +185,50 @@ const cpuMap = new Map(cpus.map((c) => [c.id, c]));
 
         var gamesHtml = sharedGames.length ? (
           '<div class="card" style="margin-top:18px;">' +
-            '<h2>Сравнение в конкретных играх (1080p / 1440p)</h2>' +
+            '<h2>Общие игры в 1080p и 1440p</h2>' +
             '<div class="table-wrap" style="box-shadow:none;"><table class="data-table">' +
-              '<thead><tr><th>Игра</th><th>' + a.shortName + ' (1080p / 1440p)</th><th>' + b.shortName + ' (1080p / 1440p)</th><th>Разница 1440p</th></tr></thead>' +
+              '<thead><tr><th>Игра</th><th>' + a.shortName + '</th><th>' + b.shortName + '</th><th>Δ 1440p</th></tr></thead>' +
               '<tbody>' + sharedGames.map(function (row) {
                 var d = pctDiff(row.rb.qhd, row.ra.qhd);
                 return '<tr>' +
-                  '<td><strong>' + row.game.name + '</strong><span class="row-sub">' + row.game.source + '</span></td>' +
-                  '<td class="mono">' + row.ra.fhd + ' / <strong>' + row.ra.qhd + ' FPS</strong></td>' +
-                  '<td class="mono">' + row.rb.fhd + ' / <strong>' + row.rb.qhd + ' FPS</strong></td>' +
+                  '<td><a class="row-link" href="/games/?game=' + row.game.id + '">' + row.game.name + '</a><span class="row-sub">' + row.game.source + '</span></td>' +
+                  '<td class="mono">' + fmtFps(row.ra.fhd) + ' / <strong>' + fmtFps(row.ra.qhd) + ' FPS</strong></td>' +
+                  '<td class="mono">' + fmtFps(row.rb.fhd) + ' / <strong>' + fmtFps(row.rb.qhd) + ' FPS</strong></td>' +
                   '<td class="mono"><span class="badge ' + (d >= 0 ? 'badge-good' : 'badge-warn') + '">' + (d >= 0 ? '+' : '') + d.toFixed(0) + ' %</span></td>' +
                 '</tr>';
               }).join('') + '</tbody></table></div></div>'
         ) : '';
 
         root.innerHTML =
-          '<div class="grid-2">' +
+          '<div class="grid-2 comparison">' +
             '<div class="card">' +
               '<span class="badge ' + (a.brand === 'NVIDIA' ? 'badge-nv' : 'badge-amd') + '">' + a.brand + '</span>' +
               '<h2 style="margin-top:8px;margin-bottom:4px;"><a href="/gpu/' + a.slug + '/">' + a.name + '</a></h2>' +
               '<div class="mono" style="font-size:1.45rem;font-weight:800;color:var(--accent);margin-bottom:8px;">' + fmtRub(a.dns.price) + '</div>' +
-              '<p style="margin:0;font-size:0.86rem;color:var(--text-muted);">' + a.verdict + '</p>' +
+              '<details><summary>Мнение IT 3D</summary><p>' + a.verdict + '</p></details>' +
             '</div>' +
             '<div class="card">' +
               '<span class="badge ' + (b.brand === 'NVIDIA' ? 'badge-nv' : 'badge-amd') + '">' + b.brand + '</span>' +
               '<h2 style="margin-top:8px;margin-bottom:4px;"><a href="/gpu/' + b.slug + '/">' + b.name + '</a></h2>' +
               '<div class="mono" style="font-size:1.45rem;font-weight:800;color:var(--cyan);margin-bottom:8px;">' + fmtRub(b.dns.price) + '</div>' +
-              '<p style="margin:0;font-size:0.86rem;color:var(--text-muted);">' + b.verdict + '</p>' +
+              '<details><summary>Мнение IT 3D</summary><p>' + b.verdict + '</p></details>' +
             '</div>' +
           '</div>' +
           priceSummary +
           '<div class="card" style="margin-top:18px;">' +
-            '<h2>Средний FPS в играх (растр Ultra без апскейла)</h2>' +
+            '<h2>Средний FPS на Ultra</h2>' +
+            '<p class="section-sub">Сводные данные без масштабирования. Методика и источники указаны в карточках моделей.</p>' +
             renderBar('1080p Ultra (Full HD)', a.fps.fhd, b.fps.fhd, 'FPS', a.shortName, b.shortName) +
             renderBar('1440p Ultra (2K)', a.fps.qhd, b.fps.qhd, 'FPS', a.shortName, b.shortName) +
             renderBar('4K Ultra (2160p)', a.fps.uhd, b.fps.uhd, 'FPS', a.shortName, b.shortName) +
           '</div>' +
           '<div class="card" style="margin-top:18px;">' +
-            '<h2>Характеристики бок о бок</h2>' +
+            '<h2>Характеристики</h2>' +
             '<div class="table-wrap" style="box-shadow:none;"><table class="data-table">' +
               '<thead><tr><th>Параметр</th><th>' + a.shortName + '</th><th>' + b.shortName + '</th></tr></thead>' +
               '<tbody>' +
                 '<tr><td>Цена DNS (' + data.pricesDate + ')</td><td class="mono"><strong>' + fmtRub(a.dns.price) + '</strong></td><td class="mono"><strong>' + fmtRub(b.dns.price) + '</strong></td></tr>' +
-                '<tr><td>Цена 1 FPS в 1080p / 1440p</td><td class="mono">' + (a.dns.price ? fmtRub(a.dns.price / a.fps.fhd) + ' / ' + fmtRub(a.dns.price / a.fps.qhd) : '—') + '</td><td class="mono">' + (b.dns.price ? fmtRub(b.dns.price / b.fps.fhd) + ' / ' + fmtRub(b.dns.price / b.fps.qhd) : '—') + '</td></tr>' +
+                '<tr><td>Цена за FPS в 1080p / 1440p</td><td class="mono">' + (a.dns.price ? fmtRub(a.dns.price / a.fps.fhd) + ' / ' + fmtRub(a.dns.price / a.fps.qhd) : '—') + '</td><td class="mono">' + (b.dns.price ? fmtRub(b.dns.price / b.fps.fhd) + ' / ' + fmtRub(b.dns.price / b.fps.qhd) : '—') + '</td></tr>' +
                 '<tr><td>Видеопамять</td><td class="mono">' + a.vram + ' ГБ ' + a.vramType + ' (' + a.busWidth + '-bit)</td><td class="mono">' + b.vram + ' ГБ ' + b.vramType + ' (' + b.busWidth + '-bit)</td></tr>' +
                 '<tr><td>Интерфейс PCIe</td><td class="mono">' + a.pcie + '</td><td class="mono">' + b.pcie + '</td></tr>' +
                 '<tr><td>Потребление / БП</td><td class="mono">' + a.tdp + ' Вт / от ' + a.recommendedPsu + ' Вт</td><td class="mono">' + b.tdp + ' Вт / от ' + b.recommendedPsu + ' Вт</td></tr>' +
@@ -242,37 +238,42 @@ const cpuMap = new Map(cpus.map((c) => [c.id, c]));
               '</tbody></table></div>' +
             (warnings.length ? '<div class="callout warn" style="margin-top:14px;"><strong>На что смотреть перед покупкой:</strong><ul style="margin:6px 0 0;padding-left:18px;">' + warnings.map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ul></div>' : '') +
           '</div>' +
-          gamesHtml;
+          gamesHtml +
+          '<div class="compare-actions"><a class="btn btn-primary" href="/calculator/?old=' + a.slug + '&gpu=' + b.slug + '">Рассчитать замену на ' + b.shortName + '</a></div>';
       }
 
       function renderCpu() {
         var a = data.cpus.find(function (x) { return x.slug === selA.value; }) || data.cpus[0];
         var b = data.cpus.find(function (x) { return x.slug === selB.value; }) || data.cpus[1];
 
+        const diff = (a.dns.price && b.dns.price) ? b.dns.price - a.dns.price : null;
+        const priceInfo = diff === null ? '' : diff === 0 ? 'Цены совпадают. '
+          : '<strong>' + (diff > 0 ? b.shortName : a.shortName) + '</strong> дороже на <strong>' + fmtRub(Math.abs(diff)) + '</strong>. ';
         var platformNote = a.socket !== b.socket
-          ? '<div class="callout warn" style="margin-top:16px;"><strong>Разные сокеты (' + a.socket + ' vs ' + b.socket + '):</strong> при переходе между платформами прибавляйте стоимость материнской платы и комплекта ОЗУ (' + a.ramType + ' vs ' + b.ramType + ' — в декабре 2026 года 32 ГБ DDR5 дороже DDR4 примерно на 23 500 ₽!).</div>'
-          : '<div class="callout" style="margin-top:16px;"><strong>Один сокет (' + a.socket + '):</strong> процессоры совместимы с одной платформой (проверьте версию BIOS платы и питание VRM).</div>';
+          ? '<div class="callout warn" style="margin-top:16px;">' + priceInfo + '<strong>Разные сокеты (' + a.socket + ' и ' + b.socket + ').</strong> Учитывайте стоимость другой платы и проверьте тип памяти (' + a.ramType + ' и ' + b.ramType + ').</div>'
+          : '<div class="callout" style="margin-top:16px;">' + priceInfo + '<strong>Один сокет (' + a.socket + '):</strong> процессоры совместимы с одной платформой (проверьте версию BIOS платы и питание VRM).</div>';
 
         root.innerHTML =
-          '<div class="grid-2">' +
+          '<div class="grid-2 comparison">' +
             '<div class="card">' +
               '<span class="badge ' + (a.brand === 'AMD' ? 'badge-amd' : 'badge-intel') + '">' + a.brand + ' · ' + a.socket + '</span>' +
               '<h2 style="margin-top:8px;margin-bottom:4px;"><a href="/cpu/' + a.slug + '/">' + a.name + '</a></h2>' +
               '<div class="mono" style="font-size:1.45rem;font-weight:800;color:var(--accent);margin-bottom:8px;">' + fmtRub(a.dns.price) + '</div>' +
-              '<p style="margin:0;font-size:0.86rem;color:var(--text-muted);">' + a.verdict + '</p>' +
+              '<details><summary>Мнение IT 3D</summary><p>' + a.verdict + '</p></details>' +
             '</div>' +
             '<div class="card">' +
               '<span class="badge ' + (b.brand === 'AMD' ? 'badge-amd' : 'badge-intel') + '">' + b.brand + ' · ' + b.socket + '</span>' +
               '<h2 style="margin-top:8px;margin-bottom:4px;"><a href="/cpu/' + b.slug + '/">' + b.name + '</a></h2>' +
               '<div class="mono" style="font-size:1.45rem;font-weight:800;color:var(--cyan);margin-bottom:8px;">' + fmtRub(b.dns.price) + '</div>' +
-              '<p style="margin:0;font-size:0.86rem;color:var(--text-muted);">' + b.verdict + '</p>' +
+              '<details><summary>Мнение IT 3D</summary><p>' + b.verdict + '</p></details>' +
             '</div>' +
           '</div>' +
           platformNote +
           '<div class="card" style="margin-top:18px;">' +
-            '<h2>Производительность (от эталона Ryzen 7 9800X3D = 100 %)</h2>' +
-            renderBar('Игровая скорость (1080p с мощной GPU)', a.gamingIndex, b.gamingIndex, '%', a.shortName, b.shortName) +
-            renderBar('Многопоток (монтаж, рендер, рабочие задачи)', a.multiIndex, b.multiIndex, '%', a.shortName, b.shortName) +
+            '<h2>Индексы производительности</h2>' +
+            '<p class="section-sub">За 100 баллов в играх принят Ryzen 7 9800X3D. У многопоточных задач своя шкала.</p>' +
+            renderBar('Игры в 1080p', a.gamingIndex, b.gamingIndex, 'балл.', a.shortName, b.shortName) +
+            renderBar('Многопоточные задачи', a.multiIndex, b.multiIndex, 'балл.', a.shortName, b.shortName) +
           '</div>' +
           '<div class="card" style="margin-top:18px;">' +
             '<h2>Характеристики процессоров</h2>' +
@@ -289,6 +290,13 @@ const cpuMap = new Map(cpus.map((c) => [c.id, c]));
       }
 
       function render() {
+        for (const select of [selA, selB]) {
+          const other = select === selA ? selB : selA;
+          for (const option of select.options) option.disabled = option.value === other.value;
+        }
+        document.querySelectorAll('#cmp-type button').forEach(button => {
+          button.setAttribute('aria-pressed', String(button.dataset.type === type));
+        });
         var url = new URL(window.location.href);
         url.searchParams.set('type', type);
         url.searchParams.set('a', selA.value);
@@ -304,7 +312,8 @@ const cpuMap = new Map(cpus.map((c) => [c.id, c]));
         btn.addEventListener('click', function () {
           document.querySelectorAll('#cmp-type .seg-btn').forEach(function (x) { x.classList.remove('active'); });
           btn.classList.add('active');
-          type = btn.getAttribute('data-type');
+          if (type === btn.dataset.type) return;
+          type = btn.dataset.type;
           populateSelects();
           render();
         });
@@ -326,6 +335,18 @@ const cpuMap = new Map(cpus.map((c) => [c.id, c]));
 </Layout>
 
 <style>
+  .pair-select {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 44px minmax(0,1fr);
+    gap: 10px;
+    flex: 1 1 420px;
+  }
+  .pair-select select { width: 100%; }
+  @media(max-width: 720px) {
+    .page-head .lead { display: none; }
+    .pair-select { grid-template-columns: minmax(0, 1fr) 44px; align-items: center; }
+    #cmp-swap { grid-column: 2; grid-row: 1/3; transform: rotate(90deg); }
+  }
   :global(.cmp-bar-block) {
     padding: 12px 0;
     border-bottom: 1px solid var(--border);
@@ -336,7 +357,7 @@ const cpuMap = new Map(cpus.map((c) => [c.id, c]));
   }
   .pairs-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(250px,100%), 1fr));
     gap: 10px;
   }
   .pair-pill {

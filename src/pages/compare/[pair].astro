@@ -55,7 +55,7 @@ const title = isGpu
   : `${props.cpuA.shortName} или ${props.cpuB.shortName}: сравнение в играх и цен DNS`;
 
 const description = isGpu
-  ? `Подробное сравнение ${props.gpuA.name} и ${props.gpuB.name}: реальные FPS в 1080p, 1440p и 4K, цены DNS на ${meta.pricesDate}, БП, память и честный вывод.`
+  ? `Сравнение ${props.gpuA.name} и ${props.gpuB.name}: реальные FPS в 1080p, 1440p и 4K, цены DNS на ${meta.pricesDate}, БП, память и честный вывод.`
   : `Сравнение процессоров ${props.cpuA.name} (${props.cpuA.socket}) и ${props.cpuB.name} (${props.cpuB.socket}): игровая скорость, многопоток и цены DNS на ${meta.pricesDate}.`;
 
 const sharedGames = isGpu
@@ -75,7 +75,7 @@ function pct(b: number, a: number) {
 
 <Layout title={title} description={description} active="compare">
   <div style="margin-bottom: 14px; font-size: 0.86rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-    <a href="/compare/" style="color: var(--accent);">← Выбрать любую другую пару</a>
+    <a href={isGpu ? `/compare/?type=gpu&a=${props.gpuA.slug}&b=${props.gpuB.slug}` : `/compare/?type=cpu&a=${props.cpuA.slug}&b=${props.cpuB.slug}`} style="color: var(--accent);">← Изменить сравнение</a>
     <span>Цены DNS на {meta.pricesDate}</span>
   </div>
 
@@ -86,14 +86,14 @@ function pct(b: number, a: number) {
 
   {isGpu ? (
     <>
-      <div class="grid-2">
+      <div class="grid-2 comparison">
         <div class="card">
           <span class:list={['badge', props.gpuA.brand === 'NVIDIA' ? 'badge-nv' : 'badge-amd']}>{props.gpuA.brand}</span>
           <h2 style="margin: 8px 0 4px;"><a href={`/gpu/${props.gpuA.slug}/`}>{props.gpuA.name}</a></h2>
           <div class="mono" style="font-size: 1.5rem; font-weight: 800; color: var(--accent); margin-bottom: 8px;">
             {formatRub(props.gpuA.dns.price)}
           </div>
-          <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">{props.gpuA.verdict}</p>
+          <details><summary>Мнение IT 3D</summary><p>{props.gpuA.verdict}</p></details>
         </div>
         <div class="card">
           <span class:list={['badge', props.gpuB.brand === 'NVIDIA' ? 'badge-nv' : 'badge-amd']}>{props.gpuB.brand}</span>
@@ -101,7 +101,7 @@ function pct(b: number, a: number) {
           <div class="mono" style="font-size: 1.5rem; font-weight: 800; color: var(--cyan); margin-bottom: 8px;">
             {formatRub(props.gpuB.dns.price)}
           </div>
-          <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">{props.gpuB.verdict}</p>
+          <details><summary>Мнение IT 3D</summary><p>{props.gpuB.verdict}</p></details>
         </div>
       </div>
 
@@ -118,7 +118,7 @@ function pct(b: number, a: number) {
               <div style="display:flex;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
                 <strong>{labels[res]}</strong>
                 <span class="badge badge-cyan">
-                  {Math.abs(d) < 1 ? 'Паритет' : (d > 0 ? `${props.gpuB.shortName} +${d.toFixed(1)} %` : `${props.gpuA.shortName} +${Math.abs(pct(va, vb)).toFixed(1)} %`)}
+                  {Math.abs(d) < 1 ? 'Паритет' : (d > 0 ? `${props.gpuB.shortName} +${d.toFixed(1).replace('.',',')} %` : `${props.gpuA.shortName} +${Math.abs(pct(va, vb)).toFixed(1).replace('.',',')} %`)}
                 </span>
               </div>
               <div class="bar-row" style="margin-bottom:6px;">
@@ -137,7 +137,7 @@ function pct(b: number, a: number) {
       </div>
 
       <div class="card" style="margin-top: 18px;">
-        <h2>Сравнение характеристик и требований к ПК</h2>
+        <h2>Характеристики и требования</h2>
         <div class="table-wrap" style="box-shadow:none;">
           <table class="data-table">
             <thead>
@@ -155,7 +155,7 @@ function pct(b: number, a: number) {
           </table>
         </div>
         <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
-          <a href={`/calculator/?gpu=${props.gpuB.slug}`} class="btn btn-primary btn-sm">Проверить {props.gpuB.shortName} в калькуляторе</a>
+          <a href={`/calculator/?gpu=${props.gpuB.slug}&old=${props.gpuA.slug}`} class="btn btn-primary btn-sm">Проверить {props.gpuB.shortName} в калькуляторе</a>
           <a href={`/compare/?type=gpu&a=${props.gpuA.slug}&b=${props.gpuB.slug}`} class="btn btn-secondary btn-sm">Изменить пару</a>
         </div>
       </div>
@@ -171,9 +171,9 @@ function pct(b: number, a: number) {
               <tbody>
                 {sharedGames.map(({ game, ra, rb }) => (
                   <tr>
-                    <td><strong>{game.name}</strong><span class="row-sub">{game.source}</span></td>
-                    <td class="mono">{ra.fhd} / <strong>{ra.qhd} FPS</strong></td>
-                    <td class="mono">{rb.fhd} / <strong>{rb.qhd} FPS</strong></td>
+                    <td><a class="row-link" href={'/games/?game=' + game.id}>{game.name}</a><span class="row-sub">{game.source}</span></td>
+                    <td class="mono">{formatFps(ra.fhd)} / <strong>{formatFps(ra.qhd)} FPS</strong></td>
+                    <td class="mono">{formatFps(rb.fhd)} / <strong>{formatFps(rb.qhd)} FPS</strong></td>
                   </tr>
                 ))}
               </tbody>
@@ -184,14 +184,14 @@ function pct(b: number, a: number) {
     </>
   ) : (
     <>
-      <div class="grid-2">
+      <div class="grid-2 comparison">
         <div class="card">
           <span class:list={['badge', props.cpuA.brand === 'AMD' ? 'badge-amd' : 'badge-intel']}>{props.cpuA.brand} · {props.cpuA.socket}</span>
           <h2 style="margin: 8px 0 4px;"><a href={`/cpu/${props.cpuA.slug}/`}>{props.cpuA.name}</a></h2>
           <div class="mono" style="font-size: 1.5rem; font-weight: 800; color: var(--accent); margin-bottom: 8px;">
             {formatRub(props.cpuA.dns.price)}
           </div>
-          <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">{props.cpuA.verdict}</p>
+          <details><summary>Мнение IT 3D</summary><p>{props.cpuA.verdict}</p></details>
         </div>
         <div class="card">
           <span class:list={['badge', props.cpuB.brand === 'AMD' ? 'badge-amd' : 'badge-intel']}>{props.cpuB.brand} · {props.cpuB.socket}</span>
@@ -199,7 +199,7 @@ function pct(b: number, a: number) {
           <div class="mono" style="font-size: 1.5rem; font-weight: 800; color: var(--cyan); margin-bottom: 8px;">
             {formatRub(props.cpuB.dns.price)}
           </div>
-          <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">{props.cpuB.verdict}</p>
+          <details><summary>Мнение IT 3D</summary><p>{props.cpuB.verdict}</p></details>
         </div>
       </div>
 

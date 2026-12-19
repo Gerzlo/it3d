@@ -488,19 +488,19 @@
       "qhd": 48.5,
       "uhd": 24.5
     },
-    "benchmarkNote": "Прямой замер Tom's Hardware 18.11.2026 (71,5 FPS в 1080p Ultra); в DNS новых почти нет — ориентир для владельцев",
+    "benchmarkNote": "Tom's Hardware, 18.11.2026. Прямой замер в 1080p Ultra — 71,5 FPS.",
     "dns": {
       "inStock": false,
       "price": null,
       "prevPrice": null,
       "prevDate": null,
-      "model": "Нет в наличии в DNS (ориентир владельцев)",
+      "model": "Нет цены",
       "url": null,
       "searchQuery": "RTX 4060"
     },
     "verdict": "Если уже стоит в ПК — менять на RTX 5050 бессмысленно (+0 %), на RTX 5060 прирост лишь +24 %. Апгрейд оправдан от RX 9060 XT 16 ГБ или RTX 5070.",
     "pros": ["Очень экономичная (115 Вт), тихая", "Поддерживает DLSS 3 и AV1"],
-    "cons": ["Пропала из новой розницы DNS", "Лимит 8 ГБ VRAM и шина PCIe x8"],
+    "cons": ["Может быть сложно найти новую карту", "Лимит 8 ГБ VRAM и шина PCIe x8"],
     "dzenArticle": null
   },
   {
@@ -624,7 +624,7 @@
       "url": "https://www.dns-shop.ru/product/4bb4202e5d77ed20/videokarta-asrock-amd-radeon-rx-6600-challenger-d-rx6600-cld-8g/",
       "searchQuery": "RX 6600"
     },
-    "verdict": "Самая доступная игровая карта под 1080p с 8 ГБ в DNS (45,3 тыс. ₽), заметно быстрее RTX 3050 8 ГБ, но без FSR 4 и AV1.",
+    "verdict": "В 1080p опережает RTX 3050 8 ГБ. У карты восемь линий PCIe.",
     "pros": ["На 10 тыс. дешевле RTX 3060 и ощутимо быстрее RTX 3050", "Экономичный TDP 132 Вт"],
     "cons": ["Архитектура RDNA 2 без FSR 4", "8 линий PCIe"],
     "dzenArticle": null

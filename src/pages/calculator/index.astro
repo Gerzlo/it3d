@@ -1,31 +1,29 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { gpus, cpus, meta } from '../../lib/hardware';
-import { Wallet, Gauge, PlugZap, Settings2, ArrowDown, RotateCcw } from '@lucide/astro';
+import { gpus, cpus } from '../../lib/hardware';
+import { ArrowDown, RotateCcw } from '@lucide/astro';
 ---
 
 <Layout title="Калькулятор апгрейда ПК" active="calculator"
   description="Рассчитайте стоимость замены видеокарты с учётом продажи старой. Проверьте блок питания, PCIe и результаты игровых тестов.">
   <div class="page-head">
-    <div class="page-eyebrow">Цены DNS от {meta.pricesDate}</div>
     <h1>Калькулятор апгрейда ПК</h1>
-    <p class="lead">Выберите процессор и видеокарту. Расчёт обновится сразу.</p>
+    <p class="lead">Сколько стоит замена видеокарты и хватит ли блока питания?</p>
   </div>
 
   <div class="grid-2 calculator">
     <form class="card" id="config">
-      <h2><Settings2 /> Ваша сборка</h2>
       <label>Процессор
         <select id="calc-cpu" name="cpu">
           {cpus.map(c => <option value={c.slug} selected={c.slug === 'ryzen-5-5600'}>{c.name} · {c.socket}</option>)}
         </select>
       </label>
-      <label>Новая видеокарта
+      <label>Какую видеокарту хотите купить
         <select id="calc-gpu" name="gpu">
           {gpus.map(g => <option value={g.slug} selected={g.slug === 'rx-9060-xt-16gb'}>{g.name}</option>)}
         </select>
       </label>
-      <label>Текущая видеокарта
+      <label>Какая видеокарта стоит сейчас
         <select id="calc-old-gpu" name="old">
           <option value="">Без сравнения</option>
           {gpus.map(g => <option value={g.slug}>{g.name}</option>)}
@@ -39,52 +37,57 @@ import { Wallet, Gauge, PlugZap, Settings2, ArrowDown, RotateCcw } from '@lucide
             <option value="uhd">4K</option>
           </select>
         </label>
-        <label>Частота экрана
-          <select id="calc-hz" name="hz">
-            {[60,75,90,120,144,165,180,240,360].map(hz => <option value={hz} selected={hz === 144}>{hz} Гц</option>)}
-          </select>
-        </label>
-      </div>
-      <div class="double">
         <label>Блок питания
           <select id="calc-psu" name="psu">
             <option value="">Не знаю</option>
             {[300,350,400,450,500,550,600,650,700,750,800,850,900,1000,1200].map(w => <option value={w}>{w} Вт</option>)}
           </select>
         </label>
-        <label>Слот на плате
-          <select id="calc-pcie" name="pcie">
-            <option value="auto">По CPU</option>
-            <option value="3.0">PCIe 3.0</option>
-            <option value="4.0">PCIe 4.0</option>
-            <option value="5.0">PCIe 5.0</option>
-          </select>
-        </label>
       </div>
-      <div class="costs">
-        <h3>Стоимость апгрейда</h3>
-        <label>Видеокарта, ₽
-          <input type="number" inputmode="numeric" name="price" min="1" max="99999999" placeholder="Своя цена" />
-        </label>
-        <label>Новый блок питания, ₽
-          <input type="number" inputmode="numeric" name="power" min="0" max="99999999" placeholder="Если нужен" />
-        </label>
-        <label>Прочие расходы, ₽
-          <input type="number" inputmode="numeric" name="extra" min="0" max="99999999" placeholder="0" />
-        </label>
-        <label hidden id="sale-row">Продажа старой карты, ₽
-          <input type="number" inputmode="numeric" name="sale" min="0" max="99999999" placeholder="0" />
-        </label>
-      </div>
+      <details class="option" id="monitor">
+        <summary>Частота экрана и версия PCIe</summary>
+        <div class="double">
+          <label>Частота экрана
+            <select id="calc-hz" name="hz">
+              {[60,75,90,120,144,165,180,240,360].map(hz => <option value={hz} selected={hz === 144}>{hz} Гц</option>)}
+            </select>
+          </label>
+          <label>Слот на плате
+            <select id="calc-pcie" name="pcie">
+              <option value="auto">Авто</option>
+              <option value="3.0">PCIe 3.0</option>
+              <option value="4.0">PCIe 4.0</option>
+              <option value="5.0">PCIe 5.0</option>
+            </select>
+          </label>
+        </div>
+      </details>
+      <details class="option" id="custom-costs">
+        <summary>Свои цены и продажа старой карты</summary>
+        <div class="costs">
+          <label>Видеокарта, ₽
+            <input type="number" inputmode="numeric" name="price" min="1" max="99999999" placeholder="Своя цена" />
+          </label>
+          <label>Новый блок питания, ₽
+            <input type="number" inputmode="numeric" name="power" min="0" max="99999999" placeholder="Если нужен" />
+          </label>
+          <label>Прочие расходы, ₽
+            <input type="number" inputmode="numeric" name="extra" min="0" max="99999999" placeholder="0" />
+          </label>
+          <label hidden id="sale-row">Продажа старой карты, ₽
+            <input type="number" inputmode="numeric" name="sale" min="0" max="99999999" placeholder="0" />
+          </label>
+        </div>
+      </details>
       <div class="buttons">
-        <button type="submit" class="btn btn-primary">К результатам <ArrowDown size={18}/></button>
+        <button type="submit" class="btn btn-primary">Показать расчёт <ArrowDown size={18}/></button>
         <button type="reset" class="btn btn-secondary"><RotateCcw size={16}/> Сбросить</button>
       </div>
     </form>
 
     <div id="calc-output" tabindex="-1">
       <section class="card">
-        <h2><Wallet /> Бюджет на покупку</h2>
+        <h2>На покупку понадобится</h2>
         <p id="price-source"></p>
         <div class="total" id="budget" aria-live="polite"></div>
         <p id="cost-note"></p>
@@ -92,10 +95,18 @@ import { Wallet, Gauge, PlugZap, Settings2, ArrowDown, RotateCcw } from '@lucide
           <span id="sale-label"></span>
           <strong id="difference"></strong>
         </div>
-        <a class="text-link" id="dns" target="_blank" rel="noopener noreferrer">Проверить цену в DNS ↗</a>
+        <a class="text-link" id="dns" target="_blank" rel="noopener noreferrer">Посмотреть в магазине ↗</a>
       </section>
       <section class="card">
-        <h2><Gauge /> Производительность</h2>
+        <h2>Питание и совместимость</h2>
+        <div class="callout" id="power-check"></div>
+        <details class="check-list">
+          <summary>Что проверить перед покупкой</summary>
+          <ul id="checks"></ul>
+        </details>
+      </section>
+      <section class="card">
+        <h2>Производительность в играх</h2>
         <div class="total" id="fps"></div>
         <p id="test-info"></p>
         <p id="gain"></p>
@@ -109,11 +120,6 @@ import { Wallet, Gauge, PlugZap, Settings2, ArrowDown, RotateCcw } from '@lucide
           <a class="btn btn-secondary btn-sm" id="details">О видеокарте</a>
           <a class="btn btn-secondary btn-sm" id="compare">Сравнить карты</a>
         </div>
-      </section>
-      <section class="card">
-        <h2><PlugZap /> Совместимость</h2>
-        <div class="callout" id="power-check"></div>
-        <ul id="checks"></ul>
       </section>
     </div>
   </div>
@@ -134,6 +140,11 @@ import { Wallet, Gauge, PlugZap, Settings2, ArrowDown, RotateCcw } from '@lucide
       } else if (/^\d{1,8}$/.test(value)) control.value = value;
     }
 
+    const prices = document.querySelector<HTMLDetailsElement>('#custom-costs')!;
+    const monitor = document.querySelector<HTMLDetailsElement>('#monitor')!;
+    prices.open = ['price','extra','sale','power','old'].some(key => params.has(key));
+    monitor.open = field('pcie').value !== 'auto' || field('hz').value !== '144';
+
     function compute() {
       const cpu = cpus.find(c => c.slug === field('cpu').value)!;
       const gpu = gpus.find(g => g.slug === field('gpu').value)!;
@@ -152,6 +163,7 @@ import { Wallet, Gauge, PlugZap, Settings2, ArrowDown, RotateCcw } from '@lucide
       const manual = field('price') as HTMLInputElement;
       const dnsPrice = gpu.dns.inStock ? gpu.dns.price : null;
       manual.placeholder = dnsPrice ? formatRub(dnsPrice) : 'Своя цена';
+      if (!dnsPrice || insufficient) prices.open = true;
       const price = manual.value ? Number(manual.value) : dnsPrice;
       const power = Number(field('power').value);
       const total = (price ?? 0) + power + Number(field('extra').value);
@@ -159,11 +171,11 @@ import { Wallet, Gauge, PlugZap, Settings2, ArrowDown, RotateCcw } from '@lucide
       const invalid = !!form.querySelector('input:invalid');
       element('price-source').textContent = manual.value
         ? gpu.shortName + ' · ваша цена'
-        : dnsPrice ? gpu.dns.model + ' · DNS, ' + meta.pricesDate : gpu.shortName + ' · нет цены в DNS';
+        : dnsPrice ? gpu.dns.model + ' · ' + meta.pricesDate : gpu.shortName + ' · нет цены в каталоге';
       element('budget').textContent = invalid ? 'Проверьте суммы' : price ? formatRub(total) : 'Укажите цену карты';
       element('cost-note').textContent = invalid ? 'Введите целые суммы в рублях в пределах поля.'
-        : insufficient && !power ? 'Цена нового блока питания пока не учтена. Введите её в разделе стоимости.'
-        : 'В сумму входят видеокарта и указанные вами расходы. Процессор в смету не входит.';
+        : insufficient && !power ? 'Добавьте цену блока питания в разделе «Свои цены».'
+        : 'Учтены видеокарта и указанные вами расходы.';
       element('after-sale').hidden = !price || invalid || sale.disabled || !Number(sale.value);
       element('sale-label').textContent = net >= 0 ? 'Доплата после продажи' : 'Остаток после покупки';
       element('difference').textContent = formatRub(Math.abs(net));
@@ -184,8 +196,8 @@ import { Wallet, Gauge, PlugZap, Settings2, ArrowDown, RotateCcw } from '@lucide
       const risk = gpu.fps.fhd > cpu.maxRecommendedGpuFhd;
       element('balance').classList.toggle('warn', risk);
       element('balance').textContent = risk
-        ? 'В 1080p процессор ' + cpu.shortName + ' может ограничить частоту кадров. Для оценки в ' + label + ' нужны тесты этой пары в конкретной игре.'
-        : 'По ориентиру IT 3D для 1080p карта подходит к ' + cpu.shortName + '. Итоговый FPS зависит от игры, процессора и настроек.';
+        ? 'В 1080p процессор ' + cpu.shortName + ' может ограничить частоту кадров. Сверьте результат с тестом вашей игры.'
+        : 'По оценке IT 3D карта подходит к ' + cpu.shortName + ' для 1080p. Итоговый FPS зависит от игры и настроек.';
       const tests = games.flatMap(game => {
         const row = game.results.find(r => r.gpuId === gpu.id);
         return row ? [{ name:game.name, fps:row[resolution] }] : [];
@@ -223,7 +235,7 @@ import { Wallet, Gauge, PlugZap, Settings2, ArrowDown, RotateCcw } from '@lucide
       }));
       const url = new URL(location.href);
       new FormData(form).forEach((value,key) => {
-        if (value) url.searchParams.set(key, String(value));
+        if (value && !((key === 'pcie' && value === 'auto') || (key === 'hz' && value === '144'))) url.searchParams.set(key, String(value));
         else url.searchParams.delete(key);
       });
       if (sale.disabled) url.searchParams.delete('sale');
@@ -231,10 +243,16 @@ import { Wallet, Gauge, PlugZap, Settings2, ArrowDown, RotateCcw } from '@lucide
     }
     form.addEventListener('input', event => {
       if (event.target === field('gpu')) field('price').value = '';
-      if (event.target === field('old')) field('sale').value = '';
+      if (event.target === field('old')) {
+        field('sale').value = '';
+        if (field('old').value) prices.open = true;
+      }
       compute();
     });
-    form.addEventListener('reset', () => requestAnimationFrame(compute));
+    form.addEventListener('reset', () => requestAnimationFrame(() => {
+      prices.open = monitor.open = false;
+      compute();
+    }));
     form.addEventListener('submit', event => {
       event.preventDefault();
       element('calc-output').focus({preventScroll:true});
@@ -245,19 +263,33 @@ import { Wallet, Gauge, PlugZap, Settings2, ArrowDown, RotateCcw } from '@lucide
 </Layout>
 
 <style>
-  .calculator { align-items: start; gap: 20px; }
-  .calculator h2 { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; margin-bottom: 12px; }
-  h2 :global(svg) { color: var(--accent); flex-shrink: 0; }
+  .calculator { align-items: start; gap: clamp(24px, 4vw, 56px); }
+  .calculator h2 { font-size: 1.18rem; margin-bottom: 10px; }
+  .option summary, .check-list summary { font-size: .94rem; font-weight: 520; color: var(--accent); padding-block: 9px; }
+  .option { border-top: 1px solid var(--border); padding-top: 6px; }
+  .option .double, .option .costs { padding-top: 8px; }
+  .check-list { margin-top: 6px; }
+  .calculator input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  .calculator input::-webkit-inner-spin-button { appearance: none; }
+  .calculator .card { padding: 22px; }
+  .calculator form { background: var(--bg-elevated); }
+  #calc-output .card { padding: 0 0 24px; border: 0; border-bottom: 1px solid var(--border); background: transparent; }
+  #calc-output { gap: 22px; }
+  #calc-output:focus { outline: 0; }
+  .calculator #cost-note { margin-block: 2px 6px; }
+  .calculator #price-source { margin-bottom: 0; }
+  @media(min-width: 721px) {
+    .calculator .buttons button[type=submit] { display: none; }
+  }
   .calculator form, #calc-output, .costs { display: grid; gap: 16px; }
-  .calculator form h2, .costs h3 { margin: 0; }
   .double { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
-  .calculator label { display: grid; gap: 6px; font-weight: 650; color: var(--text-muted); font-size: .9rem; }
+  .calculator label { display: grid; gap: 6px; font-weight: 510; color: var(--text); font-size: .9rem; }
   .calculator select, input { width: 100%; }
-  .costs { border-top: 1px solid var(--border); padding-top: 16px; gap: 10px; }
+  .costs { gap: 10px; }
   .costs label { grid-template-columns: 1fr 40%; align-items: center; }
   .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
   .calculator form .buttons { margin-top: 0; }
-  .total { color: var(--accent); font-weight: 800; font-size: clamp(1.5rem,3vw,2rem); letter-spacing: -.025em; }
+  .total { color: var(--accent); font-weight: 650; font-size: clamp(1.5rem,3vw,2rem); letter-spacing: -.025em; }
   .card p, #checks { font-size: .9rem; color: var(--text-muted); margin: 6px 0 12px; }
   #checks { padding-left: 18px; margin: 12px 0 0; }
   #checks :global(li + li) { margin-top: 8px; }
@@ -265,7 +297,10 @@ import { Wallet, Gauge, PlugZap, Settings2, ArrowDown, RotateCcw } from '@lucide
   #after-sale { display: flex; gap: 12px; justify-content: space-between; margin-bottom: 10px; }
   #after-sale strong { color: var(--green); }
   @media(max-width: 720px) {
-    .calculator label { font-size: .82rem; }
+    .calculator label { font-size: .89rem; }
+    .calculator .card { padding: 14px; }
+    .calculator form { gap: 12px; }
+    .option summary { font-size: .89rem; }
     .double { gap: 8px; }
     .double select, .costs input { padding-inline: 6px; }
     .buttons .btn { flex: 1 1 auto; padding-inline: 10px; }

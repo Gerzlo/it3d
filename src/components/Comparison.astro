@@ -1,0 +1,229 @@
+---
+import { ArrowRightLeft, ArrowRight } from '@lucide/astro';
+import { gpus, cpus } from '../lib/hardware';
+import { compare, resolutions, type Kind } from '../lib/comparison';
+
+interface Props { kind: Kind; left: string; right: string }
+const { kind, left, right } = Astro.props;
+const initial = compare(kind, left, right, 'fhd');
+const models = kind === 'gpu' ? gpus : cpus;
+---
+
+<div id="comparison" data-kind={kind}>
+  <div class="control-bar">
+    <div class="seg-group" id="cmp-type" role="group" aria-label="Что сравнить">
+      {(['gpu','cpu'] as const).map(type => (
+        <button class:list={['seg-btn',{active:type === kind}]} data-type={type} aria-pressed={type === kind}>
+          {type === 'gpu' ? 'Видеокарты' : 'Процессоры'}
+        </button>
+      ))}
+    </div>
+    <div class="pair-select">
+      <select id="cmp-a" aria-label="Первая модель">
+        {models.map(m => <option value={m.slug} selected={m.slug === initial.a.slug}>{m.shortName}</option>)}
+      </select>
+      <button id="cmp-swap" class="icon-btn" title="Поменять местами" aria-label="Поменять местами"><ArrowRightLeft size={20}/></button>
+      <select id="cmp-b" aria-label="Вторая модель">
+        {models.map(m => <option value={m.slug} selected={m.slug === initial.b.slug}>{m.shortName}</option>)}
+      </select>
+    </div>
+    <div class="seg-group" id="cmp-res" role="group" aria-label="Разрешение" hidden={kind === 'cpu'}>
+      {Object.entries(resolutions).map(([key,title]) => (
+        <button class:list={['seg-btn',{active:key === 'fhd'}]} data-res={key} aria-pressed={key === 'fhd'}>{title}</button>
+      ))}
+    </div>
+  </div>
+
+  <div id="cmp-root">
+    <p id="summary" aria-live="polite">{initial.summary}</p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Параметр</th>
+          {[initial.a, initial.b].map(model => (
+            <th scope="col"><a href={'/' + kind + '/' + model.slug + '/'}>{model.shortName}</a></th>
+          ))}
+        </tr>
+      </thead>
+      <tbody id="metrics">
+        {initial.rows.map(row => (
+          <tr><th scope="row">{row.label}</th><td>{row.left}</td><td>{row.right}</td></tr>
+        ))}
+      </tbody>
+      <tbody id="test-heading" hidden={kind === 'cpu'}>
+        <tr><th colspan="3" scope="rowgroup">
+          {initial.tests.length ? 'Игры в 1080p' : 'Общих игровых тестов пока нет'}
+        </th></tr>
+      </tbody>
+      <tbody id="common">
+        {initial.tests.map(row => (
+          <tr><th scope="row"><a href={row.href}>{row.label}</a></th><td>{row.left}</td><td>{row.right}</td></tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="section-sub" id="caption">{initial.caption}</p>
+    <ul id="advice">{initial.notes.map(note => <li>{note}</li>)}</ul>
+    <a class="btn btn-primary" id="check-pair" href={initial.href}><span>{initial.action}</span><ArrowRight size={17}/></a>
+  </div>
+</div>
+
+<script>
+  import { gpus, cpus } from '../lib/hardware';
+  import { choosePair, compare, resolutions, type Kind, type Resolution } from '../lib/comparison';
+  const root = document.querySelector<HTMLElement>('#comparison')!;
+  const selectA = document.querySelector<HTMLSelectElement>('#cmp-a')!;
+  const selectB = document.querySelector<HTMLSelectElement>('#cmp-b')!;
+  const modelLinks = root.querySelectorAll<HTMLAnchorElement>('thead a');
+  const resolutionGroup = document.getElementById('cmp-res')!;
+  const header = root.querySelector<HTMLElement>('#test-heading')!;
+  const calculator = root.querySelector<HTMLAnchorElement>('#check-pair')!;
+  const params = new URLSearchParams(location.search);
+  const preset = location.pathname.replace(/\/$/, '') !== '/compare';
+  let kind: Kind = (preset ? root.dataset.kind : params.get('type')) === 'cpu' ? 'cpu' : 'gpu';
+  const preferred = params.get('res');
+  let res: Resolution = preferred === 'uhd' || preferred === 'qhd' ? preferred : 'fhd';
+
+  function setModels(a?: string | null, b?: string | null) {
+    const pair = choosePair(kind,a,b);
+    const list = kind === 'gpu' ? gpus : cpus;
+    for (const select of [selectA, selectB]) {
+      select.replaceChildren(...list.map(model => new Option(model.shortName, model.slug)));
+    }
+    selectA.value = pair.a.slug;
+    selectB.value = pair.b.slug;
+  }
+
+  function showRows(id: string, rows: ReturnType<typeof compare>['rows']) {
+    const body = document.querySelector<HTMLTableSectionElement>(id)!;
+    body.replaceChildren();
+    for (const item of rows) {
+      const row = body.insertRow();
+      const label = document.createElement('th');
+      label.scope = 'row';
+      if (item.href) {
+        const link = document.createElement('a');
+        link.href = item.href;
+        link.textContent = item.label;
+        label.append(link);
+      } else {
+        label.textContent = item.label;
+      }
+      row.append(label);
+      row.insertCell().textContent = item.left;
+      row.insertCell().textContent = item.right;
+    }
+  }
+
+  function update(initial = false) {
+    const result = compare(kind,selectA.value,selectB.value,res);
+    for (const select of [selectA,selectB]) {
+      const other = select === selectA ? selectB : selectA;
+      for (const option of select.options) option.disabled = option.value === other.value;
+    }
+    resolutionGroup.hidden = header.hidden = kind === 'cpu';
+    for (const button of root.querySelectorAll<HTMLButtonElement>('.seg-btn')) {
+      const active = button.dataset.type === kind || button.dataset.res === res;
+      button.setAttribute('aria-pressed',String(active));
+      button.classList.toggle('active',active);
+    }
+    for (const [i,model] of [result.a,result.b].entries()) {
+      modelLinks[i].href = '/' + kind + '/' + model.slug + '/';
+      modelLinks[i].textContent = model.shortName;
+    }
+    root.querySelector('#summary')!.textContent = result.summary;
+    root.querySelector('#caption')!.textContent = result.caption;
+    showRows('#metrics',result.rows);
+    header.querySelector('th')!.textContent = result.tests.length
+      ? 'Игры в ' + resolutions[res] : 'Общих игровых тестов пока нет';
+    showRows('#common',result.tests);
+    root.querySelector('#advice')!.replaceChildren(...result.notes.map(text => {
+      const li = document.createElement('li');
+      li.textContent = text;
+      return li;
+    }));
+    calculator.href = result.href;
+    calculator.querySelector('span')!.textContent = result.action;
+    if (initial && preset) return;
+    const url = new URL(location.href);
+    url.pathname = '/compare/';
+    url.searchParams.set('type', kind);
+    url.searchParams.set('a',result.a.slug);
+    url.searchParams.set('b',result.b.slug);
+    if (kind === 'gpu') url.searchParams.set('res',res);
+    else url.searchParams.delete('res');
+    history.replaceState(null, '', url);
+    document.title = result.a.shortName + ' и ' + result.b.shortName + ' — сравнение IT 3D';
+  }
+
+  root.querySelectorAll<HTMLButtonElement>('#cmp-type button').forEach(button => {
+    button.addEventListener('click', () => {
+      if (kind === button.dataset.type) return;
+      kind = button.dataset.type === 'cpu' ? 'cpu' : 'gpu';
+      setModels();
+      update();
+    });
+  });
+  resolutionGroup.querySelectorAll('button').forEach(button => {
+    button.addEventListener('click', () => {
+      res = button.dataset.res as Resolution;
+      update();
+    });
+  });
+  selectA.addEventListener('change', () => update());
+  selectB.addEventListener('change', () => update());
+  root.querySelector('#cmp-swap')!.addEventListener('click', () => {
+    [selectA.value,selectB.value] = [selectB.value,selectA.value];
+    update();
+  });
+  if (!preset) setModels(params.get('a'),params.get('b'));
+  update(true);
+</script>
+
+<style>
+  .pair-select { flex: 1 1 420px; display: grid; grid-template-columns: minmax(0,1fr) 44px minmax(0,1fr); align-items: center; }
+  .pair-select select { width: 100%; }
+  #cmp-swap { color: var(--accent); }
+  #summary { margin: 20px 0; font-size: 1.03rem; line-height: 1.55; text-wrap: pretty; }
+  table { width: 100%; table-layout: fixed; border-spacing: 0; }
+  table :global(th), table :global(td) {
+    padding: 13px 15px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+    font-size: .96rem;
+    font-weight: 450;
+    overflow-wrap: anywhere;
+  }
+  thead th { position: sticky; top: 73px; z-index: 1; background: var(--bg-elevated); font-weight: 600; }
+  table :global(th:first-child) { width: 34%; color: var(--text-muted); }
+  #metrics :global(tr:first-child td) { font-size: 1.18rem; font-weight: 630; }
+  #metrics :global(tr:nth-child(n+2):nth-child(-n+4) td) { font-weight: 560; }
+  table :global(a) { color: var(--accent); text-wrap: balance; }
+  table :global(th) { text-wrap: pretty; }
+  table :global(a:hover) { text-decoration: underline; }
+  #test-heading th:first-child { font-size: 1.1rem; font-weight: 600; color: var(--text); padding-top: 28px; }
+  #caption { margin-top: 14px; }
+  #advice { font-size: .93rem; padding-left: 20px; margin-block: 16px; }
+  #advice:empty { display: none; }
+  #check-pair { margin-top: 10px; white-space: normal; }
+  #check-pair :global(svg) { flex-shrink: 0; }
+  @media(max-width: 1040px) {
+    thead th { top: 63px; }
+    .pair-select { flex-basis: 100%; order: 2; }
+    .control-bar { justify-content: space-between; }
+  }
+  @media(max-width: 720px) {
+    .control-bar { padding: 0; border: 0; background: none; }
+    .pair-select { grid-template-columns: minmax(0,1fr) 44px; gap: 8px; order: 0; }
+    #cmp-swap { grid-column: 2; grid-row: 1/3; transform: rotate(90deg); }
+    #summary { margin: 12px 0 16px; font-size: .94rem; }
+    table :global(th), table :global(td) { font-size: .85rem; padding: 12px 6px; line-height: 1.35; }
+    table :global(th:first-child) { width: 32%; hyphens: auto; }
+    #metrics :global(tr:first-child td) { font-size: .96rem; }
+    #test-heading th:first-child { font-size: 1rem; }
+  }
+  @media(max-width: 360px) {
+    table :global(th), table :global(td) { padding: 12px 4px; font-size: .79rem; }
+    #metrics :global(tr:first-child td) { font-size: .85rem; }
+  }
+</style>

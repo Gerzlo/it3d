@@ -46,7 +46,7 @@
     "gamingIndex": 91,
     "multiIndex": 71,
     "maxRecommendedGpuFhd": 170,
-    "benchmarkNote": "TechSpot / HUB: ~9 % позади 9800X3D, но на 13 200 ₽ дешевле в DNS",
+    "benchmarkNote": "По данным TechSpot / HUB, отставание от 9800X3D составляет около 9 %.",
     "dns": {
       "inStock": true,
       "price": 28799,
@@ -146,7 +146,7 @@
       "url": "https://www.dns-shop.ru/product/de177556e959ed20/processor-amd-ryzen-7-7700-oem/",
       "searchQuery": "Ryzen 7 7700"
     },
-    "verdict": "Отличная цена в DNS (18,8 тыс. ₽) за 8 ядер на AM5 со встройкой и низким нагревом: выгодно для игр со стримом и рабочих программ.",
+    "verdict": "Восемь ядер и встроенная графика. Подходит для игр со стримом и рабочих приложений.",
     "dzenArticle": null
   },
   {
@@ -236,7 +236,7 @@
       "url": "https://www.dns-shop.ru/product/7b0f8dd8aa4fed20/processor-amd-ryzen-7-5800x3d-oem/",
       "searchQuery": "Ryzen 7 5800X3D"
     },
-    "verdict": "Брать новым в DNS за 44 799 ₽ НЕ имеет смысла: он дороже флагмана 9800X3D на 2 800 ₽! На AM4 разумный предел по цене — Ryzen 7 5700X за 15 499 ₽.",
+    "verdict": "Для апгрейда на AM4 сравните с Ryzen 7 5700X. Перед покупкой проверьте поддержку процессора в BIOS вашей платы.",
     "dzenArticle": "https://dzen.ru/a/axykQNQGZX6W2y2o"
   },
   {

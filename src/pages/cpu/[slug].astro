@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import ProductInfo from '../../components/ProductInfo.astro';
 import { cpus, gpus, meta, formatRub, type Cpu } from '../../lib/hardware';
 
 export function getStaticPaths() {
@@ -27,68 +28,27 @@ const rivals = cpus
 ---
 
 <Layout
-  title={`${cpu.name} — игровой индекс, цена DNS и подходящие видеокарты`}
-  description={`${cpu.name} (${cpu.socket}): ${cpu.cores} ядер / ${cpu.threads} потоков, PCIe ${cpu.pcieVersion}, игровой индекс ${cpu.gamingIndex} %, цена DNS на ${meta.pricesDate}.`}
+  title={`${cpu.name} — игровой индекс, цена и подходящие видеокарты`}
+  description={`${cpu.name} (${cpu.socket}): ${cpu.cores} ядер / ${cpu.threads} потоков, PCIe ${cpu.pcieVersion}, игровой индекс ${cpu.gamingIndex} %, цена на ${meta.pricesDate}.`}
   active="cpu"
 >
-  <div style="margin-bottom: 14px; font-size: 0.86rem; color: var(--text-muted);">
-    <a href="/cpu/" style="color: var(--accent);">← Все процессоры</a>
-  </div>
-
-  <div class="card">
-    <div class="product-intro">
-      <div>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
-          <span class:list={['badge', cpu.brand === 'AMD' ? 'badge-amd' : 'badge-intel']}>{cpu.brand}</span>
-          <span class="badge badge-cyan">{cpu.socket}</span>
-          <span class="badge badge-muted">{cpu.ramType}</span>
-          {cpu.pcieVersion === '3.0' && <span class="badge badge-warn">Ограничен PCIe 3.0</span>}
-        </div>
-        <h1 style="margin-bottom: 6px;">{cpu.name}</h1>
-        <p class="lead" style="font-size: 0.96rem;">{cpu.verdict}</p>
-      </div>
-
-      <div class="price-box">
-        <div style="font-size: 0.76rem; color: var(--text-muted); text-transform: uppercase;">
-          Цена DNS OEM ({meta.pricesDate})
-        </div>
-        <div class="mono" style="font-size: 1.7rem; font-weight: 800; color: var(--accent); margin: 4px 0;">
-          {cpu.dns.price ? formatRub(cpu.dns.price) : 'Нет цены'}
-        </div>
-        <div style="font-size: 0.8rem; color: var(--text-muted);">{cpu.dns.model}</div>
-        <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
-          <a href={`/calculator/?cpu=${cpu.slug}`} class="btn btn-primary btn-sm">Подобрать видеокарту</a>
-          {cpu.dns.url && (
-            <a href={cpu.dns.url} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">В DNS ↗</a>
-          )}
-          {cpu.dzenArticle && (
-            <a href={cpu.dzenArticle} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-              Статья в Дзене ↗
-            </a>
-          )}
-        </div>
-      </div>
+  <ProductInfo model={cpu} rival={rivals[0]}>
+    <div>
+      <span>Игровой индекс</span>
+      <strong>{cpu.gamingIndex} из 100</strong>
+      <span>100 у Ryzen 7 9800X3D</span>
     </div>
-
-    <div class="grid-3" style="margin-top: 20px;">
-      <div class="stat-box">
-        <span class="tile-label">Игровой индекс</span>
-        <strong class="mono tile-val">{cpu.gamingIndex} %</strong>
-        <span class="tile-sub">от эталона Ryzen 7 9800X3D</span>
-      </div>
-      <div class="stat-box">
-        <span class="tile-label">Многопоток / работа</span>
-        <strong class="mono tile-val">{cpu.multiIndex} %</strong>
-        <span class="tile-sub">{cpu.cores} ядер / {cpu.threads} потоков</span>
-      </div>
-      <div class="stat-box">
-        <span class="tile-label">Кэш L3 и шина</span>
-        <strong class="mono tile-val">{cpu.l3Mb} МБ · PCIe {cpu.pcieVersion}</strong>
-        <span class="tile-sub">TDP {cpu.tdp} Вт · {cpu.igpu ? 'есть встройка' : 'без встройки'}</span>
-      </div>
+    <div>
+      <span>Многопоточность</span>
+      <strong>{cpu.multiIndex} балл.</strong>
+      <span>{cpu.cores} ядер, {cpu.threads} потоков</span>
     </div>
-    <p style="margin: 10px 0 0; font-size: 0.8rem; color: var(--text-dim);">{cpu.benchmarkNote}</p>
-  </div>
+    <div>
+      <span>Кэш L3</span>
+      <strong>{cpu.l3Mb} МБ</strong>
+      <span>TDP {cpu.tdp} Вт</span>
+    </div>
+  </ProductInfo>
 
   <section class="section">
     <h2>Видеокарты для {cpu.shortName}</h2>
@@ -104,12 +64,12 @@ const rivals = cpus
   </section>
 
   <section class="section">
-    <h2>Сравнить {cpu.shortName} с ближайшими процессорами</h2>
+    <h2>Близкие по скорости процессоры</h2>
     <div class="grid-4">
       {rivals.map((r) => (
         <a href={`/compare/?type=cpu&a=${cpu.slug}&b=${r.slug}`} class="card-flat link-card">
-          <div style="font-weight: 700; margin-bottom: 4px;">{cpu.shortName} vs {r.shortName}</div>
-          <div class="mono row-sub">Игры: {r.gamingIndex} % · {r.dns.price ? formatRub(r.dns.price) : 'старый'}</div>
+          <div style="font-weight: 700; margin-bottom: 4px;">{r.shortName}</div>
+          <div class="mono row-sub">Индекс в играх {r.gamingIndex} · {r.dns.price ? formatRub(r.dns.price) : 'нет цены'}</div>
         </a>
       ))}
     </div>
@@ -117,28 +77,5 @@ const rivals = cpus
 </Layout>
 
 <style>
-  .price-box {
-    min-width: 0;
-    padding: 16px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-input);
-    border: 1px solid var(--border-strong);
-  }
-  .stat-box {
-    padding: 14px 16px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-input);
-    border: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .tile-label {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-  }
-  .tile-val { font-size: 1.4rem; }
-  .tile-sub { font-size: 0.8rem; color: var(--text-muted); }
   .link-card:hover { border-color: var(--accent); }
 </style>

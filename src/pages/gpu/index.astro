@@ -3,14 +3,14 @@ import Layout from '../../layouts/Layout.astro';
 import Rating from '../../components/Rating.astro';
 ---
 
-<Layout title="Рейтинг видеокарт — FPS и цена за кадр в DNS"
-  description="Сравните видеокарты NVIDIA и AMD по производительности в 1080p, 1440p и 4K и стоимости одного FPS в DNS."
+<Layout title="Рейтинг видеокарт — FPS и цена за кадр"
+  description="Сравните видеокарты NVIDIA и AMD по производительности в 1080p, 1440p и 4K и стоимости одного FPS."
   active="gpu">
   <Rating kind="gpu" />
-  <div class="callout cyan">
-    <strong>Как читать результаты</strong>
+  <details class="callout">
+    <summary>Как считать цену за FPS</summary>
+    <p>Разделите цену видеокарты на среднее число кадров в секунду. Чем меньше рублей приходится на один FPS, тем выгоднее карта в этом тесте.</p>
     <p>В таблице приведены сводные показатели Ultra без масштабирования. Основа рейтинга — тесты Tom’s Hardware от 18.11.2026 на Ryzen 7 9800X3D, дополненные данными TechSpot и GameGPU. Для части моделей доступны ориентировочные значения. Источник указан в карточке каждой модели.</p>
-    Выберите две карты кнопками «Сравнить», чтобы увидеть разницу в цене и FPS.
-  </div>
+  </details>
 </Layout>
 <style>.callout { margin-top: 20px; }</style>

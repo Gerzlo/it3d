@@ -2,7 +2,7 @@
   "name": "it3d-site",
   "type": "module",
   "version": "1.0.0",
-  "description": "IT 3D — честные рейтинги видеокарт и процессоров, сравнения 1-на-1, FPS в играх и калькулятор апгрейда ПК по актуальным ценам DNS",
+  "description": "IT 3D — сравнение видеокарт и процессоров, тесты игр и расчёт апгрейда ПК",
   "scripts": {
     "dev": "astro dev --host 127.0.0.1 --port 4321",
     "build": "astro build",
@@ -10,7 +10,7 @@
     "update-prices": "python scripts/update_prices.py"
   },
   "dependencies": {
-    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/golos-text": "^5.3.1",
     "@lucide/astro": "^1.94.0",
     "astro": "^5.10.0"
   }

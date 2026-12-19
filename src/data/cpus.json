@@ -171,7 +171,7 @@
       "searchQuery": "Ryzen 7 7700"
     },
     "verdict": "Восемь ядер и встроенная графика. Подходит для игр со стримом и рабочих приложений.",
-    "dzenArticle": null,
+    "dzenArticle": "https://dzen.ru/a/anm9so6AjgrfUhey",
     "baseGHz": 3.8,
     "boostGHz": 5.3,
     "game2026": null,
@@ -207,7 +207,7 @@
       "searchQuery": "Ryzen 5 7600"
     },
     "verdict": "По скорости почти равен 7500F, но стоит на 3 200 ₽ дороже ради встроенной графики. Если встройка не нужна — 7500F выгоднее.",
-    "dzenArticle": null,
+    "dzenArticle": "https://dzen.ru/a/axIZDVha1Wb15Lhk",
     "baseGHz": 3.8,
     "boostGHz": 5.1,
     "game2026": null,
@@ -315,7 +315,7 @@
       "searchQuery": "Core i5-14400F"
     },
     "verdict": "Добротный 10-ядерник для бюджетной сборки на LGA1700 с 32 ГБ DDR4, но на плате B760 (не берите H610 без радиаторов VRM).",
-    "dzenArticle": null,
+    "dzenArticle": "https://dzen.ru/a/atkYGDl9tmFrM2i5",
     "baseGHz": 2.5,
     "boostGHz": 4.7,
     "game2026": null,
@@ -459,7 +459,7 @@
       "searchQuery": "Ryzen 5 5500"
     },
     "verdict": "Экономия всего 2 200 ₽ против Ryzen 5 5600 лишает вас половины L3-кэша и шины PCIe 4.0 — с картами RTX 5050/5060 (x8) это даёт сильные просадки. Лучше доплатить до 5600.",
-    "dzenArticle": null,
+    "dzenArticle": "https://dzen.ru/a/avJ2WBnX-RwkkyxO",
     "baseGHz": 3.6,
     "boostGHz": 4.2,
     "game2026": null,
@@ -495,7 +495,7 @@
       "searchQuery": "Core i3-14100F"
     },
     "verdict": "Для игр невыгоден: за +1 100 ₽ Ryzen 5 5600 или за +2 200 ₽ i5-12400F дают 6 полноценных ядер и намного более ровный 1% low.",
-    "dzenArticle": null,
+    "dzenArticle": "https://dzen.ru/a/anm-OVzlxnP02zMJ",
     "baseGHz": 3.5,
     "boostGHz": 4.7,
     "game2026": null,
@@ -735,7 +735,8 @@
     "game2026": 95.7,
     "multi2026": 96.2,
     "gbSingle": 3052,
-    "gbMulti": 26406
+    "gbMulti": 26406,
+    "dzenArticle": "https://dzen.ru/a/aomkIWwOWBNIQgPf"
   },
   {
     "id": "ryzen-9-9900x3d",
@@ -756,7 +757,8 @@
     "game2026": 86.9,
     "multi2026": 74.1,
     "gbSingle": 2824,
-    "gbMulti": 21115
+    "gbMulti": 21115,
+    "dzenArticle": "https://dzen.ru/a/aomkIWwOWBNIQgPf"
   },
   {
     "id": "core-ultra-5-225",
@@ -798,7 +800,8 @@
     "game2026": 71.8,
     "multi2026": 85.3,
     "gbSingle": 2810,
-    "gbMulti": 25711
+    "gbMulti": 25711,
+    "dzenArticle": "https://dzen.ru/a/an4NiYqNf0vxSRXz"
   },
   {
     "id": "core-ultra-7-265k",
@@ -819,7 +822,8 @@
     "game2026": 70.3,
     "multi2026": 75.9,
     "gbSingle": 2742,
-    "gbMulti": 23450
+    "gbMulti": 23450,
+    "dzenArticle": "https://dzen.ru/a/anAykMo3kw7i6lSZ"
   },
   {
     "id": "core-ultra-5-245k",
@@ -1302,7 +1306,8 @@
     "game2026": null,
     "multi2026": null,
     "gbSingle": 2268,
-    "gbMulti": 13636
+    "gbMulti": 13636,
+    "dzenArticle": "https://dzen.ru/a/anGTtVBV7FOW4-ab"
   },
   {
     "id": "ryzen-5-8600g",
@@ -1323,7 +1328,8 @@
     "game2026": null,
     "multi2026": null,
     "gbSingle": null,
-    "gbMulti": null
+    "gbMulti": null,
+    "dzenArticle": "https://dzen.ru/a/anGTtVBV7FOW4-ab"
   },
   {
     "id": "ryzen-5-8500g",
@@ -2184,7 +2190,8 @@
     "game2026": 58,
     "multi2026": 31.4,
     "gbSingle": 2006,
-    "gbMulti": 10689
+    "gbMulti": 10689,
+    "dzenArticle": "https://dzen.ru/a/ao0xm9fT2QW8g-Hm"
   },
   {
     "id": "core-i3-14100",

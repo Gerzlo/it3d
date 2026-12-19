@@ -11,7 +11,7 @@ export default defineConfig({
       enforce: 'pre',
       transform(code, id) {
         if (!/\/src\/data\/(gpus|cpus)\.json$/.test(id)) return;
-        const items = JSON.parse(code).map(({ dns, verdict, benchmarkNote, pros, cons, ...item }) => item);
+        const items = JSON.parse(code).map(({ dns, verdict, benchmarkNote, pros, cons, gamingIndex, multiIndex, ...item }) => item);
         return { code: JSON.stringify(items), map: null };
       },
     }],

@@ -93,7 +93,8 @@
     },
     "suite": 2026,
     "previous": null,
-    "chip": "RTX 5090"
+    "chip": "RTX 5090",
+    "dzenArticle": "https://dzen.ru/a/ao00lF866jPqVw5k"
   },
   {
     "id": "rtx-5080-16gb",
@@ -522,7 +523,8 @@
       "uhd": 114.5,
       "medium": 195.7
     },
-    "chip": "RTX 4090"
+    "chip": "RTX 4090",
+    "dzenArticle": "https://dzen.ru/a/ao00lF866jPqVw5k"
   },
   {
     "id": "rtx-4090-d-24gb",
@@ -702,7 +704,8 @@
       "uhd": 73,
       "medium": 187.2
     },
-    "chip": "RTX 4070 Ti"
+    "chip": "RTX 4070 Ti",
+    "dzenArticle": "https://dzen.ru/a/ats7LQjavwEFeOPh"
   },
   {
     "id": "rtx-4070-super-12gb",
@@ -776,7 +779,8 @@
       "uhd": 57.2,
       "medium": 177.5
     },
-    "chip": "RTX 4070"
+    "chip": "RTX 4070",
+    "dzenArticle": "https://dzen.ru/a/anGUeAe4ThSHaFZ4"
   },
   {
     "id": "rtx-4070-gddr6-12gb",
@@ -845,7 +849,8 @@
       "uhd": 41.6,
       "medium": 161.7
     },
-    "chip": "RTX 4060 Ti"
+    "chip": "RTX 4060 Ti",
+    "dzenArticle": "https://dzen.ru/a/anF6OF6itBNUKPjx"
   },
   {
     "id": "rtx-4060-ti-8gb",
@@ -882,7 +887,8 @@
       "uhd": 39.6,
       "medium": 160.1
     },
-    "chip": "RTX 4060 Ti"
+    "chip": "RTX 4060 Ti",
+    "dzenArticle": "https://dzen.ru/a/anF6OF6itBNUKPjx"
   },
   {
     "id": "rtx-4060-8gb",
@@ -930,7 +936,7 @@
       "Может быть сложно найти новую карту",
       "Лимит 8 ГБ VRAM и шина PCIe x8"
     ],
-    "dzenArticle": null,
+    "dzenArticle": "https://dzen.ru/a/atkZz-F9tlMzV1Kw",
     "cores": 3072,
     "boostMHz": 2460,
     "bandwidthGBs": 272,
@@ -1201,7 +1207,8 @@
       "uhd": 44.4,
       "medium": 154.8
     },
-    "chip": "RTX 3070"
+    "chip": "RTX 3070",
+    "dzenArticle": "https://dzen.ru/a/anGUeAe4ThSHaFZ4"
   },
   {
     "id": "rtx-3060-ti-8gb",
@@ -1891,7 +1898,7 @@
       "Нет DLSS и трассировки лучей",
       "6 ГБ памяти вызывают рывки в новых играх"
     ],
-    "dzenArticle": null,
+    "dzenArticle": "https://dzen.ru/a/atkjQNnRwVipoEz1",
     "cores": 1408,
     "boostMHz": 1785,
     "bandwidthGBs": 336,
@@ -2211,7 +2218,8 @@
       "uhd": 29.5,
       "medium": 110.2
     },
-    "chip": "GTX 1080 Ti"
+    "chip": "GTX 1080 Ti",
+    "dzenArticle": "https://dzen.ru/a/avUPhfvRZ0iwH3NH"
   },
   {
     "id": "gtx-1080-8gb",
@@ -2322,7 +2330,8 @@
       "uhd": null,
       "medium": 75
     },
-    "chip": "GTX 1070"
+    "chip": "GTX 1070",
+    "dzenArticle": "https://dzen.ru/a/atkjQNnRwVipoEz1"
   },
   {
     "id": "gtx-1060-6gb",
@@ -2368,7 +2377,7 @@
     "cons": [
       "Нет Mesh Shaders, DLSS и RT — часть новинок не запускается"
     ],
-    "dzenArticle": null,
+    "dzenArticle": "https://dzen.ru/a/avmioWM1tFu-4beP",
     "cores": 1280,
     "boostMHz": 1708,
     "bandwidthGBs": 192,
@@ -2693,7 +2702,7 @@
       "До старшей RX 9070 XT всего 15 500 ₽ доплаты",
       "Нет CUDA и DLSS 4"
     ],
-    "dzenArticle": null,
+    "dzenArticle": "https://dzen.ru/a/atkS1OaxjgdbLiDd",
     "cores": 3584,
     "boostMHz": 2520,
     "bandwidthGBs": 640,
@@ -2749,7 +2758,7 @@
       "Подорожала на +15 тыс. с начала декабря",
       "12 ГБ вместо 16 ГБ у младшей 9060 XT и старшей 9070"
     ],
-    "dzenArticle": null,
+    "dzenArticle": "https://dzen.ru/a/au0sYPaWBRJKLc2w",
     "cores": 3072,
     "boostMHz": 2790,
     "bandwidthGBs": 432,
@@ -3287,7 +3296,8 @@
       "uhd": 29.1,
       "medium": 141.4
     },
-    "chip": "RX 7600"
+    "chip": "RX 7600",
+    "dzenArticle": "https://dzen.ru/a/ats6OjQE0jD_oGJb"
   },
   {
     "id": "rx-7400-8gb",
@@ -4412,7 +4422,8 @@
       "uhd": null,
       "medium": 61.7
     },
-    "chip": "RX 580"
+    "chip": "RX 580",
+    "dzenArticle": "https://dzen.ru/a/avmioWM1tFu-4beP"
   },
   {
     "id": "rx-580-4gb",
@@ -4444,7 +4455,8 @@
     },
     "suite": null,
     "previous": null,
-    "chip": "RX 580"
+    "chip": "RX 580",
+    "dzenArticle": "https://dzen.ru/a/avmioWM1tFu-4beP"
   },
   {
     "id": "rx-580-2048sp-8gb",

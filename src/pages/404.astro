@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { ArrowLeft } from '@lucide/astro';
+---
+<Layout title="Страница не найдена" description="Такой страницы нет. Перейдите к сравнению видеокарт и процессоров, каталогу или калькулятору апгрейда ПК.">
+  <div class="not-found">
+    <p class="code">404</p>
+    <h1>Страница не найдена</h1>
+    <p class="sub">Возможно, адрес изменился или в ссылке опечатка. Откройте нужный раздел или воспользуйтесь поиском в шапке.</p>
+    <div class="links">
+      <a class="btn btn-primary" href="/"><ArrowLeft size={17}/> К сравнению</a>
+      <a class="btn btn-secondary" href="/gpu/">Видеокарты</a>
+      <a class="btn btn-secondary" href="/cpu/">Процессоры</a>
+      <a class="btn btn-secondary" href="/games/">FPS в играх</a>
+      <a class="btn btn-secondary" href="/calculator/">Калькулятор ПК</a>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .not-found { max-width: 560px; padding: 36px 0 24px; }
+  .code { font-size: 3rem; font-weight: 700; color: var(--accent); line-height: 1; margin: 0 0 10px; }
+  .sub { color: var(--text-muted); margin: 12px 0 24px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+</style>

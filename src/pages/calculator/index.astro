@@ -2,12 +2,13 @@
 import GamePicker from '../../components/GamePicker.astro';
 import ModelPicker from '../../components/ModelPicker.astro';
 import Layout from '../../layouts/Layout.astro';
-import { gpus, cpus, games } from '../../lib/hardware';
-import { ArrowDown, RotateCcw } from '@lucide/astro';
+import { gpus, cpus } from '../../lib/hardware';
+import { games } from '../../lib/games';
+import { ArrowDown, RotateCcw, Link2 } from '@lucide/astro';
 ---
 
 <Layout title="Калькулятор апгрейда ПК" active="calculator"
-  description="Рассчитайте стоимость замены видеокарты с учётом продажи старой. Проверьте блок питания, PCIe и результаты игровых тестов.">
+  description="Рассчитайте стоимость замены видеокарты с учётом продажи старой. Проверьте блок питания, PCIe, процессор и результаты игровых тестов.">
   <div class="page-head">
     <h1>Калькулятор апгрейда ПК</h1>
   </div>
@@ -35,7 +36,7 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
       <label>Игра
         <select name="game" id="calc-game">
           <option value="">Средний FPS на Ultra</option>
-          {games.map(g=><option value={g.id}>{g.name}</option>)}
+          {games.map(g => <option value={g.id}>{g.name}</option>)}
         </select>
       </label>
       <div class="double">
@@ -54,19 +55,19 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
         </label>
       </div>
       <details class="option" id="monitor">
-        <summary>Частота экрана и версия PCIe</summary>
+        <summary>Версия PCIe платы и частота экрана</summary>
         <div class="double">
+          <label>Слот на плате
+            <select id="calc-pcie" name="pcie">
+              <option value="auto">По процессору</option>
+              <option value="3.0">PCIe 3.0 (B450 / A520)</option>
+              <option value="4.0">PCIe 4.0 (B550 / B650)</option>
+              <option value="5.0">PCIe 5.0 (B650E / B850)</option>
+            </select>
+          </label>
           <label>Частота экрана
             <select id="calc-hz" name="hz">
               {[60,75,90,120,144,165,180,240,360].map(hz => <option value={hz} selected={hz === 144}>{hz} Гц</option>)}
-            </select>
-          </label>
-          <label>Слот на плате
-            <select id="calc-pcie" name="pcie">
-              <option value="auto">Авто</option>
-              <option value="3.0">PCIe 3.0</option>
-              <option value="4.0">PCIe 4.0</option>
-              <option value="5.0">PCIe 5.0</option>
             </select>
           </label>
         </div>
@@ -112,12 +113,15 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
         <a class="text-link" id="games">FPS по играм →</a>
         <a class="text-link" id="compare">Сравнение карт →</a>
         <a class="text-link" id="details">Характеристики →</a>
+        <button type="button" class="text-link copy-btn" id="copy-calc"><Link2 size={15}/> <span>Скопировать ссылку</span></button>
       </div>
     </section>
   </div>
   <script>
     import { enhanceSelect } from '../../lib/picker';
-    import { gpus, cpus, games, commonSuite, gpuTests, gpuArchive, formatFps, resolutions, resKeys, type Gpu } from '../../lib/hardware';
+    import { gpus, cpus, commonSuite, approxGpuTierFhd, cpuFhdCeiling, type Gpu } from '../../lib/hardware';
+    import { games, sharedGameCount, gpuGameCount } from '../../lib/games';
+    import { gpuTests, gpuArchive, formatFps, resolutions, resKeys, staticPairSlug } from '../../lib/utils';
 
     const form = document.querySelector<HTMLFormElement>('#config')!;
     const controls = form.elements;
@@ -125,6 +129,8 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
     const element = (id: string) => document.getElementById(id)!;
     const link = (id: string) => element(id) as HTMLAnchorElement;
     const params = new URLSearchParams(location.search);
+    let hzTouched = params.has('hz');
+
     for (const control of form.querySelectorAll('input,select')) {
       const value = params.get(control.name);
       if (!value) continue;
@@ -133,115 +139,197 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
       } else if (/^\d{1,8}$/.test(value)) control.value = value;
     }
 
-    const refresh = ['cpu','gpu','old'].map(key=>enhanceSelect(field(key) as HTMLSelectElement,key==='cpu'?'cpu':'gpu',key==='old'));
+    const refresh = ['cpu', 'gpu', 'old'].map(key => enhanceSelect(field(key) as HTMLSelectElement, key === 'cpu' ? 'cpu' : 'gpu', key === 'old'));
     const prices = document.querySelector<HTMLDetailsElement>('#custom-costs')!;
     const monitor = document.querySelector<HTMLDetailsElement>('#monitor')!;
-    prices.open = ['price','extra','sale','power'].some(key => params.has(key));
-    monitor.open = field('pcie').value !== 'auto' || field('hz').value !== '144';
+    prices.open = ['price', 'extra', 'sale', 'power'].some(key => params.has(key));
+    monitor.open = field('pcie').value !== 'auto' || hzTouched;
+
+    field('hz').addEventListener('change', () => { hzTouched = true; });
 
     function compute() {
       const cpu = cpus.find(c => c.slug === field('cpu').value)!;
       const gpu = gpus.find(g => g.slug === field('gpu').value)!;
       const old = gpus.find(g => g.slug === field('old').value);
       const resolution = field('res').value as keyof typeof gpu.fps;
-      const label = { fhd: '1080p', qhd: '1440p', uhd: '4K' }[resolution];
+      const label = resolutions[resolution];
       const hz = field('hz').value;
       const watts = Number(field('psu').value);
       const pcie = field('pcie').value;
-      const bus = pcie === 'auto' ? Number(cpu.pcieVersion) : Math.min(Number(cpu.pcieVersion),Number(pcie));
+      const bus = pcie === 'auto' ? Number(cpu.pcieVersion) : Math.min(Number(cpu.pcieVersion), Number(pcie));
 
       const sale = field('sale') as HTMLInputElement;
       sale.disabled = !old || old.id === gpu.id;
       element('sale-row').hidden = sale.disabled;
       const manual = field('price') as HTMLInputElement;
-      const price=Number(manual.value);
-      const extra=Number(field('extra').value)+Number(field('power').value);
-      const net=price+extra-(sale.disabled?0:Number(sale.value));
-      element('custom-total').hidden=!manual.value&&!extra&&(sale.disabled||!sale.value);
-      element('cost-title').textContent=net<0?'Остаток после продажи':'К доплате';
-      element('budget').textContent=form.querySelector('input:invalid')?'Проверьте суммы':!price?'Укажите цену карты':Math.abs(net).toLocaleString('ru-RU');
-      const game = games.find(g=>g.id===field('game').value);
-      const pair=!!old&&old.id!==gpu.id;
-      const cards=old&&pair?[old,gpu]:[gpu];
-      const suite=commonSuite(cards);
-      const test=game?.tests[resolution];
-      const score=(m:Gpu)=>game ? game.results.find(r=>r.gpuId===m.id)?.[resolution]
-        : suite===2024?m.previous?.[resolution]:suite===2026?m.fps[resolution]:null;
-      const result=score(gpu), before=old&&score(old);
-      const delta=pair && before && result ? Math.round((result-before)*10)/10 : null;
-      const note=element('test-note');
-      const source=link('source');
-      const available=resKeys.filter(k=>game?.results.some(r=>r.gpuId===gpu.id && r[k]));
-      element('test-info').textContent=(game?.name??'Средний FPS на Ultra')+' · '+label;
-      element('fps').textContent=delta!=null?(delta>0?'+':'')+formatFps(delta)+' FPS':result?formatFps(result)+' FPS':'Нет замера';
-      element('fps').classList.toggle('negative',delta!=null&&delta<0);
-      note.textContent=!game&&!suite?(pair?'Нет общей серии тестов. Выберите игру.':'Нет сводного теста для этой карты.')
-        : !game&&!result&&resolution==='fhd'&&gpu.previous?.medium ? 'В 1080p на средних настройках — '+formatFps(gpu.previous.medium)+' FPS.'
-        : !result && available.length ? 'Есть замеры в '+available.map(k=>resolutions[k]).join(' и ')
-        : !result ? 'Для этой карты нет результата в выбранном режиме.'
-        : pair&&!before?'Для старой карты нет замера.'
-        : (test?test.preset+' · ':'')+'Результат теста видеокарты. На вашем ПК FPS может отличаться.';
-      source.hidden=game?!test:!suite;
-      source.textContent=game?'ComputerBase · '+game.year+' ↗':'Tom’s Hardware · '+suite+' ↗';
-      source.href=test?.url??(suite===2024?gpuArchive:gpuTests);
-      element('bars').replaceChildren(...(pair?cards:[]).map(m=>{
-        const bar=document.createElement('div'), label=document.createElement('span'), scoreText=document.createElement('b'), fill=document.createElement('i');
-        label.textContent=m.shortName;
-        label.dataset.brand=m.brand;
-        const value=score(m);
-        scoreText.textContent=value?formatFps(value)+' FPS':'—';
-        fill.style.width=(100*(value??0)/Math.max(result??0,before??0,1))+'%';
-        bar.append(label,scoreText,fill);
+      const price = Number(manual.value);
+      const extra = Number(field('extra').value) + Number(field('power').value);
+      const net = price + extra - (sale.disabled ? 0 : Number(sale.value));
+      element('custom-total').hidden = !manual.value && !extra && (sale.disabled || !sale.value);
+      element('cost-title').textContent = net < 0 ? 'Остаток после продажи' : 'К доплате';
+      element('budget').textContent = form.querySelector('input:invalid') ? 'Проверьте суммы' : !price ? 'Укажите цену карты' : Math.abs(net).toLocaleString('ru-RU');
+
+      const game = games.find(g => g.id === field('game').value);
+      const pair = Boolean(old && old.id !== gpu.id);
+      const cards = old && pair ? [old, gpu] : [gpu];
+      const suite = commonSuite(cards);
+      const test = game?.tests[resolution];
+
+      const ownStand = (m: Gpu) => m.suite === 2026 ? 2026 : m.previous ? 2024 : null;
+      const ownScore = (m: Gpu) => m.suite === 2026 ? m.fps[resolution] : m.previous?.[resolution] ?? null;
+
+      const score = (m: Gpu) => game
+        ? (game.results.find(r => r.gpuId === m.id)?.[resolution] ?? null)
+        : suite === 2024 ? (m.previous?.[resolution] ?? null) : suite === 2026 ? m.fps[resolution] : null;
+
+      const crossStand = !game && pair && !suite;
+      const result = crossStand ? ownScore(gpu) : score(gpu);
+      const before = old ? (crossStand ? null : score(old)) : null;
+      const oldArchive = crossStand && old ? ownScore(old) : null;
+      const delta = pair && before != null && result != null ? Math.round((result - before) * 10) / 10 : null;
+      const pctGain = delta != null && before && before > 0 ? Math.round((result! / before - 1) * 100) : null;
+
+      const note = element('test-note');
+      const source = link('source');
+      const available = resKeys.filter(k => game?.results.some(r => r.gpuId === gpu.id && r[k]));
+      const overlapGames = pair && old ? sharedGameCount(old.id, gpu.id) : 0;
+
+      element('test-info').textContent = (game?.name ?? 'Средний FPS на Ultra') + ' · ' + label;
+      element('fps').textContent = delta != null
+        ? (delta > 0 ? '+' : '') + formatFps(delta) + ' FPS' + (pctGain ? ' (' + (pctGain > 0 ? '+' : '') + pctGain + ' %)' : '')
+        : result != null ? formatFps(result) + ' FPS' : 'Нет замера';
+      element('fps').classList.toggle('negative', delta != null && delta < 0);
+
+      if (crossStand && old) {
+        const newStand = ownStand(gpu);
+        const oldStand = ownStand(old);
+        if (result != null) {
+          note.textContent = 'Показан FPS ' + gpu.shortName + ' (стенд ' + newStand + '). ' +
+            (oldArchive != null
+              ? old.shortName + ' тестировалась на архивном стенде ' + oldStand + ' (' + formatFps(oldArchive) + ' FPS) — стенды разные, прямая разница не вычитается.'
+              : 'Для ' + old.shortName + ' нет сводного замера.') +
+            (overlapGames > 0 ? ' Выберите игру — есть ' + overlapGames + ' общих тестов.' : '');
+        } else {
+          note.textContent = overlapGames > 0
+            ? 'Нет общей серии сводных тестов. Выберите игру — есть ' + overlapGames + ' общих замеров.'
+            : 'Для выбранной пары карт нет сопоставимых игровых замеров.';
+        }
+      } else {
+        note.textContent = !game && !suite ? 'Нет сводного теста для этой карты.'
+          : !game && !result && resolution === 'fhd' && gpu.previous?.medium ? 'В 1080p на средних настройках — ' + formatFps(gpu.previous.medium) + ' FPS.'
+          : !result && available.length ? 'Есть замеры в ' + available.map(k => resolutions[k]).join(' и ') + '.'
+          : !result ? 'Для этой карты нет результата в выбранном режиме.'
+          : pair && !before ? ('Для ' + old!.shortName + ' нет замера в этом тесте.' + (game && overlapGames > 0 ? ' Откройте выбор игры для фильтра по общим замерам.' : ''))
+          : (test ? test.preset + ' · ' : '') + 'Результат теста видеокарты. На вашем ПК FPS может отличаться.';
+      }
+
+      const activeStand = suite ?? (crossStand && result != null ? ownStand(gpu) : null);
+      source.hidden = game ? !test : !activeStand;
+      source.textContent = game ? 'ComputerBase · ' + game.year + ' ↗' : 'Tom’s Hardware · ' + activeStand + ' ↗';
+      source.href = test?.url ?? (activeStand === 2024 ? gpuArchive : gpuTests);
+
+      // Шкалы показываем только когда обе карты измерены в одной сопоставимой шкале.
+      const showBars = pair && !crossStand && (result != null || before != null);
+      element('bars').replaceChildren(...(showBars ? cards : []).map(m => {
+        const bar = document.createElement('div'), nameSpan = document.createElement('span'), scoreText = document.createElement('b'), fill = document.createElement('i');
+        nameSpan.textContent = m.shortName;
+        nameSpan.dataset.brand = m.brand;
+        const value = score(m);
+        scoreText.textContent = value ? formatFps(value) + ' FPS' : '—';
+        fill.style.width = (100 * (value ?? 0) / Math.max(result ?? 0, before ?? 0, 1)) + '%';
+        bar.append(nameSpan, scoreText, fill);
         return bar;
       }));
-      element('platform').textContent=cpu.socket+' · PCIe '+bus.toFixed(1);
-      const power=element('power-check');
-      const psu=gpu.recommendedPsu;
-      const insufficient=!!(watts&&psu&&watts<psu);
-      power.textContent=!psu?'См. данные производителя':!watts?'от '+psu+' Вт':watts+' Вт · '+(insufficient?'нужно от '+psu+' Вт':'по мощности подходит');
-      power.classList.toggle('negative',insufficient);
-      element('connector').textContent=gpu.connector??'Зависит от исполнения';
-      const checks=[];
-      if (bus<=3 && gpu.pcieLanes<=8) checks.push('Карта использует '+gpu.pcieLanes+' линий PCIe. В слоте 3.0 возможны потери FPS.');
-      if (gpu.vram<=8 && resolution!=='fhd')checks.push('При нехватке видеопамяти снизьте качество текстур.');
-      if (monitor.open && result && result<Number(hz))checks.push('Средний FPS ниже частоты монитора '+hz+' Гц.');
-      if (cpu.maxRecommendedGpuFhd && resolution==='fhd' && gpu.fps.fhd && gpu.fps.fhd>cpu.maxRecommendedGpuFhd)checks.push(cpu.shortName+' может ограничивать FPS в 1080p.');
-      element('checks').replaceChildren(...checks.map(t=>{const p=document.createElement('p');p.textContent=t;return p;}));
-      link('games').href='/games/?gpu='+gpu.id+'&res='+resolution;
-      link('compare').hidden=!pair;
-      link('details').hidden=pair;
-      link('details').href='/gpu/'+gpu.slug+'/';
-      if(old)link('compare').href='/compare/?type=gpu&a='+old.slug+'&b='+gpu.slug+'&res='+resolution;
+
+      element('platform').textContent = cpu.socket + ' · ' + cpu.ramType + ' · PCIe ' + bus.toFixed(1);
+      const power = element('power-check');
+      const psu = gpu.recommendedPsu;
+      const estimatedPsu = !psu && gpu.tdp ? Math.ceil((gpu.tdp + cpu.tdp + 150) / 50) * 50 : null;
+      const targetPsu = psu ?? estimatedPsu;
+      const insufficient = Boolean(watts && targetPsu && watts < targetPsu);
+      power.textContent = !targetPsu
+        ? 'См. данные производителя'
+        : !watts
+          ? (psu ? 'от ' + psu + ' Вт' : 'ориентир от ' + estimatedPsu + ' Вт')
+          : watts + ' Вт · ' + (insufficient ? 'нужно от ' + targetPsu + ' Вт' : 'по мощности подходит');
+      power.classList.toggle('negative', insufficient);
+      element('connector').textContent = gpu.connector ?? 'Зависит от исполнения';
+
+      const checks: string[] = [];
+      if (bus <= 3 && gpu.pcieLanes <= 8) {
+        checks.push('Карта использует ' + gpu.pcieLanes + ' линий PCIe. В слоте PCIe 3.0 возможны потери FPS.');
+      } else if (pcie === 'auto' && cpu.socket === 'AM4' && Number(cpu.pcieVersion) >= 4 && gpu.pcieLanes <= 8) {
+        checks.push('На платах B450 и A520 слот работает в режиме PCIe 3.0 — у карты ' + gpu.pcieLanes + ' линий, проверьте модель платы.');
+      }
+      if (gpu.vram <= 8 && resolution !== 'fhd') {
+        checks.push('В ' + label + ' 8 ГБ видеопамяти может не хватать — при рывках снизьте качество текстур.');
+      }
+      if ((hzTouched || monitor.open) && result && result < Number(hz)) {
+        checks.push('Средний FPS ниже выбранной частоты экрана ' + hz + ' Гц.');
+      }
+      if (resolution === 'fhd' && approxGpuTierFhd(gpu) > cpuFhdCeiling(cpu)) {
+        checks.push(cpu.shortName + ' может ограничивать FPS этой видеокарты в 1080p.');
+      }
+      if (gpu.lengthMm && gpu.lengthMm >= 300) {
+        checks.push('Длина карты около ' + gpu.lengthMm + ' мм — проверьте запас места в корпусе.');
+      }
+      element('checks').replaceChildren(...checks.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+
+      const hasGpuGames = gpuGameCount(gpu.id) > 0;
+      link('games').hidden = !hasGpuGames && !game;
+      link('games').href = game ? '/games/' + game.id + '/?res=' + resolution : '/games/?gpu=' + gpu.id + '&res=' + resolution;
+      link('compare').hidden = !pair;
+      link('details').hidden = pair;
+      link('details').href = '/gpu/' + gpu.slug + '/';
+      if (old && pair) {
+        const pairSlug = staticPairSlug('gpu', old.id, gpu.id);
+        link('compare').href = pairSlug && resolution === 'fhd'
+          ? '/compare/' + pairSlug + '/'
+          : '/?type=gpu&a=' + old.slug + '&b=' + gpu.slug + '&res=' + resolution;
+      }
+
       const url = new URL(location.href);
-      new FormData(form).forEach((value,key) => {
-        if (value && !((key === 'pcie' && value === 'auto') || (key === 'hz' && value === '144'))) url.searchParams.set(key, String(value));
-        else url.searchParams.delete(key);
+      new FormData(form).forEach((value, key) => {
+        if (value && !((key === 'pcie' && value === 'auto') || (key === 'hz' && !hzTouched && value === '144'))) {
+          url.searchParams.set(key, String(value));
+        } else {
+          url.searchParams.delete(key);
+        }
       });
       if (sale.disabled) url.searchParams.delete('sale');
       history.replaceState(null, '', url);
     }
+
+    document.getElementById('copy-calc')!.addEventListener('click', async e => {
+      const span = (e.currentTarget as HTMLElement).querySelector('span')!;
+      try {
+        await navigator.clipboard.writeText(location.href);
+        span.textContent = 'Ссылка скопирована ✓';
+        setTimeout(() => { span.textContent = 'Скопировать ссылку'; }, 2000);
+      } catch {}
+    });
+
     monitor.addEventListener('toggle', compute);
     form.addEventListener('input', event => {
-      if(event.target===field('game') || event.target===field('gpu')){
-        const test=games.find(g=>g.id===field('game').value);
-        const row=test?.results.find(r=>r.gpuId===field('gpu').value);
-        const options=resKeys.filter(k=>row?row[k]:test?.tests[k]);
-        if(options.length && !options.some(k=>k===field('res').value))field('res').value=options[0];
+      if (event.target === field('game') || event.target === field('gpu')) {
+        const test = games.find(g => g.id === field('game').value);
+        const row = test?.results.find(r => r.gpuId === field('gpu').value);
+        const options = resKeys.filter(k => row ? row[k] : test?.tests[k]);
+        if (options.length && !options.some(k => k === field('res').value)) field('res').value = options[0];
       }
       if (event.target === field('gpu')) field('price').value = '';
-      if (event.target === field('old')) {
-        field('sale').value = '';
-      }
+      if (event.target === field('old')) field('sale').value = '';
       compute();
     });
     form.addEventListener('reset', () => requestAnimationFrame(() => {
-      refresh.forEach(update=>update());
+      hzTouched = false;
+      refresh.forEach(update => update());
       prices.open = monitor.open = false;
       compute();
     }));
     form.addEventListener('submit', event => {
       event.preventDefault();
-      element('calc-output').focus({preventScroll:true});
+      element('calc-output').focus({ preventScroll: true });
       element('calc-output').scrollIntoView();
     });
     compute();
@@ -251,10 +339,9 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
 <style>
   .calculator { align-items: start; gap: clamp(24px, 4vw, 56px); }
   .calculator h2 { font-size: 1.18rem; margin-bottom: 10px; }
-  .option summary, .check-list summary { font-size: .94rem; font-weight: 520; color: var(--accent); padding-block: 9px; }
+  .option summary { font-size: .94rem; font-weight: 520; color: var(--accent); padding-block: 9px; }
   .option { border-top: 1px solid var(--border); padding-top: 6px; }
   .option .double, .option .costs { padding-top: 8px; }
-  .check-list { margin-top: 6px; }
   .calculator input[type=number] { -moz-appearance: textfield; appearance: textfield; }
   .calculator input::-webkit-inner-spin-button { appearance: none; }
   .calculator .card { padding: 22px; }
@@ -273,9 +360,10 @@ import { ArrowDown, RotateCcw } from '@lucide/astro';
   dt { color:var(--text-muted); }
   dd { margin:0; font-weight:560; text-align:right; }
   #custom-total { color:var(--accent); }
-  #checks :global(p) { color:var(--amber); font-size:.9rem; }
+  #checks :global(p) { color:var(--amber); font-size:.9rem; margin: 8px 0; }
   .calculator form label > :global(button.choose-model), #calc-game { font-size:1rem; }
-  #calc-output .buttons { gap:16px; }
+  #calc-output .buttons { gap:16px; align-items:center; }
+  .copy-btn { background:none; border:0; padding:0; cursor:pointer; font-family:inherit; }
   @media(min-width: 721px) {
     .calculator .buttons button[type=submit] { display: none; }
   }

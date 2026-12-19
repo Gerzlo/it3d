@@ -3,16 +3,16 @@ import Layout from '../layouts/Layout.astro';
 import Comparison from './Comparison.astro';
 import { selection, type Kind } from '../lib/comparison';
 
-interface Props { kind?: Kind; left?: string; right?: string }
-const { kind = 'gpu', left, right } = Astro.props;
-const [a,b] = selection(kind, [left, right]);
+interface Props { kind?: Kind; left?: string; right?: string; canonical?: string }
+const { kind = 'gpu', left, right, canonical } = Astro.props;
+const [a, b] = selection(kind, [left, right]);
 const title = left && right
-  ? a.shortName + ' и ' + b.shortName + ' — сравнение характеристик и цен'
+  ? a.shortName + ' и ' + b.shortName + ' — сравнение характеристик и тестов'
   : 'Сравнение видеокарт и процессоров';
 const description = left && right
-  ? 'Производительность, цена и характеристики ' + a.name + ' и ' + b.name + '.'
-  : 'Сравните характеристики, цены на старте и тесты от двух до пяти моделей.';
+  ? 'Сравнение производительности, характеристик и стартовых цен ' + a.name + ' и ' + b.name + '.'
+  : 'Сравните характеристики, цены на старте и игровые тесты от двух до пяти видеокарт или процессоров.';
 ---
-<Layout title={title} description={description} active="compare">
+<Layout title={title} description={description} active="compare" canonical={canonical}>
   <Comparison kind={kind} left={a.slug} right={b.slug} />
 </Layout>

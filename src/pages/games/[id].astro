@@ -1,0 +1,14 @@
+---
+import GamesExplorer from '../../components/GamesExplorer.astro';
+import { games, type Game } from '../../lib/games';
+
+interface Props { game: Game }
+
+export function getStaticPaths() {
+  return games.map(game => ({
+    params: { id: game.id },
+    props: { game },
+  }));
+}
+---
+<GamesExplorer game={Astro.props.game} />

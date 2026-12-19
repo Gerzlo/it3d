@@ -1,0 +1,376 @@
+---
+import GamePicker from './GamePicker.astro';
+import ModelPicker from './ModelPicker.astro';
+import Layout from '../layouts/Layout.astro';
+import { gpus, launch } from '../lib/hardware';
+import { games, type Game } from '../lib/games';
+import { formatFps, resolutions, resKeys, type Resolution } from '../lib/utils';
+
+interface Props {
+  game?: Game;
+}
+
+const { game: propGame } = Astro.props;
+const initialGame = propGame ?? games.find(g => g.id === 'cyberpunk-2077') ?? games[0];
+const initialRes: Resolution = initialGame.tests.fhd ? 'fhd' : (resKeys.find(k => initialGame.tests[k]) ?? 'fhd');
+const initialTest = initialGame.tests[initialRes];
+const initialResults = initialGame.results
+  .filter(r => r[initialRes] != null)
+  .sort((a, b) => b[initialRes]! - a[initialRes]!);
+const maxInitialFps = initialResults[0]?.[initialRes] ?? 1;
+
+function badgeFor(fps: number) {
+  const cls = 'badge' + (fps < 40 ? ' badge-bad' : fps < 60 ? ' badge-warn' : ' badge-good');
+  const text = fps >= 100 ? 'Очень плавно' : fps >= 60 ? 'Плавно' : fps >= 40 ? 'Ниже 60 FPS' : 'Ниже 40 FPS';
+  return { cls, text };
+}
+
+const topSample = initialResults.slice(0, 3).map(r => {
+  const g = gpus.find(m => m.id === r.gpuId);
+  return g ? g.shortName + ' (' + formatFps(r[initialRes]) + ' FPS)' : null;
+}).filter(Boolean).join(', ');
+
+const pageTitle = propGame
+  ? `${initialGame.name} (${initialGame.year}) — FPS видеокарт в 1080p, 1440p и 4K`
+  : 'FPS в играх — тесты видеокарт в 1080p, 1440p и 4K';
+
+const pageDescription = propGame
+  ? `Тесты видеокарт в ${initialGame.name} (${resolutions[initialRes]}${initialTest ? ', ' + initialTest.preset : ''}): ${topSample}.`
+  : 'Реальные тесты видеокарт в 96 играх (Cyberpunk 2077, CS2, Battlefield 6, S.T.A.L.K.E.R. 2, Alan Wake 2) в 1080p, 1440p и 4K.';
+---
+
+<Layout title={pageTitle} description={pageDescription} active="games">
+  <div class="page-head">
+    <h1>{propGame ? initialGame.name : 'FPS в играх'}</h1>
+  </div>
+
+  <ModelPicker/>
+  <GamePicker/>
+  <div class="control-bar">
+    <div class="seg-group" id="games-mode">
+      <button type="button" class="seg-btn active" data-mode="by-game" aria-pressed="true">По игре</button>
+      <button type="button" class="seg-btn" data-mode="by-gpu" aria-pressed="false">По видеокарте</button>
+    </div>
+
+    <select id="game-select" aria-label="Выберите игру" style="min-width: 0; flex: 1 1 220px;">
+      {games.map(g => (
+        <option value={g.id} selected={g.id === initialGame.id}>{g.name}</option>
+      ))}
+    </select>
+
+    <select id="gpu-select" aria-label="Выберите видеокарту" style="min-width: 0; flex: 1 1 220px;" hidden>
+      {gpus.map(g => (
+        <option value={g.id}>{g.shortName}</option>
+      ))}
+    </select>
+
+    <div class="seg-group" id="game-res">
+      {resKeys.map(key => (
+        <button
+          type="button"
+          class:list={['seg-btn', { active: key === initialRes }]}
+          data-res={key}
+          aria-pressed={key === initialRes}
+          disabled={!initialGame.tests[key]}
+        >
+          {resolutions[key]}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div id="games-root" class="by-game" data-res={initialRes} data-initial-game={initialGame.id} data-dedicated={propGame ? '1' : ''}>
+    <h2>{initialGame.name} · {resolutions[initialRes]}</h2>
+    {initialTest && (
+      <p class="section-sub">
+        {initialTest.preset} · <a href={initialTest.url} target="_blank" rel="noopener noreferrer">{initialGame.source} · {initialGame.year} ↗</a>
+      </p>
+    )}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Видеокарта</th>
+            <th>Средний FPS</th>
+            <th>Плавность</th>
+            <th>На старте</th>
+          </tr>
+        </thead>
+        <tbody>
+          {initialResults.map(result => {
+            const gpu = gpus.find(m => m.id === result.gpuId);
+            if (!gpu) return null;
+            const fps = result[initialRes]!;
+            const b = badgeFor(fps);
+            return (
+              <tr>
+                <td><a class="row-link" data-brand={gpu.brand} href={`/gpu/${gpu.slug}/`}>{gpu.shortName}</a></td>
+                <td class="bar-cell">
+                  <div class="bar-row">
+                    <div class="bar-track"><div class="bar-fill" style={`width:${(fps / maxInitialFps * 100).toFixed(1)}%`}></div></div>
+                    <strong>{formatFps(fps)} FPS</strong>
+                  </div>
+                </td>
+                <td><span class={b.cls}>{b.text}</span></td>
+                <td class="mono">{launch(gpu).label}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <details class="all-games" open={!propGame}>
+    <summary>Все игры в базе ({games.length})</summary>
+    <nav class="games-grid" aria-label="Каталог игр">
+      {games.map(g => (
+        <a href={`/games/${g.id}/`} aria-current={propGame?.id === g.id ? 'page' : undefined}>
+          <span>{g.name}</span><small>{g.year}</small>
+        </a>
+      ))}
+    </nav>
+  </details>
+
+  <template id="result-row">
+    <tr>
+      <td><a class="row-link"></a></td>
+      <td class="bar-cell">
+        <div class="bar-row">
+          <div class="bar-track"><div class="bar-fill"></div></div>
+          <strong></strong>
+        </div>
+      </td>
+      <td><span class="badge"></span></td>
+      <td class="mono"></td>
+    </tr>
+  </template>
+
+  <script>
+    import { enhanceSelect } from '../lib/picker';
+    import { gpus, launch } from '../lib/hardware';
+    import { games } from '../lib/games';
+    import { formatFps, resolutions, resKeys, type Resolution } from '../lib/utils';
+
+    const root = document.getElementById('games-root')!;
+    const pageHeading = document.querySelector<HTMLHeadingElement>('.page-head h1')!;
+    const dedicated = root.dataset.dedicated === '1';
+    const gameSelect = document.querySelector<HTMLSelectElement>('#game-select')!;
+    const gpuSelect = document.querySelector<HTMLSelectElement>('#gpu-select')!;
+    const template = document.querySelector<HTMLTemplateElement>('#result-row')!;
+    const params = new URLSearchParams(location.search);
+    const saved = params.get('res');
+    let resolution: Resolution = saved === 'qhd' || saved === 'uhd' || saved === 'fhd'
+      ? saved
+      : (root.dataset.res as Resolution) || 'fhd';
+    let byGame = !gpus.some(gpu => gpu.id === params.get('gpu'));
+
+    const queryGame = games.find(game => game.id === params.get('game'));
+    if (queryGame) gameSelect.value = queryGame.id;
+    gpuSelect.value = gpus.find(gpu => gpu.id === params.get('gpu'))?.id ?? 'rtx-5060-8gb';
+
+    enhanceSelect(gpuSelect, 'gpu');
+    const gpuButton = gpuSelect.nextElementSibling as HTMLButtonElement;
+
+    function describeFps(fps: number, badge: HTMLElement) {
+      badge.className = 'badge' + (fps < 40 ? ' badge-bad' : fps < 60 ? ' badge-warn' : ' badge-good');
+      badge.textContent = fps >= 100 ? 'Очень плавно' : fps >= 60 ? 'Плавно' : fps >= 40 ? 'Ниже 60 FPS' : 'Ниже 40 FPS';
+    }
+
+    function render(sync = true) {
+      const currentGame = games.find(game => game.id === gameSelect.value)!;
+      const currentGpu = gpus.find(gpu => gpu.id === gpuSelect.value)!;
+      const choices = resKeys.filter(key => byGame ? currentGame.tests[key] : games.some(g => g.results.some(r => r.gpuId === currentGpu.id && r[key] != null)));
+      if (choices.length && !choices.includes(resolution)) resolution = choices[0];
+      const quality = resolutions[resolution];
+      document.querySelectorAll<HTMLButtonElement>('#game-res button').forEach(b => {
+        b.disabled = !choices.includes(b.dataset.res as Resolution);
+      });
+      gpuButton.hidden = byGame;
+
+      if (dedicated) {
+        pageHeading.textContent = byGame ? currentGame.name : 'FPS в играх';
+      }
+
+      if (sync) {
+        if (byGame) {
+          const base = '/games/' + currentGame.id + '/';
+          const search = resolution !== 'fhd' ? '?res=' + resolution : '';
+          history.replaceState(null, '', base + search);
+          document.title = currentGame.name + ' (' + currentGame.year + ') — FPS видеокарт — IT 3D';
+        } else {
+          const url = new URL('/games/', location.origin);
+          url.searchParams.set('gpu', currentGpu.id);
+          url.searchParams.set('res', resolution);
+          history.replaceState(null, '', url);
+          document.title = currentGpu.shortName + ' — тесты в играх — IT 3D';
+        }
+      }
+      window.dispatchEvent(new Event('games-updated'));
+
+      for (const button of document.querySelectorAll<HTMLButtonElement>('.seg-btn')) {
+        const active = button.dataset.mode === (byGame ? 'by-game' : 'by-gpu') || button.dataset.res === resolution;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      }
+      root.className = byGame ? 'by-game' : 'by-gpu';
+      root.dataset.res = resolution;
+      const heading = document.createElement('h2');
+      heading.textContent = (byGame ? currentGame.name : currentGpu.name) + ' · ' + quality;
+      if (!byGame) heading.dataset.brand = currentGpu.brand;
+      root.replaceChildren(heading);
+
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      const table = document.createElement('table');
+      table.className = 'data-table';
+      const header = table.createTHead().insertRow();
+      const columns = byGame
+        ? ['Видеокарта', 'Средний FPS', 'Плавность', 'На старте']
+        : ['Игра', '1080p', '1440p', '4K', 'Плавность в ' + quality];
+      for (const title of columns) {
+        const th = document.createElement('th');
+        th.textContent = title;
+        header.append(th);
+      }
+      const body = table.createTBody();
+      if (byGame) {
+        const info = document.createElement('p');
+        const test = currentGame.tests[resolution]!;
+        info.textContent = test.preset + ' · ';
+        const source = document.createElement('a');
+        source.href = test.url;
+        source.target = '_blank';
+        source.rel = 'noopener noreferrer';
+        source.textContent = currentGame.source + ' · ' + currentGame.year + ' ↗';
+        info.className = 'section-sub';
+        info.append(source);
+        root.append(info);
+        const results = currentGame.results.filter(r => r[resolution] != null).sort((a, b) => b[resolution]! - a[resolution]!);
+        for (const result of results) {
+          const gpu = gpus.find(model => model.id === result.gpuId);
+          if (!gpu) continue;
+          const row = template.content.cloneNode(true) as DocumentFragment;
+          const link = row.querySelector('a')!;
+          link.href = '/gpu/' + gpu.slug + '/';
+          link.textContent = gpu.shortName;
+          link.dataset.brand = gpu.brand;
+          const fps = result[resolution]!;
+          row.querySelector<HTMLElement>('.bar-fill')!.style.width = (fps / results[0][resolution]! * 100) + '%';
+          row.querySelector('strong')!.textContent = formatFps(fps) + ' FPS';
+          row.querySelector('.mono')!.textContent = launch(gpu).label;
+          describeFps(fps, row.querySelector<HTMLElement>('.badge')!);
+          body.append(row);
+        }
+      } else {
+        const gpuGames = games
+          .map(game => ({ game, test: game.results.find(r => r.gpuId === currentGpu.id) }))
+          .filter((item): item is { game: typeof games[number]; test: NonNullable<typeof item.test> } =>
+            Boolean(item.test && (item.test.fhd != null || item.test.qhd != null || item.test.uhd != null)))
+          .sort((a, b) => (b.test[resolution] ?? -1) - (a.test[resolution] ?? -1) || b.game.year - a.game.year);
+
+        for (const { game, test } of gpuGames) {
+          const row = body.insertRow();
+          const link = document.createElement('a');
+          link.className = 'row-link';
+          link.href = '/games/' + game.id + '/' + (resolution !== 'fhd' ? '?res=' + resolution : '');
+          link.textContent = game.name;
+          row.insertCell().append(link);
+          for (const key of resKeys) {
+            const cell = row.insertCell();
+            cell.className = 'mono';
+            cell.textContent = test[key] == null ? '—' : formatFps(test[key]) + ' FPS';
+          }
+          const badgeCell = row.insertCell();
+          if (test[resolution] != null) {
+            const badge = document.createElement('span');
+            describeFps(test[resolution]!, badge);
+            badgeCell.append(badge);
+          } else {
+            badgeCell.textContent = '—';
+          }
+        }
+      }
+      if (!body.rows.length) {
+        const link = document.createElement('a');
+        link.className = 'text-link';
+        link.href = '/gpu/' + currentGpu.slug + '/';
+        link.textContent = 'Тестов по играм пока нет. Открыть сводные результаты →';
+        root.append(link);
+        return;
+      }
+      wrap.append(table);
+      root.append(wrap);
+    }
+
+    for (const button of document.querySelectorAll<HTMLButtonElement>('.seg-btn')) {
+      button.addEventListener('click', () => {
+        if (button.dataset.mode) byGame = button.dataset.mode === 'by-game';
+        if (button.dataset.res) resolution = button.dataset.res as Resolution;
+        render(true);
+      });
+    }
+    gameSelect.addEventListener('change', () => render(true));
+    gpuSelect.addEventListener('change', () => render(true));
+
+    // Перерисовываем при старте только если в URL есть параметры, отличающиеся от SSR-таблицы.
+    if (!byGame || queryGame || (saved && saved !== root.dataset.res)) {
+      render(false);
+    } else {
+      gpuButton.hidden = true;
+      window.dispatchEvent(new Event('games-updated'));
+    }
+  </script>
+</Layout>
+
+<style>
+  #games-root :global(.section-sub a) { color:var(--accent); font-weight:520; }
+  #games-root :global(.section-sub) { margin:20px 0 16px; }
+  .control-bar :global(.choose-model) { flex: 1 1 230px; }
+  @media(max-width:720px) {
+    #games-root.by-game :global(.mono)::before { content:'На старте '; color:var(--text-muted); font-size:.8rem; }
+  }
+  #games-root :global(h2) { margin: 24px 0 10px; font-size: 1.22rem; }
+  #games-root :global(.table-wrap) { margin-top: 14px; }
+  #games-root.by-gpu[data-res="fhd"] :global(td:nth-child(2)),
+  #games-root.by-gpu[data-res="qhd"] :global(td:nth-child(3)),
+  #games-root.by-gpu[data-res="uhd"] :global(td:nth-child(4)) {
+    color: var(--accent);
+    font-weight: 640;
+  }
+  .all-games {
+    margin-top: 36px;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+  .all-games summary {
+    font-weight: 600;
+    font-size: .96rem;
+    color: var(--accent);
+    padding-block: 6px;
+  }
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 4px 20px;
+    margin-top: 12px;
+  }
+  .games-grid a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--border);
+    font-size: .88rem;
+  }
+  .games-grid a:hover,
+  .games-grid a[aria-current="page"] {
+    color: var(--accent);
+    font-weight: 560;
+  }
+  .games-grid small {
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+</style>

@@ -3,56 +3,69 @@ import { ChevronRight, ArrowLeft, ArrowRightLeft, Calculator } from '@lucide/ast
 import Layout from '../layouts/Layout.astro';
 import Comparison from './Comparison.astro';
 import ModelPicker from './ModelPicker.astro';
-import { gpus, cpus, launch, type Model } from '../lib/hardware';
+import { findRivals, launch, modelYear, type Model } from '../lib/hardware';
+import { gpuGameCount } from '../lib/games';
 import { comparisonUrl } from '../lib/comparison';
 
-interface Props { model:Model }
-const {model} = Astro.props;
+interface Props { model: Model }
+const { model } = Astro.props;
 const kind = 'vram' in model ? 'gpu' : 'cpu';
-const price=launch(model).usd;
-const rivals = ('vram' in model ? gpus : cpus).filter(m=>m.id !== model.id && launch(m).usd != null)
-  .sort((a,b)=>Math.abs(launch(a).usd!-price!)-Math.abs(launch(b).usd!-price!))
-  .slice(0,4);
+const price = launch(model).usd;
+const rivals = findRivals(model, 5);
+const gameCount = kind === 'gpu' ? gpuGameCount(model.id) : 0;
 ---
 <Layout title={model.name + ' — характеристики и тесты'}
   description={'Характеристики, плюсы и тесты ' + model.name + (price ? '. Стартовая цена ' + launch(model).label + '.' : '.')}
   active={kind}>
-  <a class="text-link" href={'/'+kind+'/'}><ArrowLeft size={16}/> {kind==='gpu'?'Все видеокарты':'Все процессоры'}</a>
+  <a class="text-link" href={'/' + kind + '/'}><ArrowLeft size={16}/> {kind === 'gpu' ? 'Все видеокарты' : 'Все процессоры'}</a>
   <div class="product-header">
     <h1 data-brand={model.brand}>{model.name}</h1>
     <div>
       <button id="pick-rivals" class="btn btn-primary"><ArrowRightLeft size={17}/> Сравнить</button>
-      <a href={'/calculator/?'+kind+'='+model.id} class="btn btn-secondary"><Calculator size={17}/> В сборку</a>
+      <a href={'/calculator/?' + kind + '=' + model.slug} class="btn btn-secondary"><Calculator size={17}/> В сборку</a>
     </div>
   </div>
   <div class="product-layout">
     <Comparison kind={kind} left={model.id} single />
     <aside>
-      {price && <h2>Похожая цена на старте</h2>}
-      {price && rivals.map(r=>(
-        <a href={comparisonUrl(kind,[model,r])} class="option">
-          <span data-brand={r.brand}>{r.shortName}</span><small>{launch(r).label}</small><ChevronRight size={17}/>
-        </a>
-      ))}
+      <h2>{price ? 'С чем сравнивают' : 'Близкие модели'}</h2>
+      {rivals.map(r => {
+        const rPrice = launch(r).usd;
+        const sub = rPrice ? launch(r).label : ('vram' in r ? r.vram + ' ГБ · ' + modelYear(r) : String(modelYear(r)));
+        return (
+          <a href={comparisonUrl(kind, [model, r])} class="option">
+            <span data-brand={r.brand}>{r.shortName}</span><small>{sub}</small><ChevronRight size={17}/>
+          </a>
+        );
+      })}
 
-      <section>
-        {kind==='gpu' && <a class="text-link" href={'/games/?gpu='+model.id}>Все тесты в играх →</a>}
-        {model.dzenArticle && <a class="text-link" href={model.dzenArticle} target="_blank" rel="noopener noreferrer">Разбор на Дзене ↗</a>}
-      </section>
+      {(gameCount > 0 || model.dzenArticle) && (
+        <section>
+          {gameCount > 0 && <a class="text-link" href={'/games/?gpu=' + model.id}>Тесты в играх ({gameCount}) →</a>}
+          {model.dzenArticle && <a class="text-link" href={model.dzenArticle} target="_blank" rel="noopener noreferrer">Разбор на Дзене ↗</a>}
+        </section>
+      )}
     </aside>
   </div>
   <ModelPicker/>
 </Layout>
 <script>
-  import {openPicker} from '../lib/picker';
-  import {catalog, type Kind} from '../lib/hardware';
-  import {comparisonUrl} from '../lib/comparison';
+  import type { Kind } from '../lib/utils';
   const page = document.querySelector<HTMLElement>('#comparison')!;
   const kind = page.dataset.kind as Kind;
-  const chosen = catalog(kind).filter(m=>m.id===page.dataset.left);
-  document.getElementById('pick-rivals')!.onclick = ()=>openPicker({
-    kind,chosen,onSelect:models=>location.assign(comparisonUrl(kind,models))
-  });
+  document.getElementById('pick-rivals')!.onclick = async () => {
+    const [{ openPicker }, { catalog }, { comparisonUrl }] = await Promise.all([
+      import('../lib/picker'),
+      import('../lib/hardware'),
+      import('../lib/comparison'),
+    ]);
+    const chosen = catalog(kind).filter(m => m.id === page.dataset.left);
+    openPicker({
+      kind,
+      chosen,
+      onSelect: models => location.assign(comparisonUrl(kind, models)),
+    });
+  };
 </script>
 <style>
   .product-header, .product-header div, .option { display:flex; align-items:center; gap:12px; }

@@ -1,23 +1,25 @@
 ---
-import { ArrowRightLeft, ChevronLeft, ChevronRight, Plus, ListChecks, Cpu, Gpu, ArrowDown } from '@lucide/astro';
+import { ArrowRightLeft, ChevronLeft, ChevronRight, Plus, ListChecks, Cpu, Gpu, ArrowDown, Link2 } from '@lucide/astro';
 import { selection, matrix, type Kind } from '../lib/comparison';
-import { catalog } from '../lib/hardware';
+import { catalog, type Gpu as GpuModel } from '../lib/hardware';
+import { bestResolution } from '../lib/games';
 import HardwareDrawing from './HardwareDrawing.astro';
 import ModelPicker from './ModelPicker.astro';
 import '../styles/matrix.css';
 
 interface Props { kind: Kind; left: string; right?: string; single?: boolean }
-const { kind, left, right, single=false } = Astro.props;
-const initial = single ? [catalog(kind).find(m=>m.id===left)!] : selection(kind,[left,right]);
+const { kind, left, right, single = false } = Astro.props;
+const initial = single ? [catalog(kind).find(m => m.id === left)!] : selection(kind, [left, right]);
+const initialRes = kind === 'gpu' ? bestResolution(initial as GpuModel[]) : 'fhd';
 ---
-<div id="comparison" data-kind={kind} data-left={left} data-right={right} class:list={{single}}>
+<div id="comparison" data-kind={kind} data-left={left} data-right={right} data-res={initialRes} class:list={{ single }}>
   {!single && (
     <header class="hero">
       <div class="blueprint"><HardwareDrawing/></div>
       <h1>Сравнение комплектующих</h1>
       <div id="cmp-type" role="group" aria-label="Что сравнить">
-        {(['gpu','cpu'] as const).map(type => (
-          <button class:list={['seg-btn',{active:type === kind}]} data-type={type} aria-pressed={type === kind}>
+        {(['gpu', 'cpu'] as const).map(type => (
+          <button class:list={['seg-btn', { active: type === kind }]} data-type={type} aria-pressed={type === kind}>
             {type === 'gpu' ? <Gpu size={20}/> : <Cpu size={19}/>} {type === 'gpu' ? 'Видеокарты' : 'Процессоры'}
           </button>
         ))}
@@ -27,6 +29,7 @@ const initial = single ? [catalog(kind).find(m=>m.id===left)!] : selection(kind,
       <button id="manage"><Plus size={18}/><ListChecks size={18}/><span>Добавить модель</span> <small>2 / 5</small></button>
       <label class="difference"><input type="checkbox" id="difference"/>Только различия</label>
       <button id="jump" class="text-link">К тестам <ArrowDown size={16}/></button>
+      <button type="button" id="share-cmp" class="text-link"><Link2 size={15}/> <span>Ссылка</span></button>
     </div>
   )}
   <table class="matrix">
@@ -44,8 +47,8 @@ const initial = single ? [catalog(kind).find(m=>m.id===left)!] : selection(kind,
         </tr>
         <tr id="names">
           <th scope="col"><button id="swap" aria-label="Поменять модели местами" title="Поменять модели местами"><ArrowRightLeft size={19}/></button></th>
-          {Array.from({length:5}, (_,i) => (
-            <th data-col={i} scope="col" hidden={i>=2}>
+          {Array.from({ length: 5 }, (_, i) => (
+            <th data-col={i} scope="col" hidden={i >= 2}>
               <button class="choose-model" data-edit={i} aria-haspopup="dialog">
                 {initial[i] && <span data-brand={initial[i].brand}>{initial[i].shortName}</span>}
               </button>
@@ -54,149 +57,230 @@ const initial = single ? [catalog(kind).find(m=>m.id===left)!] : selection(kind,
         </tr>
       </thead>
     )}
-    <tbody id="cmp-root" set:html={matrix(initial)}></tbody>
+    <tbody id="cmp-root" set:html={matrix(initial, initialRes)}></tbody>
   </table>
   {!single && <a class="btn btn-secondary" id="to-calculator" href="/calculator/">Проверить в калькуляторе</a>}
 </div>
 {!single && <ModelPicker/>}
 
 <script>
-  import { selection, matrix, comparisonUrl, keys, type Kind, type Resolution } from '../lib/comparison';
-  import { brandName, openPicker } from '../lib/picker';
-  import { catalog, bestResolution, type Model, type Gpu } from '../lib/hardware';
+  import type { Kind, Resolution } from '../lib/utils';
 
   const root = document.querySelector<HTMLElement>('#comparison')!;
   const table = root.querySelector('table')!;
   const body = table.tBodies[0];
   const single = root.classList.contains('single');
   const params = new URLSearchParams(location.search);
-  const preset = single || location.pathname.includes('-vs-');
-  let kind: Kind = (preset ? root.dataset.kind : params.get('type')) === 'cpu' ? 'cpu' : 'gpu';
-  const resolution = params.get('res');
-  let res: Resolution = resolution === 'qhd' || resolution === 'uhd' ? resolution : 'fhd';
-  const picks = { gpu:selection('gpu'), cpu:selection('cpu') };
-  picks[kind] = single ? [catalog(kind).find(m=>m.id === root.dataset.left)!]
-    : selection(kind, preset ? [root.dataset.left,root.dataset.right] : keys.map(key=>params.get(key)));
-  let allGames=false;
-  function autoResolution(){
-    if(kind==='gpu')res=bestResolution(picks.gpu as Gpu[]);
-    allGames=false;
-  }
-  if(!['fhd','qhd','uhd'].includes(resolution??''))autoResolution();
-  const pages = root.querySelector<HTMLElement>('#pages')!;
-  const tools = root.querySelectorAll<HTMLButtonElement>('[data-type]');
-  const names = root.querySelectorAll<HTMLButtonElement>('[data-edit]');
-  const manage = root.querySelector<HTMLButtonElement>('#manage')!;
-  const swap = root.querySelector<HTMLButtonElement>('#swap')!;
-  let offset = 0;
-  let capacity = 2;
 
-  function layout() {
-    const count = picks[kind].length;
-    capacity = Math.min(count, Math.max(2, Math.floor((table.clientWidth - 156)/164)));
-    offset = Math.max(0,Math.min(offset,count-capacity));
-    pages.hidden = count <= capacity;
-    pages.querySelector('span')!.textContent = 'Модели ' + (offset+1) + '–' + (offset+capacity) + ' из ' + count;
-    pages.querySelector('button')!.disabled = offset === 0;
-    pages.querySelectorAll('button')[1].disabled = offset+capacity >= count;
-    table.querySelectorAll<HTMLElement>('[data-col]').forEach(cell => {
-      const col = Number(cell.dataset.col);
-      cell.hidden = col < offset || col >= offset+capacity;
-    });
-    table.querySelectorAll<HTMLTableCellElement>('td[colspan]').forEach(td=>td.colSpan=capacity+1);
-    swap.hidden = count > 2;
-    swap.parentElement!.classList.toggle('many', count > 2);
-  }
+  if (single) {
+    // На карточке процессора таблица полностью статична — не грузим JSON-каталоги вообще.
+    if (root.dataset.kind === 'gpu') {
+      let res: Resolution = (params.get('res') === 'qhd' || params.get('res') === 'uhd' || params.get('res') === 'fhd')
+        ? (params.get('res') as Resolution)
+        : (root.dataset.res as Resolution) || 'fhd';
+      let allGames = false;
 
-  function render(sync=true) {
-    const models = picks[kind];
-    body.innerHTML = matrix(models,res,allGames);
-    const target=body.querySelector<HTMLElement>('.matrix-title');
-    const jump=document.querySelector<HTMLButtonElement>('#jump');
-    if(jump){
-      jump.hidden=!target;
-      jump.onclick=()=>target?.scrollIntoView({block:'start'});
-    }
-    if (!single) {
-      root.dataset.kind = kind;
-      for (const button of tools) {
-        const active = kind === button.dataset.type;
-        button.setAttribute('aria-pressed',String(active));
-        button.classList.toggle('active',active);
+      async function renderSingle(sync: boolean) {
+        const [{ matrix }, { catalog }] = await Promise.all([
+          import('../lib/comparison'),
+          import('../lib/hardware'),
+        ]);
+        const model = catalog('gpu').find(m => m.id === root.dataset.left)!;
+        body.innerHTML = matrix([model], res, allGames);
+        if (sync) {
+          const url = new URL(location.href);
+          url.searchParams.set('res', res);
+          history.replaceState(null, '', url);
+        }
       }
-      manage.classList.toggle('full',models.length===5);
-      manage.querySelector('span')!.textContent = models.length === 5 ? 'Изменить' : 'Добавить модель';
-      manage.querySelector('small')!.textContent = models.length + ' / 5';
-      models.forEach((item,index) => {
-        names[index].replaceChildren(brandName(item));
-        names[index].setAttribute('aria-label','Заменить ' + item.brand + ' ' + item.shortName);
+
+      if (res !== root.dataset.res) renderSingle(false);
+
+      body.addEventListener('click', async e => {
+        if ((e.target as HTMLElement).closest('[data-more]')) {
+          allGames = true;
+          await renderSingle(false);
+          return;
+        }
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-res]');
+        if (!btn) return;
+        res = btn.dataset.res as Resolution;
+        await renderSingle(true);
+        body.querySelector<HTMLButtonElement>('[data-res="' + res + '"]')?.focus({ preventScroll: true });
       });
-      const link = root.querySelector<HTMLAnchorElement>('#to-calculator')!;
-      link.href = kind === 'cpu' ? '/calculator/?cpu=' + models[0].slug :
-        '/calculator/?old=' + models[0].slug + '&gpu=' + models[1].slug + '&res=' + res;
-      link.textContent = kind === 'cpu' ? 'Проверить ' + models[0].shortName + ' в сборке' : 'Апгрейд с ' + models[0].shortName + ' на ' + models[1].shortName;
-      link.hidden = models.length > 2;
-      layout();
     }
-    if (sync) {
-      if (single) {
-        const url = new URL(location.href);
-        url.searchParams.set('res',res);
-        history.replaceState(null,'',url);
-      } else {
-        document.title = models.map(m=>m.shortName).join(' и ') + ' — сравнение IT 3D';
-        const url=comparisonUrl(kind,models,res);
-        history.replaceState(null,'',location.pathname==='/'?url.replace('/compare/','/'):url);
-      }
-    }
-  }
+  } else {
+    Promise.all([
+      import('../lib/comparison'),
+      import('../lib/picker'),
+      import('../lib/hardware'),
+      import('../lib/games'),
+    ]).then(([{ selection, matrix, comparisonUrl, keys }, { brandName, openPicker }, { approxGpuTierFhd }, { bestResolution }]) => {
+      type Model = ReturnType<typeof selection>[number];
+      type Gpu = Extract<Model, { vram: number }>;
 
-  body.addEventListener('click', e => {
-    if((e.target as HTMLElement).closest('[data-more]')){
-      allGames=true;
-      render(false);
-      return;
-    }
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-res]');
-    if (!btn) return;
-    res = btn.dataset.res as Resolution;
-    render();
-    body.querySelector<HTMLButtonElement>('[data-res="'+res+'"]')?.focus({preventScroll:true});
-  });
-  if (!single) {
-    function pick(index?:number) {
-      openPicker({kind,chosen:picks[kind],index,onSelect:(models:Model[])=>{
-        if (index === undefined) offset = models.length > picks[kind].length ? models.length-capacity : 0;
-        picks[kind]=models;
-        autoResolution();
-        render();
-      }});
-    }
-    manage.onclick = () => pick();
-    names.forEach((button,index)=>button.onclick = () => pick(index));
-    tools.forEach(button => button.onclick = () => {
-      if(kind===button.dataset.type)return;
-      kind = button.dataset.type as Kind;
-      offset = 0;
-      render();
-    });
-    swap.onclick = () => { picks[kind].reverse(); render(); };
-    root.querySelector<HTMLInputElement>('#difference')!.onchange = e => {
-      table.classList.toggle('only-changes',(e.target as HTMLInputElement).checked);
-    };
-    pages.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{offset += i ? 1 : -1; layout();});
-    let start: Touch | undefined;
-    table.addEventListener('touchstart',e=>{start=e.touches.length===1 ? e.touches[0] : undefined;},{passive:true});
-    table.addEventListener('touchend',e=>{
-      if (!start || pages.hidden) return;
-      const end=e.changedTouches[0], dx=start.clientX-end.clientX;
-      if (Math.abs(dx)>55 && Math.abs(dx)>Math.abs(start.clientY-end.clientY)*2) {
-        offset+=dx>0 ? 1 : -1;
-        layout();
+      const isStaticPair = location.pathname.includes('-vs-');
+      let kind: Kind = (isStaticPair ? root.dataset.kind : params.get('type')) === 'cpu' ? 'cpu' : 'gpu';
+      const urlRes = params.get('res');
+      let res: Resolution = urlRes === 'qhd' || urlRes === 'uhd' ? urlRes : (root.dataset.res as Resolution) || 'fhd';
+      const picks = { gpu: selection('gpu'), cpu: selection('cpu') };
+      const hasQueryModels = keys.some(k => params.has(k));
+      picks[kind] = selection(kind, isStaticPair && !hasQueryModels ? [root.dataset.left, root.dataset.right] : keys.map(key => params.get(key)));
+      let allGames = false;
+
+      function autoResolution() {
+        if (kind === 'gpu') res = bestResolution(picks.gpu as Gpu[]);
+        allGames = false;
       }
-      start=undefined;
-    },{passive:true});
-    window.addEventListener('resize',layout);
+      if (!['fhd', 'qhd', 'uhd'].includes(urlRes ?? '')) autoResolution();
+
+      const pages = root.querySelector<HTMLElement>('#pages')!;
+      const tools = root.querySelectorAll<HTMLButtonElement>('[data-type]');
+      const names = root.querySelectorAll<HTMLButtonElement>('[data-edit]');
+      const manage = root.querySelector<HTMLButtonElement>('#manage')!;
+      const swap = root.querySelector<HTMLButtonElement>('#swap')!;
+      let offset = 0;
+      let capacity = 2;
+
+      function layout() {
+        const count = picks[kind].length;
+        capacity = Math.min(count, Math.max(2, Math.floor((table.clientWidth - 156) / 164)));
+        offset = Math.max(0, Math.min(offset, count - capacity));
+        pages.hidden = count <= capacity;
+        pages.querySelector('span')!.textContent = 'Модели ' + (offset + 1) + '–' + (offset + capacity) + ' из ' + count;
+        pages.querySelector('button')!.disabled = offset === 0;
+        pages.querySelectorAll('button')[1].disabled = offset + capacity >= count;
+        table.querySelectorAll<HTMLElement>('[data-col]').forEach(cell => {
+          const col = Number(cell.dataset.col);
+          cell.hidden = col < offset || col >= offset + capacity;
+        });
+        table.querySelectorAll<HTMLTableCellElement>('td[colspan]').forEach(td => { td.colSpan = capacity + 1; });
+        swap.hidden = count > 2;
+        swap.parentElement!.classList.toggle('many', count > 2);
+      }
+
+      function updateCalculatorLink(models: Model[]) {
+        const link = root.querySelector<HTMLAnchorElement>('#to-calculator')!;
+        if (kind === 'cpu') {
+          link.href = '/calculator/?cpu=' + models[0].slug;
+          link.textContent = 'Проверить ' + models[0].shortName + ' в сборке';
+          return;
+        }
+        const cards = models as Gpu[];
+        if (cards.length === 2) {
+          const [slower, faster] = approxGpuTierFhd(cards[0]) <= approxGpuTierFhd(cards[1])
+            ? [cards[0], cards[1]]
+            : [cards[1], cards[0]];
+          if (approxGpuTierFhd(faster) > approxGpuTierFhd(slower) * 1.15) {
+            link.href = '/calculator/?old=' + slower.slug + '&gpu=' + faster.slug + '&res=' + res;
+            link.textContent = 'Апгрейд с ' + slower.shortName + ' на ' + faster.shortName;
+            return;
+          }
+        }
+        link.href = '/calculator/?gpu=' + cards[0].slug + '&res=' + res;
+        link.textContent = 'Проверить ' + cards[0].shortName + ' в калькуляторе';
+      }
+
+      function render(sync = true) {
+        const models = picks[kind];
+        body.innerHTML = matrix(models, res, allGames);
+        const target = body.querySelector<HTMLElement>('.matrix-title');
+        const jump = document.querySelector<HTMLButtonElement>('#jump');
+        if (jump) {
+          jump.hidden = !target;
+          jump.onclick = () => target?.scrollIntoView({ block: 'start' });
+        }
+        root.dataset.kind = kind;
+        for (const button of tools) {
+          const active = kind === button.dataset.type;
+          button.setAttribute('aria-pressed', String(active));
+          button.classList.toggle('active', active);
+        }
+        manage.classList.toggle('full', models.length === 5);
+        manage.querySelector('span')!.textContent = models.length === 5 ? 'Изменить' : 'Добавить модель';
+        manage.querySelector('small')!.textContent = models.length + ' / 5';
+        models.forEach((item, index) => {
+          names[index].replaceChildren(brandName(item));
+          names[index].setAttribute('aria-label', 'Заменить ' + item.brand + ' ' + item.shortName);
+        });
+        updateCalculatorLink(models);
+        layout();
+
+        if (sync) {
+          document.title = models.map(m => m.shortName).join(' и ') + ' — сравнение IT 3D';
+          const exactPairPath = models.length === 2 ? '/compare/' + models[0].slug + '-vs-' + models[1].slug + '/' : '';
+          if (isStaticPair && location.pathname === exactPairPath) {
+            const nextUrl = exactPairPath + (kind === 'gpu' && res !== root.dataset.res ? '?res=' + res : '');
+            history.replaceState(null, '', nextUrl);
+          } else {
+            history.replaceState(null, '', comparisonUrl(kind, models, res, true));
+          }
+        }
+      }
+
+      body.addEventListener('click', e => {
+        if ((e.target as HTMLElement).closest('[data-more]')) {
+          allGames = true;
+          render(false);
+          return;
+        }
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-res]');
+        if (!btn) return;
+        res = btn.dataset.res as Resolution;
+        render();
+        body.querySelector<HTMLButtonElement>('[data-res="' + res + '"]')?.focus({ preventScroll: true });
+      });
+
+      function pick(index?: number) {
+        openPicker({
+          kind,
+          chosen: picks[kind],
+          index,
+          onSelect: (models: Model[]) => {
+            if (index === undefined) offset = models.length > picks[kind].length ? models.length - capacity : 0;
+            picks[kind] = models;
+            autoResolution();
+            render();
+          },
+        });
+      }
+
+      manage.onclick = () => pick();
+      names.forEach((button, index) => { button.onclick = () => pick(index); });
+      tools.forEach(button => {
+        button.onclick = () => {
+          if (kind === button.dataset.type) return;
+          kind = button.dataset.type as Kind;
+          offset = 0;
+          render();
+        };
+      });
+      swap.onclick = () => { picks[kind].reverse(); render(); };
+      root.querySelector<HTMLInputElement>('#difference')!.onchange = e => {
+        table.classList.toggle('only-changes', (e.target as HTMLInputElement).checked);
+      };
+      root.querySelector<HTMLButtonElement>('#share-cmp')?.addEventListener('click', async e => {
+        const span = (e.currentTarget as HTMLElement).querySelector('span')!;
+        try {
+          await navigator.clipboard.writeText(location.href);
+          span.textContent = 'Скопировано ✓';
+          setTimeout(() => { span.textContent = 'Ссылка'; }, 2000);
+        } catch {}
+      });
+      pages.querySelectorAll('button').forEach((btn, i) => { btn.onclick = () => { offset += i ? 1 : -1; layout(); }; });
+      let start: Touch | undefined;
+      table.addEventListener('touchstart', e => { start = e.touches.length === 1 ? e.touches[0] : undefined; }, { passive: true });
+      table.addEventListener('touchend', e => {
+        if (!start || pages.hidden) return;
+        const end = e.changedTouches[0], dx = start.clientX - end.clientX;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(start.clientY - end.clientY) * 2) {
+          offset += dx > 0 ? 1 : -1;
+          layout();
+        }
+        start = undefined;
+      }, { passive: true });
+      window.addEventListener('resize', layout);
+      render(false);
+    });
   }
-  render(false);
 </script>

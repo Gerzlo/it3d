@@ -455,14 +455,51 @@ table.data-table tbody tr:hover {
 .site-footer {
   border-top: 1px solid var(--border);
   background: var(--bg-elevated);
-  padding: 28px 0 36px;
+  padding: 24px 0 28px;
   font-size: 0.85rem;
   color: var(--text-muted);
 }
-.footer-line { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
-.footer-line:first-child { align-items: center; margin-bottom: 12px; }
-.footer-line .brand-link { color: var(--text); font-size: 1.15rem; }
-.footer-note { margin: 0; max-width: 78ch; line-height: 1.55; font-size: 0.83rem; color: var(--text-muted); }
+.footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+}
+.footer-top .brand-link {
+  color: var(--text);
+  font-size: 1.12rem;
+}
+.footer-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+.footer-nav a {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 4px 0;
+  transition: color 0.15s;
+}
+.footer-nav a:hover {
+  color: var(--accent);
+}
+.footer-dzen {
+  font-size: 0.88rem;
+}
+.footer-bottom {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.footer-note {
+  margin: 0;
+  line-height: 1.5;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
 summary { cursor: pointer; }
 summary:hover { color: var(--accent); }
 button, select { font-family: inherit; }

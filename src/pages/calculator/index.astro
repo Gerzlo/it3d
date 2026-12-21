@@ -4,7 +4,7 @@ import ModelPicker from '../../components/ModelPicker.astro';
 import Layout from '../../layouts/Layout.astro';
 import { catalog } from '../../lib/hardware';
 import { games } from '../../lib/games';
-import { RotateCcw, Link2, ArrowRight } from '@lucide/astro';
+import { RotateCcw, Link2, ArrowRight, Search } from '@lucide/astro';
 
 const gpuList = catalog('gpu');
 const cpuList = catalog('cpu');
@@ -68,7 +68,7 @@ const ramPresets = [
 ---
 
 <Layout title="Калькулятор ПК — проверка сборки и расчёт апгрейда" active="calculator"
-  description="Удобное сравнение Старого и Нового ПК или проверка одной сборки: совместимость процессора, платы, ОЗУ и БП, расчёт FPS и итог апгрейда.">
+  description="Сравните Старый и Новый ПК или проверьте одну сборку: совместимость комплектующих, плюсы и минусы апгрейда и точный расчёт FPS в играх.">
 
   <ModelPicker/>
   <GamePicker/>
@@ -239,9 +239,9 @@ const ramPresets = [
       </section>
     </div>
 
-    <!-- Пустое состояние (пока ничего не выбрано) -->
+    <!-- Пустое состояние -->
     <div id="calc-empty" class="calc-empty">
-      <p>Выберите комплектующие выше (или заполните Старый ПК и нажмите <b>«В Новый ПК →»</b>), чтобы увидеть FPS, совместимость и плюсы/минусы обновления.</p>
+      <p>Выберите комплектующие выше (или заполните Старый ПК и нажмите <b>«В Новый ПК →»</b>), чтобы увидеть совместимость, разницу и FPS в играх.</p>
       <div class="preset-chips">
         <span>Быстрый пример:</span>
         <button type="button" data-preset="gpu-up">GTX 1660 Super → RTX 5060</button>
@@ -250,10 +250,10 @@ const ramPresets = [
       </div>
     </div>
 
-    <!-- Итог расчёта (появляется сразу после выбора) -->
+    <!-- Итог расчёта -->
     <section id="calc-output" class="output-wrap" hidden>
       <div class="result-top">
-        <!-- Левая карточка: FPS + выбор игры прямо на месте -->
+        <!-- Левая карточка: сводный FPS + выбор игры -->
         <div class="card metric-card">
           <div class="metric-head">
             <span class="metric-label" id="fps-title">FPS в играх · 1080p</span>
@@ -266,19 +266,19 @@ const ramPresets = [
           </div>
           <div id="fps" aria-live="polite">—</div>
           <div id="bars"></div>
-          <p class="caption" id="test-note"></p>
+          <p class="caption" id="test-note" hidden></p>
         </div>
 
-        <!-- Правая карточка: Процессор + Совместимость сборки -->
+        <!-- Правая карточка: Процессор и совместимость -->
         <div class="card metric-card">
-          <span class="metric-label" id="cpu-label">Процессор и совместимость</span>
+          <span class="metric-label">Процессор и совместимость</span>
           <div id="cpu-headline" class="sub-metric">—</div>
           <p class="caption" id="cpu-note"></p>
           <div id="checks" class="checks-list"></div>
         </div>
       </div>
 
-      <!-- Разбор апгрейда: показывается только когда сравниваем Старый и Новый ПК -->
+      <!-- Разбор апгрейда (Старый ПК → Новый ПК) -->
       <div class="card upgrade-card" id="upgrade-summary" hidden>
         <div class="verdict-head">
           <span class="verdict-badge" id="verdict-badge">Итог</span>
@@ -298,46 +298,52 @@ const ramPresets = [
             <ul id="losses-list" class="impact-list"></ul>
           </div>
         </div>
-
-        <div id="replace-bar" class="replace-bar" hidden>
-          <span class="replace-label">Что меняем / докупаем:</span>
-          <div id="replace-tags" class="replace-tags"></div>
-        </div>
       </div>
 
-      <!-- Полезные ссылки и необязательный расчёт доплаты -->
-      <div class="calc-footer-bar">
-        <div class="output-links">
-          <a class="text-link" id="link-games" hidden>Тесты карты в играх →</a>
-          <a class="text-link" id="link-cmp-gpu" hidden>Сравнить видеокарты →</a>
-          <a class="text-link" id="link-cmp-cpu" hidden>Сравнить процессоры →</a>
-          <a class="text-link" id="link-details" hidden>Страница видеокарты →</a>
+      <!-- Таблица FPS в играх для обеих сборок -->
+      <div class="card games-fps-card" id="games-fps-card" hidden>
+        <div class="games-fps-head">
+          <div>
+            <h2 id="games-fps-title">FPS в играх: Старый ПК и Новый ПК</h2>
+            <p class="games-fps-sub" id="games-fps-sub"></p>
+          </div>
+          <div class="games-fps-controls">
+            <div class="games-search-wrap">
+              <Search size={15}/>
+              <input type="search" id="games-filter" placeholder="Найти игру…" aria-label="Фильтр игр" autocomplete="off" />
+            </div>
+            <div class="seg-group" id="games-table-res" role="group" aria-label="Разрешение в таблице игр"></div>
+          </div>
         </div>
 
-        <details class="costs-box" id="custom-costs">
-          <summary>Посчитать доплату в деньгах</summary>
-          <div class="costs-row">
-            <label>Новые детали
-              <input type="number" inputmode="numeric" name="p_buy" min="0" max="99999999" placeholder="Сумма покупки" />
-            </label>
-            <label>Продажа старых
-              <input type="number" inputmode="numeric" name="p_sale" min="0" max="99999999" placeholder="Выручка" />
-            </label>
-            <div class="cost-result">
-              <span id="cost-title">Итого к доплате</span>
-              <strong id="budget">0</strong>
-            </div>
-          </div>
-        </details>
+        <div class="table-wrap">
+          <table class="data-table calc-games-table" id="calc-games-table">
+            <thead id="calc-games-thead"></thead>
+            <tbody id="calc-games-tbody"></tbody>
+          </table>
+        </div>
+
+        <button type="button" class="more-calc-games" id="more-calc-games" hidden></button>
+        <p class="games-legend">
+          Точные значения — прямые замеры видеокарты на стенде; знак «~» — расчёт по ближайшим замерам с учётом процессора, памяти и PCIe.
+        </p>
       </div>
     </section>
   </form>
 
   <script>
     import { enhanceSelect } from '../../lib/picker';
-    import { gpus, cpus, commonSuite, approxGpuTierFhd, cpuFhdCeiling, type Gpu, type Cpu } from '../../lib/hardware';
-    import { games, sharedGameCount, gpuGameCount } from '../../lib/games';
-    import { formatFps, formatInt, resolutions, resKeys, staticPairSlug, type Resolution } from '../../lib/utils';
+    import { gpus, cpus, approxGpuTierFhd, cpuFhdCeiling, type Gpu, type Cpu } from '../../lib/hardware';
+    import { games } from '../../lib/games';
+    import {
+      cpuGamingIndex,
+      estimateBuildAverageFps,
+      estimateBuildGameFps,
+      rankedGamesForBuilds,
+      type BuildSpec,
+      type FpsEstimate,
+    } from '../../lib/fps-estimator';
+    import { formatFps, normalize, resolutions, resKeys, type Resolution } from '../../lib/utils';
 
     type MbSpec = { id: string; socket: string; ram: 'DDR4' | 'DDR5'; pcie: number; short: string; label: string };
     const MB_LIST: MbSpec[] = [
@@ -369,17 +375,17 @@ const ramPresets = [
 
     const form = document.querySelector<HTMLFormElement>('#config')!;
     const controls = form.elements;
-    const field = (name: string) => controls.namedItem(name) as HTMLSelectElement | HTMLInputElement;
     const sel = (name: string) => controls.namedItem(name) as HTMLSelectElement;
     const el = (id: string) => document.getElementById(id)!;
-    const anchor = (id: string) => el(id) as HTMLAnchorElement;
     const params = new URLSearchParams(location.search);
 
     let mode: 'upgrade' | 'single' = params.get('mode') === 'single' ? 'single' : 'upgrade';
+    let tableResMode: 'monitors' | Resolution = 'monitors';
+    let showAllTableGames = false;
 
     // Обратная совместимость со старыми ссылками
     const legacyMap: Record<string, string> = {
-      cpu: 'ncpu', gpu: 'ngpu', old: 'ogpu', res: 'nres', psu: 'npsu', hz: 'nhz', price: 'p_buy', p_gpu: 'p_buy', sale: 'p_sale',
+      cpu: 'ncpu', gpu: 'ngpu', old: 'ogpu', res: 'nres', psu: 'npsu', hz: 'nhz',
     };
     for (const [oldKey, newKey] of Object.entries(legacyMap)) {
       if (params.has(oldKey) && !params.has(newKey)) params.set(newKey, params.get(oldKey)!);
@@ -391,18 +397,11 @@ const ramPresets = [
       params.set('nramc', `${params.get('nram')}-${params.get('nramt') || 'DDR5'}`);
     }
 
-    for (const control of form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input,select')) {
+    for (const control of form.querySelectorAll<HTMLSelectElement>('select')) {
       const value = params.get(control.name);
-      if (value == null || !value) continue;
-      if (control instanceof HTMLSelectElement) {
-        if ([...control.options].some(o => o.value === value)) control.value = value;
-      } else if (control.type === 'number') {
-        if (/^\d{1,8}$/.test(value)) control.value = value;
-      }
+      if (value && [...control.options].some(o => o.value === value)) control.value = value;
     }
 
-    // Если в ссылке передана только новая сборка (например, со страницы видеокарты «В сборку»), оставляем удобный режим:
-    // если есть старые поля — точно upgrade; если режим явно задан — используем его.
     if (!params.has('mode') && (params.has('ncpu') || params.has('ngpu')) && !params.has('ocpu') && !params.has('ogpu')) {
       mode = 'single';
     }
@@ -420,7 +419,6 @@ const ramPresets = [
       });
     }
 
-    // Фильтруем список чипсетов и памяти ОЗУ строго под выбранный процессор / плату.
     function syncPlatform(mbSelect: HTMLSelectElement, ramSelect: HTMLSelectElement, cpu: Cpu | undefined) {
       const prevMb = mbSelect.value;
       const prevRam = ramSelect.value;
@@ -484,7 +482,6 @@ const ramPresets = [
         if ([...ramSelect.options].some(o => o.value === prevRam)) {
           ramSelect.value = prevRam;
         } else {
-          // Если поменялся тип памяти (например, было 32-DDR4, а перешли на AM5) — сохраняем объём (32-DDR5)
           const prevGb = prevRam.split('-')[0];
           const switched = `${prevGb}-${allowedTypes[0]}`;
           ramSelect.value = [...ramSelect.options].some(o => o.value === switched) ? switched : `32-${allowedTypes[0]}`;
@@ -506,20 +503,17 @@ const ramPresets = [
       enhanceSelect(sel('ngpu'), 'gpu', true, 'Выбрать видеокарту'),
     ];
 
-    const costsDetails = document.querySelector<HTMLDetailsElement>('#custom-costs')!;
-    costsDetails.open = ['p_buy', 'p_sale'].some(k => params.has(k));
-
     setMode(mode);
     syncAllPlatforms();
 
     document.querySelectorAll<HTMLButtonElement>('#calc-mode .seg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         setMode(btn.dataset.mode as 'upgrade' | 'single');
+        showAllTableGames = false;
         compute();
       });
     });
 
-    // Перенос Старого ПК в Новый ПК одним кликом
     el('copy-old').addEventListener('click', () => {
       sel('ncpu').value = sel('ocpu').value;
       sel('ngpu').value = sel('ogpu').value;
@@ -538,7 +532,6 @@ const ramPresets = [
       compute();
     });
 
-    // Быстрые примеры из пустого состояния
     document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.preset;
@@ -582,6 +575,8 @@ const ramPresets = [
           sel('npsu').value = '750';
           sel('nres').value = 'qhd'; sel('nhz').value = '165';
         }
+        tableResMode = 'monitors';
+        showAllTableGames = false;
         refreshPickers.forEach(fn => fn());
         compute();
       });
@@ -594,6 +589,40 @@ const ramPresets = [
       }
       const fallbackType: 'DDR4' | 'DDR5' = mb ? mb.ram : (cpu?.ramType === 'DDR5' ? 'DDR5' : 'DDR4');
       return { gb: 0, type: fallbackType };
+    }
+
+    function gamesWord(n: number): string {
+      const m100 = n % 100;
+      const m10 = n % 10;
+      if (m100 >= 11 && m100 <= 14) return 'игр';
+      if (m10 === 1) return 'игру';
+      if (m10 >= 2 && m10 <= 4) return 'игры';
+      return 'игр';
+    }
+
+    function renderFpsCell(est: FpsEstimate | null): DocumentFragment {
+      const frag = document.createDocumentFragment();
+      if (!est) {
+        frag.append('—');
+        return frag;
+      }
+      const val = document.createElement('span');
+      val.className = 'fps-val' + (est.exact ? ' exact' : '');
+      val.textContent = (est.exact ? '' : '~') + formatFps(est.fps) + ' FPS';
+      val.title = est.exact
+        ? 'Прямой замер видеокарты на стенде'
+        : est.cpuLimited
+          ? `Упор в процессор (видеокарта способна на ~${formatFps(est.gpuFps)} FPS)`
+          : 'Расчёт по ближайшим замерам и параметрам сборки';
+      frag.append(val);
+      if (est.cpuLimited) {
+        const tag = document.createElement('span');
+        tag.className = 'cpu-cap-tag';
+        tag.textContent = 'CPU';
+        tag.title = `Процессор ограничивает карту (~${formatFps(est.gpuFps)} FPS без упора в CPU)`;
+        frag.append(' ', tag);
+      }
+      return frag;
     }
 
     function renderImpactList(container: HTMLElement, items: { icon: string; tone: 'gain' | 'loss' | 'warn' | 'neutral'; title: string; detail?: string }[]) {
@@ -616,6 +645,213 @@ const ramPresets = [
         return li;
       }));
     }
+
+    let lastOldBuild: BuildSpec | null = null;
+    let lastNewBuild: BuildSpec | null = null;
+    let lastOldRes: Resolution = 'fhd';
+    let lastNewRes: Resolution = 'fhd';
+
+    function renderGamesTable() {
+      const card = el('games-fps-card');
+      const newBuild = lastNewBuild;
+      const oldBuild = lastOldBuild;
+      if (!newBuild?.gpu) {
+        card.hidden = true;
+        return;
+      }
+
+      const comparingTwo = Boolean(mode === 'upgrade' && oldBuild?.gpu);
+      const diffMonitors = comparingTwo && lastOldRes !== lastNewRes;
+
+      if (!diffMonitors && tableResMode === 'monitors') {
+        tableResMode = lastNewRes;
+      }
+
+      // Кнопки выбора разрешения в таблице
+      const resBar = el('games-table-res');
+      const resButtons: { key: 'monitors' | Resolution; label: string }[] = [];
+      if (diffMonitors) {
+        resButtons.push({ key: 'monitors', label: `${resolutions[lastOldRes]} → ${resolutions[lastNewRes]}` });
+      }
+      for (const r of resKeys) {
+        resButtons.push({ key: r, label: resolutions[r] });
+      }
+      resBar.replaceChildren(...resButtons.map(b => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'seg-btn' + (tableResMode === b.key ? ' active' : '');
+        btn.setAttribute('aria-pressed', String(tableResMode === b.key));
+        btn.textContent = b.label;
+        btn.onclick = () => {
+          tableResMode = b.key;
+          showAllTableGames = false;
+          renderGamesTable();
+        };
+        return btn;
+      }));
+
+      const effOldRes: Resolution = tableResMode === 'monitors' ? lastOldRes : tableResMode;
+      const effNewRes: Resolution = tableResMode === 'monitors' ? lastNewRes : tableResMode;
+
+      const filterInput = document.getElementById('games-filter') as HTMLInputElement;
+      const query = normalize(filterInput.value);
+
+      const allRanked = rankedGamesForBuilds(
+        comparingTwo ? oldBuild : null,
+        newBuild,
+        effOldRes,
+        effNewRes,
+      );
+      const filtered = query ? allRanked.filter(row => normalize(row.game.name).includes(query)) : allRanked;
+
+      if (!allRanked.length) {
+        card.hidden = true;
+        return;
+      }
+      card.hidden = false;
+
+      const thead = el('calc-games-thead');
+      const tbody = el('calc-games-tbody');
+      const table = el('calc-games-table');
+
+      if (comparingTwo && oldBuild?.gpu) {
+        el('games-fps-title').textContent = 'FPS в играх: Старый ПК и Новый ПК';
+        el('games-fps-sub').textContent =
+          `${oldBuild.gpu.shortName}${oldBuild.cpu ? ' + ' + oldBuild.cpu.shortName : ''} (${resolutions[effOldRes]}) vs ` +
+          `${newBuild.gpu.shortName}${newBuild.cpu ? ' + ' + newBuild.cpu.shortName : ''} (${resolutions[effNewRes]})`;
+        table.className = 'data-table calc-games-table compare-mode';
+
+        const hr = document.createElement('tr');
+        for (const title of ['Игра', `Старый ПК · ${resolutions[effOldRes]}`, `Новый ПК · ${resolutions[effNewRes]}`, 'Разница']) {
+          const th = document.createElement('th');
+          th.textContent = title;
+          hr.append(th);
+        }
+        thead.replaceChildren(hr);
+
+        const limit = query || showAllTableGames ? filtered.length : 10;
+        const visible = filtered.slice(0, limit);
+        const rowsFrag = document.createDocumentFragment();
+
+        for (const { game, oldEst, newEst } of visible) {
+          const tr = document.createElement('tr');
+          const tdName = document.createElement('td');
+          const link = document.createElement('a');
+          link.className = 'row-link';
+          link.href = `/games/${game.id}/?res=${effNewRes}`;
+          link.textContent = game.name;
+          const yr = document.createElement('small');
+          yr.className = 'game-year';
+          yr.textContent = String(game.year);
+          tdName.append(link, yr);
+
+          const tdOld = document.createElement('td');
+          tdOld.className = 'mono';
+          tdOld.dataset.label = `Старый (${resolutions[effOldRes]})`;
+          tdOld.append(renderFpsCell(oldEst));
+
+          const tdNew = document.createElement('td');
+          tdNew.className = 'mono new-col';
+          tdNew.dataset.label = `Новый (${resolutions[effNewRes]})`;
+          tdNew.append(renderFpsCell(newEst));
+
+          const tdDiff = document.createElement('td');
+          tdDiff.className = 'mono diff-col';
+          tdDiff.dataset.label = 'Разница';
+          if (oldEst && newEst && oldEst.fps > 0) {
+            const diffFps = Math.round((newEst.fps - oldEst.fps) * 10) / 10;
+            const diffPct = Math.round((newEst.fps / oldEst.fps - 1) * 100);
+            const span = document.createElement('span');
+            span.className = 'diff-pill ' + (diffPct >= 3 ? 'pos' : diffPct <= -3 ? 'neg' : 'flat');
+            span.textContent = `${diffFps > 0 ? '+' : ''}${formatFps(diffFps)} (${diffPct > 0 ? '+' : ''}${diffPct} %)`;
+            tdDiff.append(span);
+          } else {
+            tdDiff.textContent = '—';
+          }
+
+          tr.append(tdName, tdOld, tdNew, tdDiff);
+          rowsFrag.append(tr);
+        }
+        if (!visible.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 4;
+          td.className = 'empty-games-row';
+          td.textContent = 'Игр с таким названием не найдено.';
+          tr.append(td);
+          rowsFrag.append(tr);
+        }
+        tbody.replaceChildren(rowsFrag);
+
+        const moreBtn = el('more-calc-games');
+        const rem = filtered.length - visible.length;
+        moreBtn.hidden = rem <= 0;
+        if (rem > 0) moreBtn.textContent = `Показать ещё ${rem} ${gamesWord(rem)} ↓`;
+      } else {
+        el('games-fps-title').textContent = 'FPS сборки в играх';
+        el('games-fps-sub').textContent =
+          `${newBuild.gpu.shortName}${newBuild.cpu ? ' + ' + newBuild.cpu.shortName : ''}`;
+        table.className = 'data-table calc-games-table single-build-mode';
+        table.dataset.activeRes = effNewRes;
+
+        const hr = document.createElement('tr');
+        for (const title of ['Игра', '1080p', '1440p', '4K']) {
+          const th = document.createElement('th');
+          th.textContent = title;
+          hr.append(th);
+        }
+        thead.replaceChildren(hr);
+
+        const limit = query || showAllTableGames ? filtered.length : 10;
+        const visible = filtered.slice(0, limit);
+        const rowsFrag = document.createDocumentFragment();
+
+        for (const { game } of visible) {
+          const tr = document.createElement('tr');
+          const tdName = document.createElement('td');
+          const link = document.createElement('a');
+          link.className = 'row-link';
+          link.href = `/games/${game.id}/?res=${effNewRes}`;
+          link.textContent = game.name;
+          const yr = document.createElement('small');
+          yr.className = 'game-year';
+          yr.textContent = String(game.year);
+          tdName.append(link, yr);
+          tr.append(tdName);
+
+          for (const rk of resKeys) {
+            const est = estimateBuildGameFps(newBuild, game, rk);
+            const td = document.createElement('td');
+            td.className = 'mono' + (rk === effNewRes ? ' new-col' : '');
+            td.dataset.label = resolutions[rk];
+            td.append(renderFpsCell(est));
+            tr.append(td);
+          }
+          rowsFrag.append(tr);
+        }
+        if (!visible.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 4;
+          td.className = 'empty-games-row';
+          td.textContent = 'Игр с таким названием не найдено.';
+          tr.append(td);
+          rowsFrag.append(tr);
+        }
+        tbody.replaceChildren(rowsFrag);
+
+        const moreBtn = el('more-calc-games');
+        const rem = filtered.length - visible.length;
+        moreBtn.hidden = rem <= 0;
+        if (rem > 0) moreBtn.textContent = `Показать ещё ${rem} ${gamesWord(rem)} ↓`;
+      }
+    }
+
+    el('more-calc-games').addEventListener('click', () => {
+      showAllTableGames = true;
+      renderGamesTable();
+    });
+    el('games-filter').addEventListener('input', () => renderGamesTable());
 
     function compute() {
       const oldCpu = mode === 'upgrade' ? cpus.find(c => c.slug === sel('ocpu').value) : undefined;
@@ -643,6 +879,19 @@ const ramPresets = [
       const oldResLabel = resolutions[oldRes];
       const newResLabel = resolutions[newRes];
 
+      const oldCpuPcie = oldCpu ? Number(oldCpu.pcieVersion) : (oldMb?.pcie ?? 4);
+      const oldBus = oldMb ? Math.min(oldCpuPcie, oldMb.pcie) : oldCpuPcie;
+      const newCpuPcie = newCpu ? Number(newCpu.pcieVersion) : (newMb?.pcie ?? 4);
+      const newBus = newMb ? Math.min(newCpuPcie, newMb.pcie) : newCpuPcie;
+
+      const oldBuild: BuildSpec = { gpu: oldGpu, cpu: oldCpu, ramGb: oldRam || undefined, ramType: oldRamType, pcieBus: oldBus };
+      const newBuild: BuildSpec = { gpu: newGpu, cpu: newCpu, ramGb: newRam || undefined, ramType: newRamType, pcieBus: newBus };
+
+      lastOldBuild = mode === 'upgrade' ? oldBuild : null;
+      lastNewBuild = newBuild;
+      lastOldRes = oldRes;
+      lastNewRes = newRes;
+
       const hasOldAny = mode === 'upgrade' && Boolean(oldCpu || oldGpu || oldMb || oldRam || oldPsu);
       const hasNewAny = Boolean(newCpu || newGpu);
       const hasAnything = hasOldAny || hasNewAny || Boolean(newMb || newRam || newPsu);
@@ -653,13 +902,12 @@ const ramPresets = [
       el('calc-empty').hidden = hasNewAny;
       el('calc-output').hidden = !hasNewAny;
 
-      // Синхронизация URL даже когда сборка пустая
       const syncUrl = () => {
         const url = new URL(location.href);
         const defaults: Record<string, string> = {
           ocpu: '', ogpu: '', omb: '', oramc: '', opsu: '', ores: 'fhd', ohz: '60',
           ncpu: '', ngpu: '', nmb: '', nramc: '', npsu: '', nres: 'fhd', nhz: '144',
-          game: '', p_buy: '', p_sale: '',
+          game: '',
         };
         url.search = '';
         if (mode === 'single') url.searchParams.set('mode', 'single');
@@ -672,81 +920,59 @@ const ramPresets = [
       };
 
       if (!hasNewAny) {
+        el('games-fps-card').hidden = true;
         syncUrl();
         return;
       }
 
-      // 1. Расчёт FPS
+      // 1. Расчёт верхнего сводного FPS с учётом процессора, PCIe и ОЗУ обеих сборок
       const game = games.find(g => g.id === sel('game').value);
-      el('fps-title').textContent = `FPS в играх · ${newResLabel}`;
+      el('fps-title').textContent = (game ? game.name : 'Средний FPS') + ' · ' + newResLabel;
 
-      let newFps: number | null = null;
-      let oldFps: number | null = null;
-      let oldFpsAtOldRes: number | null = null;
-      let delta: number | null = null;
-      let pctGain: number | null = null;
-      let crossStand = false;
+      const newEst = newGpu ? (game ? estimateBuildGameFps(newBuild, game, newRes) : estimateBuildAverageFps(newBuild, newRes)) : null;
+      const oldEstSameRes = oldGpu ? (game ? estimateBuildGameFps(oldBuild, game, newRes) : estimateBuildAverageFps(oldBuild, newRes)) : null;
+      const oldEstOwnRes = oldGpu ? (game ? estimateBuildGameFps(oldBuild, game, oldRes) : estimateBuildAverageFps(oldBuild, oldRes)) : null;
+
+      const newFps = newEst?.fps ?? null;
+      const oldFps = oldEstSameRes?.fps ?? null;
+      const oldFpsAtOldRes = oldEstOwnRes?.fps ?? null;
       const pairGpu = Boolean(oldGpu && newGpu && oldGpu.id !== newGpu.id);
+      const compareBothFps = Boolean(mode === 'upgrade' && oldEstSameRes && newEst && (pairGpu || oldEstSameRes.fps !== newEst.fps));
+      const delta = compareBothFps && oldFps != null && newFps != null ? Math.round((newFps - oldFps) * 10) / 10 : null;
+      const pctGain = delta != null && oldFps && oldFps > 0 ? Math.round((newFps! / oldFps - 1) * 100) : null;
 
-      const ownStand = (m: Gpu) => m.suite === 2026 ? 2026 : m.previous ? 2024 : null;
-      const ownScore = (m: Gpu, r: Resolution) => m.suite === 2026 ? m.fps[r] : m.previous?.[r] ?? null;
-
+      const note = el('test-note');
       if (newGpu) {
-        const cards = oldGpu && pairGpu ? [oldGpu, newGpu] : [newGpu];
-        const suite = commonSuite(cards);
-        const test = game?.tests[newRes];
-        const scoreAt = (m: Gpu, r: Resolution) => game
-          ? (game.results.find(row => row.gpuId === m.id)?.[r] ?? null)
-          : suite === 2024 ? (m.previous?.[r] ?? null) : suite === 2026 ? m.fps[r] : null;
-
-        crossStand = !game && pairGpu && !suite;
-        newFps = crossStand ? ownScore(newGpu, newRes) : scoreAt(newGpu, newRes);
-        oldFps = oldGpu ? (crossStand ? null : scoreAt(oldGpu, newRes)) : null;
-        oldFpsAtOldRes = oldGpu ? (crossStand ? null : scoreAt(oldGpu, oldRes)) : null;
-        const oldArchive = crossStand && oldGpu ? ownScore(oldGpu, newRes) : null;
-        delta = pairGpu && oldFps != null && newFps != null ? Math.round((newFps - oldFps) * 10) / 10 : null;
-        pctGain = delta != null && oldFps && oldFps > 0 ? Math.round((newFps! / oldFps - 1) * 100) : null;
-        const overlapGames = pairGpu && oldGpu ? sharedGameCount(oldGpu.id, newGpu.id) : 0;
-        const availableRes = resKeys.filter(k => game?.results.some(r => r.gpuId === newGpu.id && r[k] != null));
-
+        const prefix = newEst && !newEst.exact ? '~' : '';
         el('fps').textContent = delta != null
-          ? (delta > 0 ? '+' : '') + formatFps(delta) + ' FPS' + (pctGain ? ' (' + (pctGain > 0 ? '+' : '') + pctGain + ' %)' : '')
-          : newFps != null ? formatFps(newFps) + ' FPS' : 'Нет замера';
+          ? (compareBothFps && (!newEst!.exact || !oldEstSameRes!.exact) ? '~' : '') +
+            (delta > 0 ? '+' : '') + formatFps(delta) + ' FPS' + (pctGain ? ` (${pctGain > 0 ? '+' : ''}${pctGain} %)` : '')
+          : newFps != null ? `${prefix}${formatFps(newFps)} FPS` : 'Нет замера';
         el('fps').classList.toggle('negative', delta != null && delta < 0);
 
-        const note = el('test-note');
-        if (crossStand && oldGpu) {
-          note.textContent = newFps != null
-            ? `${newGpu.shortName}: ~${formatFps(newFps)} FPS (стенд ${ownStand(newGpu)}). ` +
-              (oldArchive != null ? `${oldGpu.shortName} тестировалась на стенде ${ownStand(oldGpu)} (${formatFps(oldArchive)} FPS).` : '') +
-              (overlapGames > 0 ? ` Выберите конкретную игру выше — есть ${overlapGames} общих замеров.` : '')
-            : (overlapGames > 0 ? `Выберите игру выше — есть ${overlapGames} общих замеров.` : 'Для этой пары карт нет общих замеров.');
-        } else if (!newFps) {
-          note.textContent = !game && newRes === 'fhd' && newGpu.previous?.medium
-            ? `На средних настройках в 1080p — ${formatFps(newGpu.previous.medium)} FPS.`
-            : availableRes.length
-              ? `В этой игре есть замеры для ${availableRes.map(k => resolutions[k]).join(' и ')}.`
-              : 'Для этой карты нет замера в выбранном режиме.';
-        } else {
-          const monitorHint = newFps >= newHz
-            ? `Полностью раскрывает монитор ${newHz} Гц.`
-            : newFps >= 60
-              ? `Комфортные 60+ кадров (для ${newHz} Гц в тяжёлых играх поможет DLSS/FSR).`
-              : 'Ниже 60 FPS на максимальных настройках — стоит снизить пресет или включить DLSS/FSR.';
-          note.textContent = (test ? test.preset + ' · ' : '') + monitorHint;
-        }
+        const test = game?.tests[newRes];
+        const noteParts: string[] = [];
+        if (test?.preset) noteParts.push(test.preset);
+        if (newEst?.cpuLimited) noteParts.push(`Упор в процессор ${newCpu!.shortName} (потенциал карты ~${formatFps(newEst.gpuFps)} FPS).`);
+        note.textContent = noteParts.join(' · ');
+        note.hidden = !noteParts.length;
 
-        const showBars = pairGpu && !crossStand && (newFps != null || oldFps != null);
-        el('bars').replaceChildren(...(showBars ? cards : []).map(m => {
+        const barEntries = compareBothFps
+          ? [
+              { label: `Старый ПК (${oldGpu!.shortName})`, brand: oldGpu!.brand, est: oldEstSameRes! },
+              { label: `Новый ПК (${newGpu.shortName})`, brand: newGpu.brand, est: newEst! },
+            ]
+          : [];
+        const maxBar = Math.max(oldFps ?? 0, newFps ?? 0, 1);
+        el('bars').replaceChildren(...barEntries.map(item => {
           const bar = document.createElement('div');
           const nameSpan = document.createElement('span');
           const scoreText = document.createElement('b');
           const fill = document.createElement('i');
-          nameSpan.textContent = m.shortName;
-          nameSpan.dataset.brand = m.brand;
-          const val = scoreAt(m, newRes);
-          scoreText.textContent = val != null ? formatFps(val) + ' FPS' : '—';
-          fill.style.width = (100 * (val ?? 0) / Math.max(newFps ?? 0, oldFps ?? 0, 1)) + '%';
+          nameSpan.textContent = item.label;
+          nameSpan.dataset.brand = item.brand;
+          scoreText.textContent = (item.est.exact ? '' : '~') + formatFps(item.est.fps) + ' FPS';
+          fill.style.width = (100 * item.est.fps / maxBar) + '%';
           bar.append(nameSpan, scoreText, fill);
           return bar;
         }));
@@ -754,20 +980,18 @@ const ramPresets = [
         el('fps').textContent = 'Выберите видеокарту';
         el('fps').classList.remove('negative');
         el('bars').replaceChildren();
-        el('test-note').textContent = newCpu?.igpu
-          ? `У ${newCpu.shortName} есть встроенная графика для работы и видео, но для игр выберите дискретную видеокарту.`
-          : 'Добавьте видеокарту в Новый ПК, чтобы увидеть FPS в играх и требования к блоку питания.';
+        note.hidden = true;
       }
 
-      // 2. Сводка процессора + Проверка совместимости в одной правой карточке
-      const cpuGamePct = oldCpu && newCpu && oldCpu.id !== newCpu.id && oldCpu.game2026 && newCpu.game2026
-        ? Math.round((newCpu.game2026 / oldCpu.game2026 - 1) * 100) : null;
+      // 2. Сводка процессора + Совместимость
+      const oldCpuIdx = oldCpu ? cpuGamingIndex(oldCpu, oldRamType) : null;
+      const newCpuIdx = newCpu ? cpuGamingIndex(newCpu, newRamType) : null;
+      const cpuGamePct = oldCpu && newCpu && oldCpu.id !== newCpu.id && oldCpuIdx && newCpuIdx
+        ? Math.round((newCpuIdx / oldCpuIdx - 1) * 100) : null;
       const cpuMultiPct = oldCpu && newCpu && oldCpu.id !== newCpu.id && oldCpu.multi2026 && newCpu.multi2026
         ? Math.round((newCpu.multi2026 / oldCpu.multi2026 - 1) * 100)
         : (oldCpu && newCpu && oldCpu.id !== newCpu.id && oldCpu.gbMulti && newCpu.gbMulti
           ? Math.round((newCpu.gbMulti / oldCpu.gbMulti - 1) * 100) : null);
-      const cpuSinglePct = oldCpu && newCpu && oldCpu.id !== newCpu.id && oldCpu.gbSingle && newCpu.gbSingle
-        ? Math.round((newCpu.gbSingle / oldCpu.gbSingle - 1) * 100) : null;
 
       const cpuHeadline = el('cpu-headline');
       const cpuNote = el('cpu-note');
@@ -784,7 +1008,7 @@ const ramPresets = [
             cpuHeadline.classList.remove('negative');
           }
           const parts = [`${newCpu.shortName} (${newCpu.socket})`, `${newCpu.cores} ядер / ${newCpu.threads} потоков`];
-          if (cpuGamePct != null && cpuMultiPct != null) {
+          if (cpuMultiPct != null && cpuGamePct != null) {
             parts.push(`работа: ${cpuMultiPct >= 0 ? '+' : ''}${cpuMultiPct} %`);
           }
           cpuNote.textContent = parts.join(' · ');
@@ -796,15 +1020,12 @@ const ramPresets = [
       } else {
         cpuHeadline.classList.remove('negative');
         cpuHeadline.textContent = 'Процессор не выбран';
-        cpuNote.textContent = 'Выберите процессор, чтобы проверить сокет платы, память и баланс с видеокартой.';
+        cpuNote.textContent = 'Выберите процессор, чтобы проверить совместимость и упор в CPU.';
       }
 
-      // Проверка совместимости (компактно, без дублей про Гц монитора)
       const recPsu = newGpu?.recommendedPsu ?? null;
       const estPsu = !recPsu && newGpu?.tdp ? Math.ceil((newGpu.tdp + (newCpu?.tdp ?? 95) + 150) / 50) * 50 : null;
       const targetPsu = recPsu ?? estPsu;
-      const cpuPcie = newCpu ? Number(newCpu.pcieVersion) : (newMb?.pcie ?? 4);
-      const bus = newMb ? Math.min(cpuPcie, newMb.pcie) : cpuPcie;
 
       type Check = { level: 'bad' | 'warn' | 'ok'; text: string };
       const checks: Check[] = [];
@@ -820,9 +1041,9 @@ const ramPresets = [
       } else if (!newPsu && targetPsu && newGpu) {
         checks.push({ level: 'warn', text: `Для ${newGpu.shortName} нужен блок питания от ${targetPsu} Вт.` });
       }
-      if (newGpu && bus <= 3 && newGpu.pcieLanes <= 8) {
+      if (newGpu && newBus <= 3 && newGpu.pcieLanes <= 8) {
         checks.push({ level: 'warn', text: `Шина PCIe 3.0 ×${newGpu.pcieLanes}: возможна небольшая потеря FPS.` });
-      } else if (newGpu && newCpu && !newMb && newCpu.socket === 'AM4' && cpuPcie >= 4 && newGpu.pcieLanes <= 8) {
+      } else if (newGpu && newCpu && !newMb && newCpu.socket === 'AM4' && newCpuPcie >= 4 && newGpu.pcieLanes <= 8) {
         checks.push({ level: 'warn', text: `Уточните чипсет AM4: на B450 / A520 карта ×${newGpu.pcieLanes} работает в режиме PCIe 3.0.` });
       }
       if (newCpu && newGpu && newRes === 'fhd' && approxGpuTierFhd(newGpu) > cpuFhdCeiling(newCpu)) {
@@ -858,7 +1079,7 @@ const ramPresets = [
         return div;
       }));
 
-      // 3. Блок сравнения Старый ПК → Новый ПК (показываем ТОЛЬКО если есть Старый ПК)
+      // 3. Блок сравнения Старый ПК → Новый ПК
       const upgradeBox = el('upgrade-summary');
       const showUpgrade = mode === 'upgrade' && hasOldAny && Boolean(newCpu || newGpu);
       upgradeBox.hidden = !showUpgrade;
@@ -867,7 +1088,6 @@ const ramPresets = [
         type ImpactItem = { icon: string; tone: 'gain' | 'loss' | 'warn' | 'neutral'; title: string; detail?: string };
         const gains: ImpactItem[] = [];
         const losses: ImpactItem[] = [];
-        const replaceList: string[] = [];
 
         const sameGpu = Boolean(oldGpu && newGpu && oldGpu.id === newGpu.id);
         const sameCpu = Boolean(oldCpu && newCpu && oldCpu.id === newCpu.id);
@@ -876,22 +1096,24 @@ const ramPresets = [
         const oldGpuTier = oldGpu ? approxGpuTierFhd(oldGpu) : 0;
         const newGpuTier = newGpu ? approxGpuTierFhd(newGpu) : 0;
 
-        // Видеокарта
         if (newGpu && oldGpu && !sameGpu) {
-          replaceList.push(`Видеокарта (${newGpu.shortName})`);
           if (delta != null && pctGain != null) {
             if (delta >= 2) {
-              gains.push({ icon: '+', tone: 'gain', title: `+${formatFps(delta)} FPS (+${pctGain} %) в ${newResLabel}`, detail: `${oldGpu.shortName}: ${formatFps(oldFps)} FPS → ${newGpu.shortName}: ${formatFps(newFps)} FPS.` });
+              gains.push({
+                icon: '+',
+                tone: 'gain',
+                title: `+${formatFps(delta)} FPS (+${pctGain} %) в ${newResLabel}`,
+                detail: `${oldGpu.shortName}: ${formatFps(oldFps)} FPS → ${newGpu.shortName}: ${formatFps(newFps)} FPS.`,
+              });
             } else if (delta <= -2) {
-              losses.push({ icon: '−', tone: 'loss', title: `${formatFps(delta)} FPS (${pctGain} %) в ${newResLabel}`, detail: `Новая карта слабее старой (${formatFps(oldFps)} → ${formatFps(newFps)} FPS).` });
+              losses.push({
+                icon: '−',
+                tone: 'loss',
+                title: `${formatFps(delta)} FPS (${pctGain} %) в ${newResLabel}`,
+                detail: `Новая карта слабее старой (${formatFps(oldFps)} → ${formatFps(newFps)} FPS).`,
+              });
             } else {
               losses.push({ icon: '!', tone: 'warn', title: 'Почти одинаковый FPS у обеих видеокарт' });
-            }
-          } else if (crossStand) {
-            if (newGpuTier >= oldGpuTier + 12) {
-              gains.push({ icon: '+', tone: 'gain', title: `Гораздо мощнее видеокарта (${oldGpu.shortName} → ${newGpu.shortName})` });
-            } else if (oldGpuTier >= newGpuTier + 12) {
-              losses.push({ icon: '−', tone: 'loss', title: `Видеокарта ниже классом (${oldGpu.shortName} → ${newGpu.shortName})` });
             }
           }
 
@@ -913,7 +1135,6 @@ const ramPresets = [
             else if (tdpDiff >= 45) losses.push({ icon: '!', tone: 'warn', title: `Выше потребление карты: ${oldGpu.tdp} → ${newGpu.tdp} Вт` });
           }
         } else if (newGpu && !oldGpu) {
-          replaceList.push(`Видеокарта (${newGpu.shortName})`);
           gains.push({ icon: '+', tone: 'gain', title: `Добавится дискретная карта ${newGpu.shortName} (${newGpu.vram} ГБ)` });
         } else if (sameGpu && oldCpu && newCpu && !sameCpu) {
           losses.push({
@@ -924,17 +1145,11 @@ const ramPresets = [
           });
         }
 
-        // Процессор и плата
         if (newCpu && oldCpu && !sameCpu) {
-          replaceList.push(`Процессор (${newCpu.shortName})`);
           if (cpuGamePct != null) {
             if (cpuGamePct >= 5) gains.push({ icon: '+', tone: 'gain', title: `Процессор быстрее в играх на +${cpuGamePct} %` });
             else if (cpuGamePct <= -4) losses.push({ icon: '−', tone: 'loss', title: `Процессор слабее в играх на ${cpuGamePct} %` });
-          } else if (cpuSinglePct != null) {
-            if (cpuSinglePct >= 8) gains.push({ icon: '+', tone: 'gain', title: `Быстрее на одно ядро: +${cpuSinglePct} %` });
-            else if (cpuSinglePct <= -8) losses.push({ icon: '−', tone: 'loss', title: `Медленнее на одно ядро: ${cpuSinglePct} %` });
           }
-
           if (cpuMultiPct != null) {
             if (cpuMultiPct >= 10) {
               gains.push({ icon: '+', tone: 'gain', title: `Быстрее в рабочих задачах на +${cpuMultiPct} %`, detail: `Ядра/потоки: ${oldCpu.cores}/${oldCpu.threads} → ${newCpu.cores}/${newCpu.threads}.` });
@@ -942,15 +1157,15 @@ const ramPresets = [
               losses.push({ icon: '−', tone: 'loss', title: `Медленнее в рабочих задачах на ${cpuMultiPct} %` });
             }
           }
-
-          if (oldCpu.l3Mb >= 64 && newCpu.l3Mb < 64) {
-            losses.push({ icon: '−', tone: 'loss', title: `Потеря 3D-кэша (L3 ${oldCpu.l3Mb} → ${newCpu.l3Mb} МБ)` });
-          } else if (oldCpu.l3Mb < 64 && newCpu.l3Mb >= 64) {
+          const oldX3d = /X3D/i.test(oldCpu.shortName);
+          const newX3d = /X3D/i.test(newCpu.shortName);
+          if (oldX3d && !newX3d) {
+            losses.push({ icon: '−', tone: 'loss', title: `Уход с 3D-кэша (L3 ${oldCpu.l3Mb} → ${newCpu.l3Mb} МБ)` });
+          } else if (!oldX3d && newX3d) {
             gains.push({ icon: '+', tone: 'gain', title: `Увеличенный 3D-кэш L3 (${oldCpu.l3Mb} → ${newCpu.l3Mb} МБ)` });
           }
 
           if (socketChanged) {
-            replaceList.push(`Мат. плата (${newCpu.socket})`);
             losses.push({ icon: '−', tone: 'loss', title: `Смена сокета (${oldCpu.socket} → ${newCpu.socket})`, detail: 'Придётся покупать новую материнскую плату.' });
           } else {
             gains.push({ icon: '+', tone: 'gain', title: `Тот же сокет ${newCpu.socket} — старую плату можно оставить` });
@@ -964,40 +1179,25 @@ const ramPresets = [
           }
         }
 
-        // ОЗУ
         if (oldRam && newRam) {
-          if (newRam > oldRam) {
-            replaceList.push(`ОЗУ ${newRam} ГБ ${newRamType}`);
-            gains.push({ icon: '+', tone: 'gain', title: `Больше ОЗУ: ${oldRam} → ${newRam} ГБ` });
-          } else if (newRam < oldRam) {
-            losses.push({ icon: '−', tone: 'loss', title: `Меньше ОЗУ: ${oldRam} → ${newRam} ГБ` });
-          }
+          if (newRam > oldRam) gains.push({ icon: '+', tone: 'gain', title: `Больше ОЗУ: ${oldRam} → ${newRam} ГБ` });
+          else if (newRam < oldRam) losses.push({ icon: '−', tone: 'loss', title: `Меньше ОЗУ: ${oldRam} → ${newRam} ГБ` });
           if (ramTypeChanged) {
-            if (!replaceList.some(s => s.startsWith('ОЗУ'))) replaceList.push(`ОЗУ ${newRam} ГБ ${newRamType}`);
             if (newRamType === 'DDR5') gains.push({ icon: '+', tone: 'gain', title: 'Переход на более быструю память DDR5' });
             losses.push({ icon: '−', tone: 'loss', title: `Старые планки ${oldRamType} не подойдут — нужна ${newRamType}` });
           }
         }
 
-        // БП
         if (oldPsu) {
-          if (newPsu && newPsu > oldPsu) {
-            replaceList.push(`БП ${newPsu} Вт`);
-            gains.push({ icon: '+', tone: 'gain', title: `Мощнее блок питания: ${oldPsu} → ${newPsu} Вт` });
-          } else if (newPsu && newPsu < oldPsu) {
-            losses.push({ icon: '−', tone: 'loss', title: `БП слабее старого: ${oldPsu} → ${newPsu} Вт` });
-          } else if (targetPsu && oldPsu >= targetPsu) {
-            gains.push({ icon: '+', tone: 'gain', title: `Старый БП ${oldPsu} Вт подходит — менять не нужно` });
-          }
+          if (newPsu && newPsu > oldPsu) gains.push({ icon: '+', tone: 'gain', title: `Мощнее блок питания: ${oldPsu} → ${newPsu} Вт` });
+          else if (newPsu && newPsu < oldPsu) losses.push({ icon: '−', tone: 'loss', title: `БП слабее старого: ${oldPsu} → ${newPsu} Вт` });
+          else if (targetPsu && oldPsu >= targetPsu) gains.push({ icon: '+', tone: 'gain', title: `Старый БП ${oldPsu} Вт подходит — менять не нужно` });
           if (targetPsu && oldPsu < targetPsu && newGpu) {
-            if (!replaceList.some(s => s.startsWith('БП'))) replaceList.push(`БП от ${targetPsu} Вт`);
             losses.push({ icon: '−', tone: 'loss', title: `Старого БП ${oldPsu} Вт не хватит (нужен от ${targetPsu} Вт)` });
           }
         }
 
-        // Монитор
         if (RES_RANK[newRes] > RES_RANK[oldRes]) {
-          replaceList.push(`Монитор ${newResLabel}`);
           gains.push({ icon: '+', tone: 'gain', title: `Чётче экран: ${oldResLabel} → ${newResLabel}` });
           if (oldFpsAtOldRes != null && newFps != null && newFps < oldFpsAtOldRes) {
             losses.push({ icon: '!', tone: 'warn', title: `В ${newResLabel} нагрузка выше (${formatFps(oldFpsAtOldRes)} → ${formatFps(newFps)} FPS)` });
@@ -1005,11 +1205,8 @@ const ramPresets = [
         } else if (RES_RANK[newRes] < RES_RANK[oldRes]) {
           losses.push({ icon: '−', tone: 'loss', title: `Ниже разрешение экрана: ${oldResLabel} → ${newResLabel}` });
         }
-        if (newHz > oldHz) {
-          gains.push({ icon: '+', tone: 'gain', title: `Плавнее экран: ${oldHz} → ${newHz} Гц` });
-        } else if (newHz < oldHz) {
-          losses.push({ icon: '−', tone: 'loss', title: `Ниже частота монитора: ${oldHz} → ${newHz} Гц` });
-        }
+        if (newHz > oldHz) gains.push({ icon: '+', tone: 'gain', title: `Плавнее экран: ${oldHz} → ${newHz} Гц` });
+        else if (newHz < oldHz) losses.push({ icon: '−', tone: 'loss', title: `Ниже частота монитора: ${oldHz} → ${newHz} Гц` });
 
         if (!gains.length) gains.push({ icon: '·', tone: 'neutral', title: 'Заметного прироста по сравнению со старым ПК нет' });
         if (!losses.length) losses.push({ icon: '✓', tone: 'neutral', title: 'Потерь и лишних трат при таком обновлении нет' });
@@ -1017,9 +1214,8 @@ const ramPresets = [
         renderImpactList(el('gains-list'), gains);
         renderImpactList(el('losses-list'), losses);
 
-        // Короткий вердикт
-        const gpuUp = (pctGain != null && pctGain >= 20) || (crossStand && newGpuTier >= oldGpuTier + 12) || (Boolean(newGpu) && !oldGpu);
-        const gpuDown = (pctGain != null && pctGain <= -5) || (crossStand && oldGpuTier >= newGpuTier + 12);
+        const gpuUp = (pctGain != null && pctGain >= 20) || (Boolean(newGpu) && !oldGpu) || (pairGpu && newGpuTier >= oldGpuTier + 12);
+        const gpuDown = (pctGain != null && pctGain <= -5) || (pairGpu && oldGpuTier >= newGpuTier + 12);
         const cpuWorkUp = cpuMultiPct != null && cpuMultiPct >= 25;
         const cpuGameUp = cpuGamePct != null && cpuGamePct >= 15;
         const cpuDown = (cpuGamePct != null && cpuGamePct <= -8) || (cpuMultiPct != null && cpuMultiPct <= -10);
@@ -1055,51 +1251,10 @@ const ramPresets = [
           vTitle.textContent = 'Точечное обновление конфигурации';
           vDesc.textContent = '';
         }
-
-        el('replace-bar').hidden = !replaceList.length;
-        el('replace-tags').replaceChildren(...replaceList.map(t => {
-          const s = document.createElement('span');
-          s.className = 'replace-tag';
-          s.textContent = t;
-          return s;
-        }));
       }
 
-      // 4. Расчёт доплаты
-      const pBuy = Number(field('p_buy').value) || 0;
-      const pSale = Number(field('p_sale').value) || 0;
-      const net = pBuy - pSale;
-      el('cost-title').textContent = net < 0 ? 'Останется после продажи' : 'Итого к доплате';
-      el('budget').textContent = Math.abs(net).toLocaleString('ru-RU');
-
-      // 5. Полезные ссылки
-      const hasGpuGames = newGpu ? gpuGameCount(newGpu.id) > 0 : false;
-      anchor('link-games').hidden = !newGpu || (!hasGpuGames && !game);
-      if (newGpu) {
-        anchor('link-games').href = game ? `/games/${game.id}/?res=${newRes}` : `/games/?gpu=${newGpu.id}&res=${newRes}`;
-        anchor('link-details').hidden = false;
-        anchor('link-details').href = `/gpu/${newGpu.slug}/`;
-      } else {
-        anchor('link-details').hidden = true;
-      }
-
-      anchor('link-cmp-gpu').hidden = !pairGpu;
-      if (oldGpu && newGpu && pairGpu) {
-        const pair = staticPairSlug('gpu', oldGpu.id, newGpu.id);
-        anchor('link-cmp-gpu').href = pair && newRes === 'fhd'
-          ? `/compare/${pair}/`
-          : `/compare/?type=gpu&a=${oldGpu.slug}&b=${newGpu.slug}&res=${newRes}`;
-      }
-
-      const pairCpu = Boolean(oldCpu && newCpu && oldCpu.id !== newCpu.id);
-      anchor('link-cmp-cpu').hidden = !pairCpu;
-      if (oldCpu && newCpu && pairCpu) {
-        const pair = staticPairSlug('cpu', oldCpu.id, newCpu.id);
-        anchor('link-cmp-cpu').href = pair
-          ? `/compare/${pair}/`
-          : `/compare/?type=cpu&a=${oldCpu.slug}&b=${newCpu.slug}`;
-      }
-
+      // 4. Таблица FPS в играх для обеих сборок
+      renderGamesTable();
       syncUrl();
     }
 
@@ -1113,8 +1268,12 @@ const ramPresets = [
     });
 
     form.addEventListener('input', event => {
+      if (event.target === el('games-filter')) return;
       if (event.target === sel('ocpu') || event.target === sel('omb') || event.target === sel('ncpu') || event.target === sel('nmb')) {
         syncAllPlatforms();
+      }
+      if (event.target === sel('ores') || event.target === sel('nres')) {
+        tableResMode = 'monitors';
       }
       if (event.target === sel('game') || event.target === sel('ngpu')) {
         const test = games.find(g => g.id === sel('game').value);
@@ -1132,9 +1291,11 @@ const ramPresets = [
     });
 
     form.addEventListener('reset', () => requestAnimationFrame(() => {
+      tableResMode = 'monitors';
+      showAllTableGames = false;
+      (el('games-filter') as HTMLInputElement).value = '';
       syncAllPlatforms();
       refreshPickers.forEach(fn => fn());
-      costsDetails.open = false;
       compute();
     }));
 
@@ -1216,10 +1377,7 @@ const ramPresets = [
   }
   .copy-to-new:hover { background: var(--bg-hover); }
 
-  .pc-group {
-    display: grid;
-    gap: 8px;
-  }
+  .pc-group { display: grid; gap: 8px; }
   .group-label {
     font-size: .74rem;
     font-weight: 640;
@@ -1233,16 +1391,8 @@ const ramPresets = [
     align-items: center;
     gap: 10px;
   }
-  .field-title {
-    font-size: .87rem;
-    font-weight: 520;
-    color: var(--text);
-  }
-  .inline-pair {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
+  .field-title { font-size: .87rem; font-weight: 520; color: var(--text); }
+  .inline-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .field-row select,
   .field-row :global(.choose-model) {
     min-height: 40px;
@@ -1250,7 +1400,6 @@ const ramPresets = [
     font-size: .89rem;
   }
 
-  /* Пустое состояние */
   .calc-empty {
     margin-top: 16px;
     padding: 20px 22px;
@@ -1260,22 +1409,9 @@ const ramPresets = [
     display: grid;
     gap: 12px;
   }
-  .calc-empty p {
-    margin: 0;
-    font-size: .92rem;
-    color: var(--text-muted);
-  }
-  .preset-chips {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-  .preset-chips span {
-    font-size: .82rem;
-    color: var(--text-muted);
-    margin-right: 2px;
-  }
+  .calc-empty p { margin: 0; font-size: .92rem; color: var(--text-muted); }
+  .preset-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .preset-chips span { font-size: .82rem; color: var(--text-muted); margin-right: 2px; }
   .preset-chips button {
     padding: 6px 12px;
     border-radius: 99px;
@@ -1287,35 +1423,12 @@ const ramPresets = [
     font-weight: 540;
     cursor: pointer;
   }
-  .preset-chips button:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
+  .preset-chips button:hover { border-color: var(--accent); color: var(--accent); }
 
-  /* Блок результатов */
-  .output-wrap {
-    margin-top: 16px;
-    display: grid;
-    gap: 14px;
-  }
-  .result-top {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .metric-card {
-    display: grid;
-    gap: 8px;
-    padding: 18px 20px;
-    align-content: start;
-  }
-  .metric-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
+  .output-wrap { margin-top: 16px; display: grid; gap: 14px; }
+  .result-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .metric-card { display: grid; gap: 8px; padding: 18px 20px; align-content: start; }
+  .metric-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .metric-label { font-size: .84rem; font-weight: 560; color: var(--text-muted); }
   .game-inline :global(.choose-model) {
     min-height: 34px;
@@ -1334,7 +1447,6 @@ const ramPresets = [
   #bars :global(i) { grid-column: 1 / -1; height: 6px; border-radius: 2px; background: var(--meter); }
   #bars :global(div:first-child i) { background: var(--border-strong); }
 
-  /* Совместимость внутри карточки процессора */
   .checks-list { display: grid; gap: 6px; margin-top: 4px; }
   .checks-list :global(.check-item) {
     display: flex;
@@ -1366,7 +1478,6 @@ const ramPresets = [
   .checks-list :global(.check-item.ok) { border-color: color-mix(in srgb, var(--green) 50%, var(--border)); background: color-mix(in srgb, var(--green) 8%, var(--bg-card)); }
   .checks-list :global(.check-item.ok .check-dot) { background: var(--green); }
 
-  /* Карточка итога апгрейда */
   .upgrade-card { display: grid; gap: 14px; padding: 18px 20px; }
   .verdict-head {
     display: flex;
@@ -1396,11 +1507,7 @@ const ramPresets = [
   .verdict-head p { margin: 2px 0 0; font-size: .85rem; color: var(--text-muted); }
   .verdict-head p:empty { display: none; }
 
-  .impact-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
+  .impact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .impact-col {
     padding: 12px 14px;
     border-radius: 9px;
@@ -1416,20 +1523,8 @@ const ramPresets = [
   .impact-col.gains h3 { color: var(--green); }
   .impact-col.losses h3 { color: var(--rose); }
 
-  .impact-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 8px;
-  }
-  .impact-list :global(.impact-item) {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    font-size: .87rem;
-    line-height: 1.38;
-  }
+  .impact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .impact-list :global(.impact-item) { display: flex; align-items: flex-start; gap: 8px; font-size: .87rem; line-height: 1.38; }
   .impact-list :global(.impact-item div) { display: grid; gap: 2px; }
   .impact-list :global(.impact-item strong) { font-weight: 580; color: var(--text); }
   .impact-list :global(.impact-item span) { font-size: .81rem; color: var(--text-muted); }
@@ -1449,72 +1544,125 @@ const ramPresets = [
   .impact-list :global(.impact-item.warn .impact-icon) { background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--amber); }
   .impact-list :global(.impact-item.neutral .impact-icon) { background: var(--border); color: var(--text-muted); }
 
-  .replace-bar {
+  /* Таблица FPS в играх обеих сборок */
+  .games-fps-card { display: grid; gap: 14px; padding: 18px 20px; }
+  .games-fps-head {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 10px;
-    padding-top: 10px;
-    border-top: 1px solid var(--border);
-  }
-  .replace-label { font-size: .82rem; font-weight: 600; color: var(--text-muted); }
-  .replace-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .replace-tags :global(.replace-tag) {
-    font-size: .8rem;
-    font-weight: 560;
-    padding: 3px 9px;
-    border-radius: 99px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
-  }
-
-  /* Нижняя полоса ссылок и доплаты */
-  .calc-footer-bar {
-    display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px 20px;
-    padding-top: 4px;
+    gap: 12px 18px;
   }
-  .output-links { display: flex; flex-wrap: wrap; gap: 10px 20px; }
-  .costs-box summary {
-    font-size: .87rem;
-    font-weight: 560;
-    color: var(--accent);
+  .games-fps-head h2 { margin: 0; font-size: 1.12rem; }
+  .games-fps-sub { margin: 3px 0 0; font-size: .84rem; color: var(--text-muted); }
+  .games-fps-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
   }
-  .costs-box[open] {
+  .games-search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+    height: 36px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-input);
+    color: var(--text-muted);
+  }
+  .games-search-wrap input {
+    border: 0;
+    background: none;
+    padding: 0;
+    min-height: 0;
+    width: 150px;
+    font-size: .85rem;
+    color: var(--text);
+  }
+  .games-search-wrap input:focus { outline: none; }
+  #games-table-res :global(.seg-btn) { padding: 6px 10px; font-size: .82rem; }
+
+  .calc-games-table :global(.game-year) {
+    margin-left: 7px;
+    font-size: .76rem;
+    color: var(--text-muted);
+    font-weight: 420;
+  }
+  .calc-games-table :global(.new-col .fps-val) { color: var(--accent); font-weight: 640; }
+  .calc-games-table :global(.cpu-cap-tag) {
+    display: inline-block;
+    font-size: .68rem;
+    font-weight: 680;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--amber) 20%, transparent);
+    color: var(--amber);
+    vertical-align: middle;
+  }
+  .calc-games-table :global(.diff-pill) {
+    font-weight: 620;
+    font-size: .85rem;
+  }
+  .calc-games-table :global(.diff-pill.pos) { color: var(--green); }
+  .calc-games-table :global(.diff-pill.neg) { color: var(--rose); }
+  .calc-games-table :global(.diff-pill.flat) { color: var(--text-muted); }
+  .calc-games-table :global(.empty-games-row) {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 20px;
+  }
+
+  .more-calc-games {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    padding: 14px 16px;
+    min-height: 46px;
+    padding: 10px 20px;
     border-radius: 9px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     background: var(--bg-elevated);
+    color: var(--accent);
+    font: inherit;
+    font-size: .95rem;
+    font-weight: 620;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
   }
-  .costs-row {
-    margin-top: 10px;
-    display: grid;
-    grid-template-columns: 1fr 1fr auto;
-    align-items: end;
-    gap: 12px;
-  }
-  .costs-row label { display: grid; gap: 5px; font-size: .83rem; font-weight: 520; }
-  .costs-row input[type=number] { -moz-appearance: textfield; appearance: textfield; min-height: 38px; }
-  .costs-row input::-webkit-inner-spin-button { appearance: none; }
-  .cost-result {
-    display: grid;
-    padding: 4px 10px;
-    text-align: right;
-  }
-  .cost-result span { font-size: .78rem; color: var(--text-muted); }
-  .cost-result strong { font-size: 1.2rem; color: var(--accent); }
+  .more-calc-games:hover { background: var(--bg-hover); border-color: var(--accent); }
+  .games-legend { margin: 0; font-size: .8rem; color: var(--text-muted); }
 
   @media (max-width: 880px) {
     .pc-grid, .pc-grid.single-mode, .result-top, .impact-grid { grid-template-columns: 1fr; }
-    .costs-row { grid-template-columns: 1fr; }
-    .cost-result { text-align: left; padding: 0; }
+  }
+  @media (max-width: 680px) {
+    .games-fps-controls { width: 100%; }
+    .games-search-wrap { flex: 1; }
+    .games-search-wrap input { width: 100%; }
+    .calc-games-table thead { display: none; }
+    .calc-games-table, .calc-games-table tbody { display: grid; }
+    .calc-games-table :global(tr) {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .calc-games-table :global(td) { padding: 0; border: 0; font-size: .84rem; }
+    .calc-games-table :global(td:first-child) { grid-column: 1 / -1; font-size: .92rem; }
+    .calc-games-table :global(td[data-label]::before) {
+      content: attr(data-label);
+      display: block;
+      font-size: .72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
   }
   @media (max-width: 540px) {
-    .pc-card { padding: 14px; }
+    .pc-card, .games-fps-card { padding: 14px; }
     .field-row { grid-template-columns: 1fr; gap: 4px; }
     .verdict-head { flex-direction: column; align-items: flex-start; gap: 6px; }
     .game-inline, .game-inline :global(.choose-model) { width: 100%; max-width: none; }

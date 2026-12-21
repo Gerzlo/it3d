@@ -19,12 +19,6 @@ const initialResults = initialGame.results
   .sort((a, b) => b[initialRes]! - a[initialRes]!);
 const maxInitialFps = initialResults[0]?.[initialRes] ?? 1;
 
-function badgeFor(fps: number) {
-  const cls = 'badge' + (fps < 40 ? ' badge-bad' : fps < 60 ? ' badge-warn' : ' badge-good');
-  const text = fps >= 100 ? 'Очень плавно' : fps >= 60 ? 'Плавно' : fps >= 40 ? 'Ниже 60 FPS' : 'Ниже 40 FPS';
-  return { cls, text };
-}
-
 const topSample = initialResults.slice(0, 3).map(r => {
   const g = gpus.find(m => m.id === r.gpuId);
   return g ? g.shortName + ' (' + formatFps(r[initialRes]) + ' FPS)' : null;
@@ -92,7 +86,6 @@ const pageDescription = propGame
           <tr>
             <th>Видеокарта</th>
             <th>Средний FPS</th>
-            <th>Плавность</th>
             <th>На старте</th>
           </tr>
         </thead>
@@ -101,7 +94,6 @@ const pageDescription = propGame
             const gpu = gpus.find(m => m.id === result.gpuId);
             if (!gpu) return null;
             const fps = result[initialRes]!;
-            const b = badgeFor(fps);
             return (
               <tr>
                 <td><a class="row-link" data-brand={gpu.brand} href={`/gpu/${gpu.slug}/`}>{gpu.shortName}</a></td>
@@ -111,7 +103,6 @@ const pageDescription = propGame
                     <strong>{formatFps(fps)} FPS</strong>
                   </div>
                 </td>
-                <td><span class={b.cls}>{b.text}</span></td>
                 <td class="mono">{launch(gpu).label}</td>
               </tr>
             );
@@ -141,7 +132,6 @@ const pageDescription = propGame
           <strong></strong>
         </div>
       </td>
-      <td><span class="badge"></span></td>
       <td class="mono"></td>
     </tr>
   </template>
@@ -171,11 +161,6 @@ const pageDescription = propGame
 
     enhanceSelect(gpuSelect, 'gpu');
     const gpuButton = gpuSelect.nextElementSibling as HTMLButtonElement;
-
-    function describeFps(fps: number, badge: HTMLElement) {
-      badge.className = 'badge' + (fps < 40 ? ' badge-bad' : fps < 60 ? ' badge-warn' : ' badge-good');
-      badge.textContent = fps >= 100 ? 'Очень плавно' : fps >= 60 ? 'Плавно' : fps >= 40 ? 'Ниже 60 FPS' : 'Ниже 40 FPS';
-    }
 
     function render(sync = true) {
       const currentGame = games.find(game => game.id === gameSelect.value)!;
@@ -226,8 +211,8 @@ const pageDescription = propGame
       table.className = 'data-table';
       const header = table.createTHead().insertRow();
       const columns = byGame
-        ? ['Видеокарта', 'Средний FPS', 'Плавность', 'На старте']
-        : ['Игра', '1080p', '1440p', '4K', 'Плавность в ' + quality];
+        ? ['Видеокарта', 'Средний FPS', 'На старте']
+        : ['Игра', '1080p', '1440p', '4K'];
       for (const title of columns) {
         const th = document.createElement('th');
         th.textContent = title;
@@ -253,7 +238,6 @@ const pageDescription = propGame
           row.querySelector<HTMLElement>('.bar-fill')!.style.width = (fps / results[0][resolution]! * 100) + '%';
           row.querySelector('strong')!.textContent = formatFps(fps) + ' FPS';
           row.querySelector('.mono')!.textContent = launch(gpu).label;
-          describeFps(fps, row.querySelector<HTMLElement>('.badge')!);
           body.append(row);
         }
       } else {
@@ -274,14 +258,6 @@ const pageDescription = propGame
             const cell = row.insertCell();
             cell.className = 'mono';
             cell.textContent = test[key] == null ? '—' : formatFps(test[key]) + ' FPS';
-          }
-          const badgeCell = row.insertCell();
-          if (test[resolution] != null) {
-            const badge = document.createElement('span');
-            describeFps(test[resolution]!, badge);
-            badgeCell.append(badge);
-          } else {
-            badgeCell.textContent = '—';
           }
         }
       }

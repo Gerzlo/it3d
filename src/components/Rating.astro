@@ -8,8 +8,11 @@ const { kind } = Astro.props;
 const gpu = kind === 'gpu';
 const items = catalog(kind);
 const groups = { fhd: '1080p', qhd: '1440p', uhd: '4K' };
-const seriesList = [...new Set(items.map(item => modelGroup(item).label))];
 const brands = gpu ? ['NVIDIA', 'AMD'] : ['AMD', 'Intel'];
+const seriesByBrand = brands.map(brand => ({
+  brand,
+  labels: [...new Set(items.filter(item => item.brand === brand).map(item => modelGroup(item).label))],
+}));
 const sorts = gpu
   ? { gen: 'По поколениям', fps: 'По среднему FPS', price: 'По цене на старте', vram: 'По объёму памяти', year: 'Сначала новые' }
   : { gen: 'По поколениям', multi: 'Все ядра', single: 'Одно ядро', gaming: 'Игры · 1080p', year: 'Сначала новые', price: 'По цене на старте' };
@@ -31,7 +34,11 @@ const sorts = gpu
     ))}
   </div> : <select name="group" aria-label="Поколение">
     <option value="all">Все поколения</option>
-    {seriesList.map(label => <option>{label}</option>)}
+    {seriesByBrand.map(({ brand, labels }) => (
+      <optgroup label={brand}>
+        {labels.map(label => <option>{label}</option>)}
+      </optgroup>
+    ))}
   </select>}
   <label class="catalog-search">
     <Search size={18} />
@@ -47,7 +54,11 @@ const sorts = gpu
     </select>
     {gpu && <select name="group" aria-label="Серия видеокарт">
       <option value="all">Все серии</option>
-      {seriesList.map(label => <option>{label}</option>)}
+      {seriesByBrand.map(({ brand, labels }) => (
+        <optgroup label={brand}>
+          {labels.map(label => <option>{label}</option>)}
+        </optgroup>
+      ))}
     </select>}
     {gpu && <select name="vram" aria-label="Видеопамять">
       <option value="0">Видеопамять</option>

@@ -131,12 +131,11 @@ const searchItems = [
         <div class="footer-top">
           <a class="brand-link" href="/"><img src="/favicon.svg" width="26" height="28" alt="" />IT 3D</a>
           <div class="footer-actions">
-            <a class="text-link" href="/method/">Как мы считаем FPS</a>
-            <button type="button" class="footer-write-btn" id="open-feedback">
+            <button type="button" class="footer-pill" id="open-feedback">
               <Send size={15} /> Написать автору
             </button>
-            <a class="text-link footer-dzen" href={meta.dzenUrl} target="_blank" rel="noopener noreferrer">
-              Канал в Дзене <ArrowUpRight size={16} />
+            <a class="footer-pill footer-dzen" href={meta.dzenUrl} target="_blank" rel="noopener noreferrer">
+              Канал в Дзене <ArrowUpRight size={15} />
             </a>
           </div>
         </div>
@@ -144,6 +143,9 @@ const searchItems = [
           <p class="footer-note">
             Данные на сайте носят справочный характер: реальный FPS зависит от процессора, памяти, настроек графики и драйверов.
           </p>
+          {active !== 'home' && active !== 'method' && (
+            <a class="footer-method" href="/method/">Как считаем FPS</a>
+          )}
         </div>
       </div>
     </footer>

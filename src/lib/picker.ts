@@ -74,11 +74,24 @@ export function openPicker({
   const groupKey = (item: Model) => modelGroup(item).label;
 
   function groups() {
-    const labels = [...new Set(items.filter(m => !filter || m.brand === filter).map(groupKey))];
-    group.replaceChildren(
+    const nodes: (HTMLOptionElement | HTMLOptGroupElement)[] = [
       new Option(kind === 'cpu' ? 'Все поколения' : 'Все серии', ''),
-      ...labels.map(s => new Option(s, s)),
-    );
+    ];
+    if (filter) {
+      const labels = [...new Set(items.filter(m => m.brand === filter).map(groupKey))];
+      nodes.push(...labels.map(s => new Option(s, s)));
+    } else {
+      const brandList = kind === 'gpu' ? ['NVIDIA', 'AMD'] : ['AMD', 'Intel'];
+      for (const b of brandList) {
+        const labels = [...new Set(items.filter(m => m.brand === b).map(groupKey))];
+        if (!labels.length) continue;
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = b;
+        optgroup.append(...labels.map(s => new Option(s, s)));
+        nodes.push(optgroup);
+      }
+    }
+    group.replaceChildren(...nodes);
   }
   groups();
   group.onchange = () => { list.scrollTop = 0; update(); };

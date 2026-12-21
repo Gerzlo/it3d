@@ -91,20 +91,20 @@ export function gpuGeneration(g: Gpu): { label: string; rank: number; subRank: n
   let rank = 10;
 
   if (g.brand === 'NVIDIA') {
-    if (/^RTX 50/.test(chip)) { label = 'RTX 5000'; rank = 100; }
-    else if (/^RTX 40/.test(chip)) { label = 'RTX 4000'; rank = 90; }
-    else if (/^RTX 30/.test(chip)) { label = 'RTX 3000'; rank = 80; }
-    else if (/^RTX 20/.test(chip) || chip === 'Titan RTX') { label = 'RTX 2000'; rank = 70; }
-    else if (/^GTX 16/.test(chip)) { label = 'GTX 1600'; rank = 65; }
-    else if (/^GTX 10/.test(chip) || chip.startsWith('Titan X')) { label = 'GTX 1000'; rank = 50; }
+    if (/^RTX 50/.test(chip)) { label = 'RTX 5000'; rank = 290; }
+    else if (/^RTX 40/.test(chip)) { label = 'RTX 4000'; rank = 280; }
+    else if (/^RTX 30/.test(chip)) { label = 'RTX 3000'; rank = 270; }
+    else if (/^RTX 20/.test(chip) || chip === 'Titan RTX') { label = 'RTX 2000'; rank = 260; }
+    else if (/^GTX 16/.test(chip)) { label = 'GTX 1600'; rank = 250; }
+    else if (/^GTX 10/.test(chip) || chip.startsWith('Titan X')) { label = 'GTX 1000'; rank = 240; }
   } else {
-    if (/^RX 90/.test(chip)) { label = 'RX 9000'; rank = 95; }
-    else if (/^RX 7/.test(chip)) { label = 'RX 7000'; rank = 85; }
-    else if (/^RX 6/.test(chip)) { label = 'RX 6000'; rank = 75; }
-    else if (/^RX 5\d{3}/.test(chip)) { label = 'RX 5000'; rank = 60; }
-    else if (g.arch === 'Vega') { label = 'Radeon Vega'; rank = 55; }
-    else if (/^RX 5\d{2}\b/.test(chip)) { label = 'RX 500'; rank = 45; }
-    else if (/^RX 4\d{2}\b/.test(chip)) { label = 'RX 400'; rank = 40; }
+    if (/^RX 90/.test(chip)) { label = 'RX 9000'; rank = 190; }
+    else if (/^RX 7/.test(chip)) { label = 'RX 7000'; rank = 180; }
+    else if (/^RX 6/.test(chip)) { label = 'RX 6000'; rank = 170; }
+    else if (/^RX 5\d{3}/.test(chip)) { label = 'RX 5000'; rank = 160; }
+    else if (g.arch === 'Vega') { label = 'Radeon Vega'; rank = 150; }
+    else if (/^RX 5\d{2}\b/.test(chip)) { label = 'RX 500'; rank = 140; }
+    else if (/^RX 4\d{2}\b/.test(chip)) { label = 'RX 400'; rank = 130; }
   }
 
   let modelNum = 0;
@@ -153,14 +153,14 @@ export function cpuGeneration(c: Cpu): { label: string; rank: number; subRank: n
     modelNum = m ? Number(m[1] + m[2]) : 0;
     const suf = (m ? m[3] : '').toUpperCase();
 
-    if (gen === '9') { label = 'Ryzen 9000 · AM5'; rank = 100; }
-    else if (gen === '8') { label = 'Ryzen 8000 · AM5'; rank = 90; }
-    else if (gen === '7') { label = 'Ryzen 7000 · AM5'; rank = 85; }
-    else if (gen === '5') { label = 'Ryzen 5000 · AM4'; rank = 65; }
-    else if (gen === '4') { label = 'Ryzen 4000 · AM4'; rank = 58; }
-    else if (gen === '3') { label = 'Ryzen 3000 · AM4'; rank = 50; }
-    else if (gen === '2') { label = 'Ryzen 2000 · AM4'; rank = 42; }
-    else if (gen === '1') { label = 'Ryzen 1000 · AM4'; rank = 36; }
+    if (gen === '9') { label = 'Ryzen 9000 · AM5'; rank = 290; }
+    else if (gen === '8') { label = 'Ryzen 8000 · AM5'; rank = 280; }
+    else if (gen === '7') { label = 'Ryzen 7000 · AM5'; rank = 270; }
+    else if (gen === '5') { label = 'Ryzen 5000 · AM4'; rank = 250; }
+    else if (gen === '4') { label = 'Ryzen 4000 · AM4'; rank = 240; }
+    else if (gen === '3') { label = 'Ryzen 3000 · AM4'; rank = 230; }
+    else if (gen === '2') { label = 'Ryzen 2000 · AM4'; rank = 220; }
+    else if (gen === '1') { label = 'Ryzen 1000 · AM4'; rank = 210; }
 
     if (suf === 'X3D2') variant = 95;
     else if (suf === 'X3D') variant = 88;
@@ -174,7 +174,7 @@ export function cpuGeneration(c: Cpu): { label: string; rank: number; subRank: n
   } else {
     if (s.startsWith('Core Ultra')) {
       label = 'Core Ultra 200 · LGA1851';
-      rank = 95;
+      rank = 190;
       const m = s.match(/(\d{3})([A-Za-z]*)(?:\s+(Plus))?/i);
       modelNum = m ? Number(m[1]) : 0;
       const suf = (m ? m[2] : '').toUpperCase();
@@ -191,14 +191,14 @@ export function cpuGeneration(c: Cpu): { label: string; rank: number; subRank: n
       modelNum = num;
       const suf = (m ? m[3] : '').toUpperCase();
 
-      if (gen === 14) { label = 'Core 14-е пок. · LGA1700'; rank = 80; }
-      else if (gen === 13) { label = 'Core 13-е пок. · LGA1700'; rank = 75; }
-      else if (gen === 12) { label = 'Core 12-е пок. · LGA1700'; rank = 70; }
-      else if (gen === 11) { label = 'Core 11-е пок. · LGA1200'; rank = 60; }
-      else if (gen === 10) { label = 'Core 10-е пок. · LGA1200'; rank = 55; }
-      else if (gen === 9) { label = 'Core 9-е пок. · LGA1151-v2'; rank = 45; }
-      else if (gen === 8) { label = 'Core 8-е пок. · LGA1151-v2'; rank = 40; }
-      else if (gen === 7) { label = 'Core 7-е пок. · LGA1151'; rank = 34; }
+      if (gen === 14) { label = 'Core 14-е пок. · LGA1700'; rank = 180; }
+      else if (gen === 13) { label = 'Core 13-е пок. · LGA1700'; rank = 170; }
+      else if (gen === 12) { label = 'Core 12-е пок. · LGA1700'; rank = 160; }
+      else if (gen === 11) { label = 'Core 11-е пок. · LGA1200'; rank = 150; }
+      else if (gen === 10) { label = 'Core 10-е пок. · LGA1200'; rank = 140; }
+      else if (gen === 9) { label = 'Core 9-е пок. · LGA1151-v2'; rank = 130; }
+      else if (gen === 8) { label = 'Core 8-е пок. · LGA1151-v2'; rank = 120; }
+      else if (gen === 7) { label = 'Core 7-е пок. · LGA1151'; rank = 110; }
 
       if (suf === 'KS') variant = 95;
       else if (suf === 'K') variant = 80;

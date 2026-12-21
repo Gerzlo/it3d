@@ -22,7 +22,7 @@ const gameCount = kind === 'gpu' ? gpuGameCount(model.id) : 0;
     <h1 data-brand={model.brand}>{model.name}</h1>
     <div>
       <button id="pick-rivals" class="btn btn-primary"><ArrowRightLeft size={17}/> Сравнить</button>
-      <a href={'/calculator/?' + kind + '=' + model.slug} class="btn btn-secondary"><Calculator size={17}/> В сборку</a>
+      <a href={'/calculator/?' + (kind === 'gpu' ? 'ngpu=' : 'ncpu=') + model.slug} class="btn btn-secondary"><Calculator size={17}/> В сборку</a>
     </div>
   </div>
   <div class="product-layout">
@@ -63,6 +63,8 @@ const gameCount = kind === 'gpu' ? gpuGameCount(model.id) : 0;
     openPicker({
       kind,
       chosen,
+      maxItems: 6,
+      minItems: 2,
       onSelect: models => location.assign(comparisonUrl(kind, models)),
     });
   };

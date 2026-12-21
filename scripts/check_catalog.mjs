@@ -56,14 +56,38 @@ for (const required of ['robots.txt', 'sitemap.xml', '404.html', 'og.png', 'sear
 }
 
 const main = readFileSync('dist/index.html', 'utf8');
-assert(main.includes('id="cmp-root"') && !main.includes('Готовые сборки') && !main.includes('Популярные сравнения'));
+for (const href of ['/compare/', '/calculator/', '/gpu/', '/cpu/', '/games/']) {
+  assert(main.includes('href="' + href + '"'), 'На главной странице нет ссылки на ' + href);
+}
+assert(!main.includes('id="cmp-root"'), 'Главная страница должна быть хабом разделов, а не таблицей сравнения');
+
+const comparePage = readFileSync('dist/compare/index.html', 'utf8');
+assert(comparePage.includes('id="cmp-root"') && comparePage.includes('id="cmp-empty"'), 'На странице /compare/ отсутствует пустое состояние');
+assert(comparePage.includes('0 / 6'), 'Страница /compare/ должна открываться без выбранных моделей и поддерживать до 6 моделей');
+
+const calcPage = readFileSync('dist/calculator/index.html', 'utf8');
+assert(calcPage.includes('Старый ПК') && calcPage.includes('Новый ПК'), 'В калькуляторе должны быть блоки «Старый ПК» и «Новый ПК»');
+
+const gpuRating = readFileSync('dist/gpu/index.html', 'utf8');
+assert(
+  gpuRating.indexOf('RTX 5090') > 0 &&
+  gpuRating.indexOf('RTX 5080') > gpuRating.indexOf('RTX 5090') &&
+  gpuRating.indexOf('RTX 4090') > gpuRating.indexOf('RTX 5080'),
+  'Видеокарты по умолчанию должны идти по поколениям (50-я серия перед 40-й)'
+);
 
 const cpuRating = readFileSync('dist/cpu/index.html', 'utf8');
 assert(/<th[^>]*id="metric"[^>]*>Все ядра<\/th>/.test(cpuRating), 'Заголовок колонки рейтинга CPU');
+assert(
+  cpuRating.indexOf('Ryzen 9 9950X3D2') > 0 &&
+  cpuRating.indexOf('Ryzen 7 9800X3D') > cpuRating.indexOf('Ryzen 9 9950X3D2') &&
+  cpuRating.indexOf('Ryzen 9 7950X3D') > cpuRating.indexOf('Ryzen 7 9800X3D'),
+  'Процессоры по умолчанию должны идти по поколениям (Ryzen 9000 перед Ryzen 7000)'
+);
 
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
 const sitemapPaths = [...sitemap.matchAll(/<loc>https:\/\/it3d-pc\.ru(\/[^<]*)<\/loc>/g)].map(m => m[1]);
-assert(sitemapPaths.length >= 395, 'Проверьте число адресов в sitemap.xml');
+assert(sitemapPaths.length >= 396 && sitemapPaths.includes('/compare/'), 'Проверьте число адресов и /compare/ в sitemap.xml');
 for (const urlPath of sitemapPaths) {
   const rel = urlPath.endsWith('/') ? join(urlPath, 'index.html') : urlPath;
   assert(existsSync(join('dist', rel)), 'Битый адрес в sitemap.xml: ' + urlPath);
@@ -74,7 +98,14 @@ const htmlTexts = [];
 for (const file of files) {
   const text = readFileSync(join('dist', file), 'utf8');
   assert(!/₽|dns-shop\.ru|\bDNS\b/.test(text), 'В сборку попали цены магазина. Проверьте ' + file);
-  if (file.endsWith('.html')) htmlTexts.push(text);
+  if (file.endsWith('.html')) {
+    htmlTexts.push(text);
+    for (const m of text.matchAll(/<a\b[^>]*\bhref="(https?:\/\/[^"]+)"/gi)) {
+      const url = m[1];
+      assert(url.startsWith('https://dzen.ru/'), 'Сторонняя внешняя ссылка ' + url + ' в ' + file);
+    }
+    assert(!/Tom['’]s Hardware|ComputerBase/i.test(text), 'Упоминание стороннего сайта в ' + file);
+  }
 }
 
 const pairDirs = readdirSync('dist/compare').filter(d => d.includes('-vs-'));

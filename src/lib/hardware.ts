@@ -3,14 +3,14 @@ import gpusData from '../data/gpus.json';
 import cpusData from '../data/cpus.json';
 import launchData from '../data/launch.json';
 import {
-  resolutions, resKeys, cpuTests, geekbench, gpuArchive, gpuTests,
-  normalize, formatFps, formatInt, popularGpuPairs, popularCpuPairs, staticPairSlug,
+  resolutions, resKeys, normalize, formatFps, formatInt,
+  popularGpuPairs, popularCpuPairs, staticPairSlug,
   type Resolution, type Scores, type Kind,
 } from './utils';
 
 export {
-  resolutions, resKeys, cpuTests, geekbench, gpuArchive, gpuTests,
-  normalize, formatFps, formatInt, popularGpuPairs, popularCpuPairs, staticPairSlug,
+  resolutions, resKeys, normalize, formatFps, formatInt,
+  popularGpuPairs, popularCpuPairs, staticPairSlug,
   type Resolution, type Scores, type Kind,
 };
 
@@ -33,7 +33,7 @@ export interface Gpu {
   lengthMm: number | null;
   cores: number;
   chip: string;
-  source: string;
+  source?: string;
   bandwidthGBs: number;
   boostMHz: number | null;
   suite: 2026 | 2024 | null;
@@ -74,20 +74,150 @@ export const cpus = cpusData as Cpu[];
 export type Model = Gpu | Cpu;
 
 export function launch(item: Model) {
-  const { usd, year, source } = launchData.prices[item.id as keyof typeof launchData.prices];
-  const url = launchData.sources[source as keyof typeof launchData.sources];
-  if (!url || !year) throw new Error('Проверьте цену и источник для ' + item.name);
-  return { usd, year, url, label: usd == null ? '—' : '$' + usd };
+  const { usd, year } = launchData.prices[item.id as keyof typeof launchData.prices];
+  if (!year) throw new Error('Проверьте год выхода для ' + item.name);
+  return { usd, year, label: usd == null ? '—' : '$' + usd };
 }
 
 export function modelYear(item: Model): number {
   return 'year' in item ? item.year : launch(item).year;
 }
 
+// Информация о поколении/серии модели и её позиции внутри поколения.
+export function gpuGeneration(g: Gpu): { label: string; rank: number; subRank: number } {
+  const name = g.shortName;
+  const chip = g.chip;
+  let label = g.arch;
+  let rank = 10;
+
+  if (g.brand === 'NVIDIA') {
+    if (/^RTX 50/.test(chip)) { label = 'RTX 5000'; rank = 100; }
+    else if (/^RTX 40/.test(chip)) { label = 'RTX 4000'; rank = 90; }
+    else if (/^RTX 30/.test(chip)) { label = 'RTX 3000'; rank = 80; }
+    else if (/^RTX 20/.test(chip) || chip === 'Titan RTX') { label = 'RTX 2000'; rank = 70; }
+    else if (/^GTX 16/.test(chip)) { label = 'GTX 1600'; rank = 65; }
+    else if (/^GTX 10/.test(chip) || chip.startsWith('Titan X')) { label = 'GTX 1000'; rank = 50; }
+  } else {
+    if (/^RX 90/.test(chip)) { label = 'RX 9000'; rank = 95; }
+    else if (/^RX 7/.test(chip)) { label = 'RX 7000'; rank = 85; }
+    else if (/^RX 6/.test(chip)) { label = 'RX 6000'; rank = 75; }
+    else if (/^RX 5\d{3}/.test(chip)) { label = 'RX 5000'; rank = 60; }
+    else if (g.arch === 'Vega') { label = 'Radeon Vega'; rank = 55; }
+    else if (/^RX 5\d{2}\b/.test(chip)) { label = 'RX 500'; rank = 45; }
+    else if (/^RX 4\d{2}\b/.test(chip)) { label = 'RX 400'; rank = 40; }
+  }
+
+  let modelNum = 0;
+  if (chip === 'Titan RTX') modelNum = 2095;
+  else if (chip === 'Titan Xp') modelNum = 1095;
+  else if (chip === 'Titan X') modelNum = 1092;
+  else if (chip === 'VII') modelNum = 700;
+  else if (chip === 'RX Vega 64') modelNum = 640;
+  else if (chip === 'RX Vega 56') modelNum = 560;
+  else {
+    const m = chip.match(/\b(\d{3,4})\b/);
+    modelNum = m ? Number(m[1]) : 0;
+  }
+
+  let variant = 50;
+  if (/Ti Super/i.test(chip)) variant = 85;
+  else if (/\bXTX\b/i.test(chip)) variant = 85;
+  else if (/\bTi\b/i.test(chip)) variant = 78;
+  else if (/\b50th\b/i.test(chip)) variant = 76;
+  else if (/\bXT\b/i.test(chip)) variant = 74;
+  else if (/\bSuper\b/i.test(chip)) variant = 68;
+  else if (/\bGRE\b/i.test(chip)) variant = 38;
+  else if (/\bD v2\b/i.test(chip)) variant = 25;
+  else if (/\bD\b/i.test(chip)) variant = 32;
+  else if (/2048SP/i.test(chip)) variant = 20;
+
+  let memBonus = g.vram;
+  if (/GDDR6X/i.test(name)) memBonus += 0.5;
+  else if (/GDDR6/i.test(name)) memBonus += 0.3;
+  else if (/GDDR5X/i.test(name)) memBonus += 0.2;
+
+  const subRank = modelNum * 1000 + variant * 10 + memBonus * 0.1;
+  return { label, rank, subRank };
+}
+
+export function cpuGeneration(c: Cpu): { label: string; rank: number; subRank: number } {
+  const s = c.shortName;
+  let label = c.socket;
+  let rank = 10;
+  let modelNum = 0;
+  let variant = 50;
+
+  if (c.brand === 'AMD') {
+    const m = s.match(/Ryzen\s+\d\s+(\d)(\d{3})([A-Za-z0-9]*)/);
+    const gen = m ? m[1] : '';
+    modelNum = m ? Number(m[1] + m[2]) : 0;
+    const suf = (m ? m[3] : '').toUpperCase();
+
+    if (gen === '9') { label = 'Ryzen 9000 · AM5'; rank = 100; }
+    else if (gen === '8') { label = 'Ryzen 8000 · AM5'; rank = 90; }
+    else if (gen === '7') { label = 'Ryzen 7000 · AM5'; rank = 85; }
+    else if (gen === '5') { label = 'Ryzen 5000 · AM4'; rank = 65; }
+    else if (gen === '3') { label = 'Ryzen 3000 · AM4'; rank = 50; }
+
+    if (suf === 'X3D2') variant = 95;
+    else if (suf === 'X3D') variant = 88;
+    else if (suf === 'XT') variant = 76;
+    else if (suf === 'X') variant = 68;
+    else if (suf === '') variant = 55;
+    else if (suf === 'GT') variant = 42;
+    else if (suf === 'G') variant = 35;
+    else if (suf === 'F') variant = 25;
+  } else {
+    if (s.startsWith('Core Ultra')) {
+      label = 'Core Ultra 200 · LGA1851';
+      rank = 95;
+      const m = s.match(/(\d{3})([A-Za-z]*)(?:\s+(Plus))?/i);
+      modelNum = m ? Number(m[1]) : 0;
+      const suf = (m ? m[2] : '').toUpperCase();
+      const plus = Boolean(m && m[3]);
+      if (suf === 'K' && plus) variant = 90;
+      else if (suf === 'K') variant = 80;
+      else if (suf === 'KF') variant = 72;
+      else if (suf === '') variant = 55;
+      else if (suf === 'F') variant = 45;
+    } else {
+      const m = s.match(/i(\d)-(\d{4,5})([A-Za-z]*)/i);
+      const num = m ? Number(m[2]) : 0;
+      const gen = Math.floor(num / 1000);
+      modelNum = num;
+      const suf = (m ? m[3] : '').toUpperCase();
+
+      if (gen === 14) { label = 'Core 14-е пок. · LGA1700'; rank = 80; }
+      else if (gen === 13) { label = 'Core 13-е пок. · LGA1700'; rank = 75; }
+      else if (gen === 12) { label = 'Core 12-е пок. · LGA1700'; rank = 70; }
+      else if (gen === 11) { label = 'Core 11-е пок. · LGA1200'; rank = 60; }
+      else if (gen === 10) { label = 'Core 10-е пок. · LGA1200'; rank = 55; }
+      else if (gen === 9) { label = 'Core 9-е пок. · LGA1151-v2'; rank = 45; }
+      else if (gen === 8) { label = 'Core 8-е пок. · LGA1151-v2'; rank = 40; }
+
+      if (suf === 'KS') variant = 95;
+      else if (suf === 'K') variant = 80;
+      else if (suf === 'KF') variant = 72;
+      else if (suf === '') variant = 55;
+      else if (suf === 'F') variant = 45;
+    }
+  }
+
+  return { label, rank, subRank: modelNum * 100 + variant };
+}
+
+export function modelGroup(item: Model) {
+  return 'vram' in item ? gpuGeneration(item) : cpuGeneration(item);
+}
+
+// Сортировка по умолчанию: строго по поколениям (сначала новые серии, внутри — от старших моделей к младшим).
 export function catalog(type: Kind): Model[] {
-  return type === 'gpu'
-    ? [...gpus].sort((a, b) => (b.suite ?? 0) - (a.suite ?? 0) || (b.fps.fhd ?? 0) - (a.fps.fhd ?? 0) || b.year - a.year || b.bandwidthGBs - a.bandwidthGBs)
-    : [...cpus].sort((a, b) => (b.gbMulti ?? 0) - (a.gbMulti ?? 0) || (b.game2026 ?? 0) - (a.game2026 ?? 0) || launch(b).year - launch(a).year || b.cores - a.cores);
+  const list: Model[] = type === 'gpu' ? [...gpus] : [...cpus];
+  return list.sort((a, b) => {
+    const ga = modelGroup(a);
+    const gb = modelGroup(b);
+    return gb.rank - ga.rank || gb.subRank - ga.subRank || a.shortName.localeCompare(b.shortName);
+  });
 }
 
 // Две карты можно оценивать напрямую только в одной серии испытаний.
@@ -97,7 +227,7 @@ export function commonSuite(cards: Gpu[]) {
   return null;
 }
 
-// Ориентировочный индекс производительности одной шкалы (только для подбора близких соперников и проверки упора в CPU).
+// Ориентировочный индекс производительности одной шкалы (для подбора соперников и проверки упора в CPU).
 export function approxGpuTierFhd(g: Gpu): number {
   if (g.suite === 2026 && g.fps.fhd) return g.fps.fhd;
   if (g.previous?.fhd) return g.previous.fhd * 0.78;
@@ -136,7 +266,6 @@ export function findRivals(model: Model, limit = 4): Model[] {
     : (m.gbMulti ?? (m.game2026 ? m.game2026 * 220 : m.cores * m.boostGHz * 420));
   const myPerf = perfOf(model);
 
-  // Сначала включаем прямых соперников из проверенных популярных пар, чтобы не терять перелинковку.
   const pinnedIds = new Set<string>();
   for (const [a, b] of pairs) {
     if (a === model.id) pinnedIds.add(b);

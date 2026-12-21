@@ -4,12 +4,7 @@ export type Kind = 'gpu' | 'cpu';
 
 export const resolutions: Record<Resolution, string> = { fhd: '1080p', qhd: '1440p', uhd: '4K' };
 export const resKeys = Object.keys(resolutions) as Resolution[];
-export const keys = ['a', 'b', 'c', 'd', 'e'] as const;
-
-export const cpuTests = 'https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html';
-export const geekbench = 'https://browser.geekbench.com/processor-benchmarks';
-export const gpuArchive = 'https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html';
-export const gpuTests = 'https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html';
+export const keys = ['a', 'b', 'c', 'd', 'e', 'f'] as const;
 
 export const popularGpuPairs: [string, string][] = [
   ['rtx-5060-8gb', 'rx-9060-xt-16gb'],

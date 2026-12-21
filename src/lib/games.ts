@@ -4,9 +4,9 @@ import { resKeys, type Resolution, type Scores } from './utils';
 export interface Game {
   id: string;
   name: string;
-  source: string;
+  source?: string;
   year: number;
-  tests: Partial<Record<Resolution, { url: string; preset: string }>>;
+  tests: Partial<Record<Resolution, { url?: string; preset: string }>>;
   results: (Scores & { gpuId: string })[];
 }
 

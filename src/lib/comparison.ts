@@ -3,25 +3,18 @@ import {
 } from './hardware';
 import { games } from './games';
 import {
-  keys, resolutions, resKeys, formatFps, formatInt,
-  cpuTests, geekbench, gpuTests, gpuArchive, staticPairSlug,
+  keys, resolutions, resKeys, formatFps, formatInt, staticPairSlug,
   type Kind, type Resolution,
 } from './utils';
 
 export { keys, type Kind, type Resolution };
 
-const defaults = { gpu: ['rtx-5060-8gb', 'rx-9060-xt-8gb'], cpu: ['ryzen-7-9800x3d', 'ryzen-7-9850x3d'] };
-
 export function selection(kind: Kind, ids: (string | null | undefined)[] = []) {
   const available = catalog(kind);
   const selected: Model[] = [];
-  for (const id of ids.slice(0, 5)) {
+  for (const id of ids.slice(0, 6)) {
     const item = available.find(m => m.slug === id);
     if (item && !selected.includes(item)) selected.push(item);
-  }
-  for (const id of defaults[kind]) {
-    const item = available.find(m => m.id === id)!;
-    if (selected.length < 2 && !selected.includes(item)) selected.push(item);
   }
   return selected;
 }
@@ -32,9 +25,9 @@ export function comparisonUrl(kind: Kind, models: Model[], res?: Resolution, que
     if (pair) return '/compare/' + pair + '/';
   }
   const params = new URLSearchParams({ type: kind });
-  models.slice(0, 5).forEach((m, i) => params.set(keys[i], m.slug));
+  models.slice(0, 6).forEach((m, i) => params.set(keys[i], m.slug));
   if (kind === 'gpu' && res) params.set('res', res);
-  return '/?' + params;
+  return '/compare/?' + params;
 }
 
 function architecture(c: Cpu) {
@@ -48,7 +41,7 @@ function architecture(c: Cpu) {
   return c.id.includes('-12') ? 'Alder Lake' : c.id.includes('-14') ? 'Raptor Lake Refresh' : 'Raptor Lake';
 }
 
-type Row = { label: string; values: string[]; urls?: string[]; source?: boolean };
+type Row = { label: string; values: string[]; urls?: string[] };
 export function specifications(models: Model[]) {
   const rows: Row[] = [];
   function add<T extends Model>(list: T[], label: string, get: (m: T) => string | number) {
@@ -94,12 +87,11 @@ export function specifications(models: Model[]) {
     add(list, 'Встроенная графика', m => m.igpu ? 'Есть' : 'Нет');
   }
   if (models.some(m => launch(m).usd)) {
-    rows.push({ label: 'Цена на старте', values: models.map(m => launch(m).label), urls: models.map(m => launch(m).url), source: true });
+    rows.push({ label: 'Цена на старте', values: models.map(m => launch(m).label) });
   }
   return rows;
 }
 
-// Сравниваем параметры внутри выбранной группы; для одиночной карточки (или при полном равенстве) даём реальные сильные стороны модели.
 export function advantages(item: Model, models: Model[]) {
   const plus: string[] = [];
   function best<T extends Model>(m: T, list: T[], read: (x: T) => number, text: string) {
@@ -160,8 +152,8 @@ function esc(value: string) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-function link(url: string, label: string, external = false) {
-  return '<a href="' + esc(url) + '"' + (external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(label) + '</a>';
+function link(url: string, label: string) {
+  return '<a href="' + esc(url) + '">' + esc(label) + '</a>';
 }
 
 type RowOptions = {
@@ -172,14 +164,14 @@ type RowOptions = {
   showDelta?: boolean;
 };
 
-// Одна разметка для статических страниц пар, карточек и интерактивного сравнения.
 export function matrix(models: Model[], res: Resolution = 'fhd', showAll = false) {
-  const cards = models[0] && 'vram' in models[0];
+  if (!models.length) return '';
+  const cards = 'vram' in models[0];
   const kind = cards ? 'gpu' : 'cpu';
   const single = models.length === 1;
   const span = models.length + 1;
 
-  function row({ label, values, urls, source }: Row, options: RowOptions = {}) {
+  function row({ label, values, urls }: Row, options: RowOptions = {}) {
     const common = options.spec && new Set(values).size === 1;
     const valid = !single && options.scores
       ? options.scores.filter((n): n is number => n != null && Number.isFinite(n) && n > 0)
@@ -209,7 +201,7 @@ export function matrix(models: Model[], res: Resolution = 'fhd', showAll = false
         }
         const content = options.rich
           ? value
-          : (urls && value !== '—' ? link(urls[i], value, source) : esc(measure(value))) + deltaHtml;
+          : (urls && value !== '—' ? link(urls[i], value) : esc(measure(value))) + deltaHtml;
         return '<td data-col="' + i + '"' + (isBest ? ' class="best"' : '') + '>' + content + '</td>';
       }).join('') + '</tr>';
   }
@@ -238,7 +230,7 @@ export function matrix(models: Model[], res: Resolution = 'fhd', showAll = false
     for (const year of sets) {
       const current = year === 2026;
       const scores = list.map(m => current ? (m.suite === 2026 ? m.fps : null) : m.previous);
-      output.push(section('Средний FPS', link(current ? gpuTests : gpuArchive, 'Tom’s Hardware · ' + year + ' ↗', true)));
+      output.push(section('Средний FPS', '<span class="matrix-meta">Стенд ' + year + '</span>'));
       for (const key of resKeys) {
         const nums = scores.map(s => s?.[key] ?? null);
         const values = nums.map(n => formatFps(n));
@@ -273,11 +265,10 @@ export function matrix(models: Model[], res: Resolution = 'fhd', showAll = false
       const nums = list.map(m => m.blenderScore);
       output.push(section('Рендеринг'), row({ label: 'Blender Cycles, баллы', values: nums.map(n => formatInt(n)) }, { scores: nums, showDelta: true }));
     }
-    if (single) output.push(row({ label: 'Спецификации', values: list.map(m => m.shortName), urls: list.map(m => m.source), source: true }));
   } else {
     const list = models as Cpu[];
     if (list.some(m => m.gbMulti || m.gbSingle)) {
-      output.push(section('Производительность', link(geekbench, 'Geekbench 7 ↗', true)));
+      output.push(section('Производительность', '<span class="matrix-meta">Синтетический тест</span>'));
       const singleScores = list.map(m => m.gbSingle);
       const multiScores = list.map(m => m.gbMulti);
       output.push(row({ label: 'Одно ядро', values: singleScores.map(n => formatInt(n)) }, { scores: singleScores, showDelta: true }));
@@ -286,7 +277,7 @@ export function matrix(models: Model[], res: Resolution = 'fhd', showAll = false
     const hasGame = list.some(m => m.game2026);
     const hasWork = list.some(m => m.multi2026);
     if (hasGame || hasWork) {
-      output.push(section(hasGame && hasWork ? 'Игры и рабочие задачи' : hasGame ? 'Игровые тесты' : 'Рабочие задачи', link(cpuTests, 'Tom’s Hardware · 2026 ↗', true)));
+      output.push(section(hasGame && hasWork ? 'Игры и рабочие задачи' : hasGame ? 'Игровые тесты' : 'Рабочие задачи', '<span class="matrix-meta">Стенд 2026</span>'));
       if (hasGame) {
         const nums = list.map(m => m.game2026);
         output.push(row({ label: 'Игры, 1080p', values: nums.map(n => n ? formatFps(n) + ' %' : '—') }, { scores: nums }));

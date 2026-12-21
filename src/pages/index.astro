@@ -1,4 +1,294 @@
 ---
-import ComparePage from '../components/ComparePage.astro';
+import Layout from '../layouts/Layout.astro';
+import HardwareDrawing from '../components/HardwareDrawing.astro';
+import { gpus, cpus } from '../lib/hardware';
+import { games } from '../lib/games';
+import { ArrowRightLeft, Calculator, Gpu, Cpu, Gamepad2, Search, ChevronRight } from '@lucide/astro';
+
+const featured = [
+  {
+    href: '/compare/',
+    title: 'Сравнение',
+    desc: 'Сравните до 6 видеокарт или процессоров: характеристики, плюсы и разницу в FPS',
+    meta: 'До 6 моделей',
+    icon: 'compare',
+  },
+  {
+    href: '/calculator/',
+    title: 'Калькулятор ПК',
+    desc: 'Сравните Старый и Новый ПК: процессор, видеокарта, плата, ОЗУ, БП и монитор',
+    meta: 'Совместимость и FPS',
+    icon: 'calculator',
+  },
+];
+
+const catalogs = [
+  {
+    href: '/gpu/',
+    title: 'Видеокарты',
+    desc: 'NVIDIA и AMD по поколениям: RTX 5000/4000, RX 9000/7000 и прошлые серии',
+    meta: `${gpus.length} моделей`,
+    icon: 'gpu',
+  },
+  {
+    href: '/cpu/',
+    title: 'Процессоры',
+    desc: 'AMD и Intel по поколениям и сокетам: AM5, AM4, LGA1851, LGA1700',
+    meta: `${cpus.length} моделей`,
+    icon: 'cpu',
+  },
+  {
+    href: '/games/',
+    title: 'FPS в играх',
+    desc: 'Замеры видеокарт по отдельным играм и моделям в 1080p, 1440p и 4K',
+    meta: `${games.length} игр`,
+    icon: 'games',
+  },
+];
 ---
-<ComparePage />
+
+<Layout
+  title="Главная — сравнение комплектующих, калькулятор ПК и тесты FPS"
+  description="Сравните до 6 видеокарт или процессоров, рассчитайте апгрейд Старого и Нового ПК и посмотрите FPS в 96 играх."
+  active="home"
+>
+  <script is:inline>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      if (p.has('a') || p.has('b') || p.has('type')) {
+        location.replace('/compare/' + location.search);
+      }
+    })();
+  </script>
+
+  <section class="home-hero">
+    <div class="home-blueprint"><HardwareDrawing /></div>
+    <div class="home-hero-inner">
+      <h1>IT 3D — подбор и сравнение железа</h1>
+      <p>Видеокарты и процессоры по поколениям, сравнение до 6 моделей, расчёт апгрейда ПК и тесты FPS в играх.</p>
+      <button type="button" class="home-search-btn" id="home-search">
+        <Search size={19} />
+        <span>Найти видеокарту, процессор или игру…</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </section>
+
+  <section class="home-hub" aria-label="Разделы сайта">
+    <div class="hub-primary">
+      {featured.map(card => (
+        <a href={card.href} class="hub-card primary">
+          <div class="hub-top">
+            <span class="hub-icon">
+              {card.icon === 'compare' ? <ArrowRightLeft size={24} /> : <Calculator size={24} />}
+            </span>
+            <span class="hub-meta">{card.meta}</span>
+          </div>
+          <h2>{card.title}</h2>
+          <p>{card.desc}</p>
+          <span class="hub-go">Открыть <ChevronRight size={17} /></span>
+        </a>
+      ))}
+    </div>
+
+    <div class="hub-secondary">
+      {catalogs.map(card => (
+        <a href={card.href} class="hub-card">
+          <div class="hub-top">
+            <span class="hub-icon">
+              {card.icon === 'gpu' ? <Gpu size={22} /> : card.icon === 'cpu' ? <Cpu size={22} /> : <Gamepad2 size={22} />}
+            </span>
+            <span class="hub-meta">{card.meta}</span>
+          </div>
+          <h2>{card.title}</h2>
+          <p>{card.desc}</p>
+          <span class="hub-go">Перейти <ChevronRight size={17} /></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    document.getElementById('home-search')?.addEventListener('click', () => {
+      window.dispatchEvent(new Event('it3d-open-search'));
+    });
+  </script>
+</Layout>
+
+<style>
+  .home-hero {
+    position: relative;
+    color: #fff;
+    isolation: isolate;
+    padding: clamp(28px, 4.5vw, 52px) 0 clamp(30px, 4.5vw, 54px);
+    text-align: center;
+  }
+  .home-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    background: radial-gradient(ellipse 48% 120% at 50% 40%, #0a5578, transparent 88%), var(--navy);
+    box-shadow: 0 0 0 100vmax var(--navy);
+    clip-path: inset(0 -100vmax);
+  }
+  .home-blueprint {
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: min(38%, 420px);
+    opacity: .34;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .home-blueprint :global(svg) { height: 100%; width: 100%; }
+  .home-hero-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .home-hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(1.65rem, 3.4vw, 2.4rem);
+    letter-spacing: -.035em;
+  }
+  .home-hero p {
+    margin: 0 0 22px;
+    color: #c7d9e6;
+    font-size: clamp(.94rem, 1.4vw, 1.04rem);
+    max-width: 56ch;
+  }
+  .home-search-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(100%, 480px);
+    min-height: 48px;
+    padding: 0 14px 0 16px;
+    border-radius: 10px;
+    border: 1px solid #ffffff30;
+    background: #ffffff14;
+    color: #e6f2fa;
+    font: inherit;
+    font-size: .95rem;
+    cursor: pointer;
+    text-align: left;
+    transition: background .15s, border-color .15s;
+  }
+  .home-search-btn:hover {
+    background: #ffffff22;
+    border-color: var(--sky);
+  }
+  .home-search-btn span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .home-search-btn kbd {
+    font-family: inherit;
+    font-size: .78rem;
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1px solid #ffffff33;
+    color: #c0d5e4;
+  }
+
+  .home-hub {
+    max-width: 980px;
+    margin: clamp(24px, 3.8vw, 42px) auto 12px;
+    display: grid;
+    gap: 16px;
+  }
+  .hub-primary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .hub-secondary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .hub-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px;
+    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    transition: border-color .16s, background .16s, transform .14s;
+  }
+  .hub-card.primary {
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
+  .hub-card:hover {
+    border-color: var(--accent);
+    background: var(--bg-hover);
+    transform: translateY(-2px);
+  }
+  .hub-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .hub-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+    color: var(--accent);
+  }
+  .hub-meta {
+    font-size: .8rem;
+    font-weight: 560;
+    color: var(--text-muted);
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .hub-card h2 {
+    margin: 4px 0 0;
+    font-size: 1.24rem;
+  }
+  .hub-card p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: .92rem;
+    line-height: 1.5;
+    flex: 1;
+  }
+  .hub-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: .9rem;
+  }
+
+  @media (max-width: 860px) {
+    .hub-primary,
+    .hub-secondary {
+      grid-template-columns: 1fr;
+    }
+    .hub-card { padding: 18px; }
+    .home-blueprint { width: 52%; opacity: .22; }
+  }
+  @media (max-width: 520px) {
+    .home-search-btn kbd { display: none; }
+    .home-hero { text-align: left; }
+    .home-hero-inner { align-items: stretch; }
+  }
+</style>

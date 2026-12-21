@@ -47,12 +47,25 @@ import { Search, X } from '@lucide/astro';
   .pick-nav { display:flex; gap:4px; justify-content:space-between; align-items:center; padding:6px 16px 0; border-bottom:1px solid var(--border); }
   .pick-nav .pick-filters { gap:3px; justify-content:start; }
   .pick-nav .pick-filters button { padding:12px 6px; font-size:.88rem; }
-  .pick-nav .pick-group { min-width:0; max-width:142px; width:auto; padding:4px 2px; min-height:36px; border:none; font-size:.87rem; background:var(--bg-elevated); }
+  .pick-nav .pick-group { min-width:0; max-width:176px; width:auto; padding:4px 6px; min-height:36px; border:none; font-size:.84rem; background:var(--bg-elevated); }
   @media(max-width:370px) { .pick-nav { padding-inline:8px; } .pick-nav .pick-filters button { font-size:.8rem; padding-inline:4px; } }
   .pick-filters button, .pick-list button { background: none; color: inherit; border: 0; cursor: pointer; font: inherit; }
   .pick-filters button { padding: 12px 9px; font-size: .94rem; border-bottom: 2px solid transparent; }
   .pick-filters [aria-pressed=true] { border-color: var(--accent); color: var(--accent); font-weight: 580; }
   #picker .pick-remove { background:none; border:0; border-bottom:1px solid var(--border); color:var(--rose); text-align:left; font-size:.92rem; padding: 14px 18px; cursor:pointer; }
+  .pick-section {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 7px 20px;
+    font-size: .78rem;
+    font-weight: 640;
+    letter-spacing: .02em;
+    color: var(--text-muted);
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+  }
+  .pick-clear { color: var(--text-muted) !important; }
   .pick-list { overflow: auto; overscroll-behavior: contain; flex: 1; padding-bottom: env(safe-area-inset-bottom); }
   .pick-list button { width: 100%; padding: 12px 20px; text-align: left; min-height: 53px; font-weight: 510; border-bottom: 1px solid var(--border); }
   .pick-list button:focus-visible { outline-offset: -3px; }

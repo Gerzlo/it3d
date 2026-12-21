@@ -83,7 +83,7 @@ const pageDescription = propGame
     <h2>{initialGame.name} · {resolutions[initialRes]}</h2>
     {initialTest && (
       <p class="section-sub">
-        {initialTest.preset} · <a href={initialTest.url} target="_blank" rel="noopener noreferrer">{initialGame.source} · {initialGame.year} ↗</a>
+        {initialTest.preset} · замер {initialGame.year}
       </p>
     )}
     <div class="table-wrap">
@@ -237,14 +237,8 @@ const pageDescription = propGame
       if (byGame) {
         const info = document.createElement('p');
         const test = currentGame.tests[resolution]!;
-        info.textContent = test.preset + ' · ';
-        const source = document.createElement('a');
-        source.href = test.url;
-        source.target = '_blank';
-        source.rel = 'noopener noreferrer';
-        source.textContent = currentGame.source + ' · ' + currentGame.year + ' ↗';
+        info.textContent = test.preset + ' · замер ' + currentGame.year;
         info.className = 'section-sub';
-        info.append(source);
         root.append(info);
         const results = currentGame.results.filter(r => r[resolution] != null).sort((a, b) => b[resolution]! - a[resolution]!);
         for (const result of results) {

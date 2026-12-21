@@ -7,6 +7,7 @@ export const GET: APIRoute = ({ site }) => {
   const origin = site ? site.origin : 'https://it3d-pc.ru';
   const paths = [
     '/',
+    '/compare/',
     '/gpu/',
     '/cpu/',
     '/games/',

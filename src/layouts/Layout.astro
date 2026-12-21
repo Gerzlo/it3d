@@ -1,7 +1,7 @@
 ---
 import '@fontsource-variable/golos-text';
 import '../styles/global.css';
-import { Search, Sun, Moon, Menu, X, ArrowUpRight } from '@lucide/astro';
+import { Search, Sun, Moon, Menu, X, ArrowUpRight, Send } from '@lucide/astro';
 import { meta } from '../lib/hardware';
 
 interface Props {
@@ -126,14 +126,14 @@ const searchItems = [
       <div class="container">
         <div class="footer-top">
           <a class="brand-link" href="/"><img src="/favicon.svg" width="26" height="28" alt="" />IT 3D</a>
-          <nav class="footer-nav" aria-label="Разделы сайта">
-            {nav.slice(1).map(item => (
-              <a href={item.href}>{item.label}</a>
-            ))}
-          </nav>
-          <a class="text-link footer-dzen" href={meta.dzenUrl} target="_blank" rel="noopener noreferrer">
-            Канал в Дзене <ArrowUpRight size={16} />
-          </a>
+          <div class="footer-actions">
+            <button type="button" class="footer-write-btn" id="open-feedback">
+              <Send size={15} /> Написать автору
+            </button>
+            <a class="text-link footer-dzen" href={meta.dzenUrl} target="_blank" rel="noopener noreferrer">
+              Канал в Дзене <ArrowUpRight size={16} />
+            </a>
+          </div>
         </div>
         <div class="footer-bottom">
           <p class="footer-note">
@@ -142,6 +142,45 @@ const searchItems = [
         </div>
       </div>
     </footer>
+
+    <dialog id="feedback-dialog" aria-labelledby="fb-title">
+      <div class="fb-head">
+        <div>
+          <h3 id="fb-title">Написать автору</h3>
+          <p class="fb-sub">Сообщение придёт напрямую в Telegram канала IT 3D</p>
+        </div>
+        <button type="button" class="icon-btn" id="close-feedback" aria-label="Закрыть"><X size={20} /></button>
+      </div>
+      <form id="feedback-form" class="fb-form">
+        <label class="fb-field">
+          <span>Тема</span>
+          <select name="topic" id="fb-topic">
+            <option value="Вопрос по сборке">Вопрос по сборке</option>
+            <option value="Ошибка на сайте">Ошибка на сайте</option>
+            <option value="Предложение">Предложение</option>
+            <option value="Другое">Другое</option>
+          </select>
+        </label>
+        <label class="fb-field">
+          <span>Контакт для ответа <small>(необязательно)</small></span>
+          <input type="text" name="contact" id="fb-contact" maxlength="120" placeholder="Имя, @telegram или почта" autocomplete="off" />
+        </label>
+        <label class="fb-field">
+          <span>Сообщение</span>
+          <textarea name="message" id="fb-message" rows="4" minlength="5" maxlength="1500" required placeholder="Напишите вопрос, ошибку на сайте или идею…"></textarea>
+        </label>
+        <div class="fb-hp" aria-hidden="true">
+          <label>Сайт <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+        <p id="fb-status" class="fb-status" role="status" hidden></p>
+        <div class="fb-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="cancel-feedback">Отмена</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="fb-submit">
+            <Send size={15} /> <span>Отправить</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
 
     <script>
       import { normalize } from '../lib/utils';
@@ -234,7 +273,8 @@ const searchItems = [
           return;
         }
         const tag = (event.target as HTMLElement | null)?.tagName;
-        if (event.key === '/' && !dialog.open && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+        const fbOpen = (document.getElementById('feedback-dialog') as HTMLDialogElement | null)?.open;
+        if (event.key === '/' && !dialog.open && !fbOpen && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
           event.preventDefault();
           openSearch();
         }
@@ -269,7 +309,75 @@ const searchItems = [
       results.addEventListener('click', event => {
         if ((event.target as Element).closest('a')) dialog.close();
       });
-      window.addEventListener('pageshow', () => { dialog.close(); toggleMenu(false); });
+
+      const fbDialog = document.querySelector<HTMLDialogElement>('#feedback-dialog')!;
+      const fbForm = document.querySelector<HTMLFormElement>('#feedback-form')!;
+      const fbStatus = document.querySelector<HTMLElement>('#fb-status')!;
+      const fbSubmit = document.querySelector<HTMLButtonElement>('#fb-submit')!;
+      const fbMessage = document.querySelector<HTMLTextAreaElement>('#fb-message')!;
+      let fbOpenedAt = 0;
+
+      function setFbStatus(text: string, tone: 'ok' | 'err' | '') {
+        fbStatus.textContent = text;
+        fbStatus.className = 'fb-status' + (tone ? ' ' + tone : '');
+        fbStatus.hidden = !text;
+      }
+
+      document.querySelector('#open-feedback')!.addEventListener('click', () => {
+        setFbStatus('', '');
+        fbSubmit.disabled = false;
+        fbOpenedAt = Date.now();
+        fbDialog.showModal();
+        fbMessage.focus();
+      });
+      document.querySelector('#close-feedback')!.addEventListener('click', () => fbDialog.close());
+      document.querySelector('#cancel-feedback')!.addEventListener('click', () => fbDialog.close());
+      fbDialog.addEventListener('click', e => { if (e.target === fbDialog) fbDialog.close(); });
+
+      fbForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const fd = new FormData(fbForm);
+        const message = String(fd.get('message') || '').trim();
+        if (message.length < 5) {
+          setFbStatus('Напишите хотя бы пару слов (от 5 символов).', 'err');
+          fbMessage.focus();
+          return;
+        }
+        fbSubmit.disabled = true;
+        const submitLabel = fbSubmit.querySelector('span')!;
+        submitLabel.textContent = 'Отправляем…';
+        setFbStatus('', '');
+
+        try {
+          const res = await fetch('/api/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              topic: String(fd.get('topic') || ''),
+              contact: String(fd.get('contact') || ''),
+              message,
+              website: String(fd.get('website') || ''),
+              page: location.pathname + location.search,
+              elapsedMs: fbOpenedAt ? Date.now() - fbOpenedAt : 3000,
+            }),
+          });
+          const data = await res.json().catch(() => ({ ok: false }));
+          if (res.ok && data.ok) {
+            fbForm.reset();
+            setFbStatus('Сообщение отправлено! Спасибо за обратную связь.', 'ok');
+            setTimeout(() => { if (fbDialog.open) fbDialog.close(); }, 2200);
+          } else {
+            setFbStatus(data.error || 'Не удалось отправить сообщение. Попробуйте позже.', 'err');
+          }
+        } catch {
+          setFbStatus('Ошибка соединения. Проверьте интернет и попробуйте снова.', 'err');
+        } finally {
+          fbSubmit.disabled = false;
+          submitLabel.textContent = 'Отправить';
+        }
+      });
+
+      window.addEventListener('pageshow', () => { dialog.close(); fbDialog.close(); toggleMenu(false); });
     </script>
   </body>
 </html>

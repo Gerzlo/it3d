@@ -37,13 +37,22 @@ const catalogs = [
     meta: `${cpus.length} моделей`,
     icon: 'cpu',
   },
-  {
-    href: '/games/',
-    title: 'FPS в играх',
-    desc: 'Замеры видеокарт по отдельным играм и моделям в 1080p, 1440p и 4K',
-    meta: `${games.length} игр`,
-    icon: 'games',
-  },
+];
+
+const gamesCard = {
+  href: '/games/',
+  title: 'FPS в играх',
+  desc: 'Замеры видеокарт по отдельным играм и моделям в 1080p, 1440p и 4K — поиск по игре и по карте',
+  meta: `${games.length} игр`,
+};
+
+const quickComparisons = [
+  { href: '/compare/rtx-5060-8gb-vs-rx-9060-xt-16gb/', label: 'RTX 5060 vs RX 9060 XT 16 ГБ' },
+  { href: '/compare/rtx-5070-12gb-vs-rx-9070-xt-16gb/', label: 'RTX 5070 vs RX 9070 XT' },
+  { href: '/compare/rtx-4060-8gb-vs-rtx-5060-8gb/', label: 'RTX 4060 vs RTX 5060' },
+  { href: '/compare/ryzen-5-5600-vs-ryzen-5-7500f/', label: 'Ryzen 5 5600 vs 7500F' },
+  { href: '/compare/ryzen-7-7800x3d-vs-ryzen-7-9800x3d/', label: 'Ryzen 7 7800X3D vs 9800X3D' },
+  { href: '/compare/ryzen-7-9700x-vs-core-i5-14600kf/', label: 'Ryzen 7 9700X vs i5-14600KF' },
 ];
 ---
 
@@ -96,7 +105,7 @@ const catalogs = [
         <a href={card.href} class="hub-card">
           <div class="hub-top">
             <span class="hub-icon">
-              {card.icon === 'gpu' ? <Gpu size={22} /> : card.icon === 'cpu' ? <Cpu size={22} /> : <Gamepad2 size={22} />}
+              {card.icon === 'gpu' ? <Gpu size={22} /> : <Cpu size={22} />}
             </span>
             <span class="hub-meta">{card.meta}</span>
           </div>
@@ -105,6 +114,31 @@ const catalogs = [
           <span class="hub-go">Перейти <ChevronRight size={17} /></span>
         </a>
       ))}
+    </div>
+
+    <a href={gamesCard.href} class="hub-card hub-wide">
+      <div class="hub-wide-main">
+        <span class="hub-icon">
+          <Gamepad2 size={24} />
+        </span>
+        <div class="hub-wide-text">
+          <div class="hub-wide-head">
+            <h2>{gamesCard.title}</h2>
+            <span class="hub-meta">{gamesCard.meta}</span>
+          </div>
+          <p>{gamesCard.desc}</p>
+        </div>
+      </div>
+      <span class="hub-go">Перейти <ChevronRight size={17} /></span>
+    </a>
+
+    <div class="hub-quick" aria-label="Популярные сравнения">
+      <span class="hub-quick-label">Частые сравнения:</span>
+      <div class="hub-quick-links">
+        {quickComparisons.map(item => (
+          <a href={item.href}>{item.label}</a>
+        ))}
+      </div>
     </div>
   </section>
 
@@ -200,18 +234,14 @@ const catalogs = [
 
   .home-hub {
     max-width: 980px;
-    margin: clamp(24px, 3.8vw, 42px) auto 12px;
+    margin: clamp(24px, 3.4vw, 38px) auto 0;
     display: grid;
     gap: 16px;
   }
-  .hub-primary {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
+  .hub-primary,
   .hub-secondary {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
   .hub-card {
@@ -232,6 +262,65 @@ const catalogs = [
     border-color: var(--accent);
     background: var(--bg-hover);
     transform: translateY(-2px);
+  }
+  .hub-wide {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 22px;
+  }
+  .hub-wide-main {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+  .hub-wide-main .hub-icon { flex: none; }
+  .hub-wide-text { display: grid; gap: 4px; min-width: 0; }
+  .hub-wide-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+  .hub-wide-head h2 { margin: 0; }
+  .hub-wide .hub-go { margin-top: 0; flex: none; }
+
+  .hub-quick {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin-top: 4px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .hub-quick-label {
+    font-size: .84rem;
+    font-weight: 560;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .hub-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hub-quick-links a {
+    padding: 6px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text);
+    font-size: .83rem;
+    font-weight: 520;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .hub-quick-links a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--bg-hover);
   }
   .hub-top {
     display: flex;
@@ -284,6 +373,12 @@ const catalogs = [
       grid-template-columns: 1fr;
     }
     .hub-card { padding: 18px; }
+    .hub-wide {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .hub-wide-main { align-items: flex-start; }
     .home-blueprint { width: 52%; opacity: .22; }
   }
   @media (max-width: 520px) {

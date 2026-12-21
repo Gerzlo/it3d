@@ -176,8 +176,33 @@
 }
 #cmp-type button.active { color: white; border-color: var(--sky); }
 #cmp-type .active svg, #cmp-type button:hover { color: var(--sky); }
-#jump, #share-cmp, #clear-cmp, .more-games { background: none; border: 0; cursor: pointer; padding: 0; min-height: 40px; font-family: inherit; }
-.more-games { font-size: .92rem; color: var(--accent); font-weight: 570; }
+#jump, #share-cmp, #clear-cmp { background: none; border: 0; cursor: pointer; padding: 0; min-height: 40px; font-family: inherit; }
+.matrix td.more-row { border: 0; padding: 16px 0 6px; }
+.more-games {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 620;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.12s;
+}
+.more-games:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+}
+.more-games:active {
+  transform: translateY(1px);
+}
 
 @media(max-width:1040px) {
   .matrix thead { top: 63px; }

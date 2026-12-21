@@ -460,10 +460,9 @@ table.data-table tbody tr:hover {
   color: var(--text-muted);
 }
 .footer-line { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
-.footer-line:first-child { align-items: center; margin-bottom: 18px; }
+.footer-line:first-child { align-items: center; margin-bottom: 12px; }
 .footer-line .brand-link { color: var(--text); font-size: 1.15rem; }
-.footer-line summary { color: var(--accent); }
-.footer-line ul { max-width: 55ch; padding-left: 18px; line-height: 1.65; }
+.footer-note { margin: 0; max-width: 78ch; line-height: 1.55; font-size: 0.83rem; color: var(--text-muted); }
 summary { cursor: pointer; }
 summary:hover { color: var(--accent); }
 button, select { font-family: inherit; }

@@ -257,7 +257,13 @@ export function matrix(models: Model[], res: Resolution = 'fhd', showAll = false
         const nums = results.map(r => r?.[res] ?? null);
         output.push(row({ label: g.name, values: nums.map(n => formatFps(n)) }, { titleUrl: '/games/' + g.id + '/?res=' + res, scores: nums, showDelta: true }));
       }
-      if (!showAll && subset.length > 6) output.push(wide('<button type="button" class="more-games" data-more>Ещё ' + (subset.length - 6) + ' ↓</button>'));
+      if (!showAll && subset.length > 6) {
+        const rem = subset.length - 6;
+        const mod100 = rem % 100;
+        const mod10 = rem % 10;
+        const word = (mod100 >= 11 && mod100 <= 14) ? 'игр' : mod10 === 1 ? 'игру' : (mod10 >= 2 && mod10 <= 4) ? 'игры' : 'игр';
+        output.push(wide('<button type="button" class="more-games" data-more>Показать ещё ' + rem + ' ' + word + ' ↓</button>', 'more-row'));
+      }
     } else if (!sets.length) {
       output.push(wide('Проверенных игровых замеров для этих моделей пока нет.'));
     }

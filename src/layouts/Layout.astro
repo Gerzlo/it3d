@@ -65,8 +65,7 @@ const searchItems = [
       (function () {
         try {
           var saved = localStorage.getItem('it3d-theme');
-          var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
         } catch (e) {}
       })();
     </script>
@@ -131,7 +130,7 @@ const searchItems = [
           </a>
         </div>
         <p class="footer-note">
-          Данные на сайте носят справочный характер: реальный FPS зависит от процессора, памяти, настроек графики и драйверов. Сводные тесты видеокарт разных стендов (2026 и 2024) сравниваются только внутри одного стенда.
+          Данные на сайте носят справочный характер: реальный FPS зависит от процессора, памяти, настроек графики и драйверов.
         </p>
       </div>
     </footer>

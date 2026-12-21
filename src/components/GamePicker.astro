@@ -68,14 +68,14 @@ import { X, Search } from '@lucide/astro';
 
   function filter() {
     const q = normalize(input.value);
-    const hasPair = Boolean(gpu && oldGpu && oldGpu.value && oldGpu.value !== gpu.value);
+    const hasPair = Boolean(gpu && gpu.value && oldGpu && oldGpu.value && oldGpu.value !== gpu.value);
     const pairOverlap = hasPair && games.some(g => hasResult(g, gpu!.value) && hasResult(g, oldGpu!.value));
     if (gpu) {
       testedLabel.textContent = pairOverlap ? 'Общие для обеих карт' : hasPair ? 'С замерами новой карты' : 'Только с замерами';
     }
     let shown = 0;
     for (const { opt, button, game } of list) {
-      const match = !gpu || !tested.checked || !game
+      const match = !gpu || !gpu.value || !tested.checked || !game
         || (pairOverlap ? hasResult(game, gpu.value) && hasResult(game, oldGpu!.value) : hasResult(game, gpu.value));
       button.hidden = !match || !normalize(opt.text + ' ' + opt.value).includes(q);
       if (!button.hidden && game) shown++;

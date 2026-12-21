@@ -21,6 +21,7 @@ const {
 const siteOrigin = Astro.site ? Astro.site.origin : 'https://it3d-pc.ru';
 const canonicalUrl = new URL(canonical ?? Astro.url.pathname, siteOrigin).href;
 const ogImageUrl = new URL('/og.png', siteOrigin).href;
+const fullTitle = title.startsWith('IT 3D') ? title : `${title} — IT 3D`;
 
 const nav = [
   { id: 'home', label: 'Главная', href: '/' },
@@ -52,10 +53,10 @@ const searchItems = [
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <link rel="canonical" href={canonicalUrl} />
-    <title>{title} — IT 3D</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:site_name" content="IT 3D" />
-    <meta property="og:title" content={`${title} — IT 3D`} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalUrl} />

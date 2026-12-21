@@ -51,7 +51,7 @@ for (const game of games) {
   }
 }
 
-for (const required of ['robots.txt', 'sitemap.xml', '404.html', 'og.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest', 'search-index.json']) {
+for (const required of ['robots.txt', 'sitemap.xml', '404.html', 'og.png', 'favicon.ico', 'tab-icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest', 'search-index.json']) {
   assert(existsSync(join('dist', required)), 'Отсутствует ' + required);
 }
 

@@ -289,7 +289,10 @@ const ramPresets = [
           </table>
         </div>
 
-        <button type="button" class="more-calc-games" id="more-calc-games" hidden></button>
+        <div class="games-pager" id="games-pager" hidden>
+          <button type="button" class="more-calc-games" id="more-calc-games" hidden></button>
+          <button type="button" class="collapse-calc-games" id="collapse-calc-games" hidden>Свернуть ↑</button>
+        </div>
       </div>
     </section>
   </form>
@@ -342,8 +345,9 @@ const ramPresets = [
     const params = new URLSearchParams(location.search);
 
     let mode: 'upgrade' | 'single' = params.get('mode') === 'single' ? 'single' : 'upgrade';
-    let tableRes: Resolution = 'fhd';
-    let showAllTableGames = false;
+    let tableRes: Resolution = 'qhd';
+    const PAGE_STEP = 10;
+    let visibleLimit = PAGE_STEP;
 
     const legacyMap: Record<string, string> = {
       cpu: 'ncpu', gpu: 'ngpu', old: 'ogpu', res: 'nres', psu: 'npsu', hz: 'nhz',
@@ -363,7 +367,9 @@ const ramPresets = [
       if (value && [...control.options].some(o => o.value === value)) control.value = value;
     }
 
-    tableRes = sel('nres').value as Resolution;
+    if (params.get('res') === 'fhd' || params.get('res') === 'qhd' || params.get('res') === 'uhd') {
+      tableRes = params.get('res') as Resolution;
+    }
 
     if (!params.has('mode') && (params.has('ncpu') || params.has('ngpu')) && !params.has('ocpu') && !params.has('ogpu')) {
       mode = 'single';
@@ -472,7 +478,7 @@ const ramPresets = [
     document.querySelectorAll<HTMLButtonElement>('#calc-mode .seg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         setMode(btn.dataset.mode as 'upgrade' | 'single');
-        showAllTableGames = false;
+        visibleLimit = PAGE_STEP;
         compute();
       });
     });
@@ -491,7 +497,6 @@ const ramPresets = [
       sel('npsu').value = sel('opsu').value;
       sel('nres').value = sel('ores').value;
       sel('nhz').value = sel('ohz').value;
-      tableRes = sel('nres').value as Resolution;
       refreshPickers.forEach(fn => fn());
       compute();
     });
@@ -539,8 +544,8 @@ const ramPresets = [
           sel('npsu').value = '750';
           sel('nres').value = 'qhd'; sel('nhz').value = '165';
         }
-        tableRes = sel('nres').value as Resolution;
-        showAllTableGames = false;
+        tableRes = 'qhd';
+        visibleLimit = PAGE_STEP;
         refreshPickers.forEach(fn => fn());
         compute();
       });
@@ -632,7 +637,7 @@ const ramPresets = [
         btn.textContent = resolutions[rk];
         btn.onclick = () => {
           tableRes = rk;
-          showAllTableGames = false;
+          visibleLimit = PAGE_STEP;
           renderGamesTable();
         };
         return btn;
@@ -660,6 +665,22 @@ const ramPresets = [
       const table = el('calc-games-table');
       const resLabel = resolutions[tableRes];
 
+      function updatePager(totalCount: number, shownCount: number) {
+        const pager = el('games-pager');
+        const moreBtn = el('more-calc-games');
+        const collapseBtn = el('collapse-calc-games');
+        const rem = totalCount - shownCount;
+        const canCollapse = !query && visibleLimit > PAGE_STEP && shownCount > PAGE_STEP;
+
+        moreBtn.hidden = rem <= 0;
+        if (rem > 0) {
+          const step = Math.min(PAGE_STEP, rem);
+          moreBtn.textContent = `Показать ещё ${step} ${gamesWord(step)} (осталось ${rem}) ↓`;
+        }
+        collapseBtn.hidden = !canCollapse;
+        pager.hidden = moreBtn.hidden && collapseBtn.hidden;
+      }
+
       if (comparingTwo && oldBuild?.gpu) {
         el('games-fps-title').textContent = `FPS в играх · ${resLabel}`;
         el('games-fps-sub').textContent =
@@ -675,9 +696,51 @@ const ramPresets = [
         }
         thead.replaceChildren(hr);
 
-        const limit = query || showAllTableGames ? filtered.length : 10;
+        const limit = query ? filtered.length : visibleLimit;
         const visible = filtered.slice(0, limit);
         const rowsFrag = document.createDocumentFragment();
+
+        // Первая итоговая строка «В среднем по играм» (когда не включён текстовый поиск)
+        if (!query && allRanked.length >= 3) {
+          const valid = allRanked.filter(r => r.oldEst && r.newEst);
+          if (valid.length >= 3) {
+            const avgOld = Math.round((valid.reduce((s, r) => s + r.oldEst!.fps, 0) / valid.length) * 10) / 10;
+            const avgNew = Math.round((valid.reduce((s, r) => s + r.newEst!.fps, 0) / valid.length) * 10) / 10;
+            const avgDiff = Math.round((avgNew - avgOld) * 10) / 10;
+            const avgPct = avgOld > 0 ? Math.round((avgNew / avgOld - 1) * 100) : 0;
+
+            const trAvg = document.createElement('tr');
+            trAvg.className = 'avg-row';
+            const tdAvgLabel = document.createElement('td');
+            const b = document.createElement('strong');
+            b.textContent = `Средний FPS (${valid.length} ${gamesWord(valid.length)})`;
+            tdAvgLabel.append(b);
+
+            const tdAvgOld = document.createElement('td');
+            tdAvgOld.className = 'mono';
+            tdAvgOld.dataset.label = 'Старый ПК';
+            tdAvgOld.textContent = `~${formatFps(avgOld)} FPS`;
+
+            const tdAvgNew = document.createElement('td');
+            tdAvgNew.className = 'mono new-col';
+            tdAvgNew.dataset.label = 'Новый ПК';
+            const sp = document.createElement('span');
+            sp.className = 'fps-val';
+            sp.textContent = `~${formatFps(avgNew)} FPS`;
+            tdAvgNew.append(sp);
+
+            const tdAvgDiff = document.createElement('td');
+            tdAvgDiff.className = 'mono diff-col';
+            tdAvgDiff.dataset.label = 'Разница';
+            const pill = document.createElement('span');
+            pill.className = 'diff-pill ' + (avgPct >= 3 ? 'pos' : avgPct <= -3 ? 'neg' : 'flat');
+            pill.textContent = `${avgDiff > 0 ? '+' : ''}${formatFps(avgDiff)} (${avgPct > 0 ? '+' : ''}${avgPct} %)`;
+            tdAvgDiff.append(pill);
+
+            trAvg.append(tdAvgLabel, tdAvgOld, tdAvgNew, tdAvgDiff);
+            rowsFrag.append(trAvg);
+          }
+        }
 
         for (const { game, oldEst, newEst } of visible) {
           const tr = document.createElement('tr');
@@ -728,11 +791,7 @@ const ramPresets = [
           rowsFrag.append(tr);
         }
         tbody.replaceChildren(rowsFrag);
-
-        const moreBtn = el('more-calc-games');
-        const rem = filtered.length - visible.length;
-        moreBtn.hidden = rem <= 0;
-        if (rem > 0) moreBtn.textContent = `Показать ещё ${rem} ${gamesWord(rem)} ↓`;
+        updatePager(filtered.length, visible.length);
       } else {
         el('games-fps-title').textContent = 'FPS сборки в играх';
         el('games-fps-sub').textContent =
@@ -747,9 +806,37 @@ const ramPresets = [
         }
         thead.replaceChildren(hr);
 
-        const limit = query || showAllTableGames ? filtered.length : 10;
+        const limit = query ? filtered.length : visibleLimit;
         const visible = filtered.slice(0, limit);
         const rowsFrag = document.createDocumentFragment();
+
+        if (!query && allRanked.length >= 3) {
+          const trAvg = document.createElement('tr');
+          trAvg.className = 'avg-row';
+          const tdAvgLabel = document.createElement('td');
+          const b = document.createElement('strong');
+          b.textContent = `Средний FPS (${allRanked.length} ${gamesWord(allRanked.length)})`;
+          tdAvgLabel.append(b);
+          trAvg.append(tdAvgLabel);
+
+          for (const rk of resKeys) {
+            const vals = allRanked.map(r => estimateBuildGameFps(newBuild, r.game, rk)?.fps).filter((v): v is number => v != null);
+            const td = document.createElement('td');
+            td.className = 'mono' + (rk === tableRes ? ' new-col' : '');
+            td.dataset.label = resolutions[rk];
+            if (vals.length) {
+              const avg = Math.round((vals.reduce((a, c) => a + c, 0) / vals.length) * 10) / 10;
+              const sp = document.createElement('span');
+              sp.className = 'fps-val';
+              sp.textContent = `~${formatFps(avg)} FPS`;
+              td.append(sp);
+            } else {
+              td.textContent = '—';
+            }
+            trAvg.append(td);
+          }
+          rowsFrag.append(trAvg);
+        }
 
         for (const { game } of visible) {
           const tr = document.createElement('tr');
@@ -784,17 +871,18 @@ const ramPresets = [
           rowsFrag.append(tr);
         }
         tbody.replaceChildren(rowsFrag);
-
-        const moreBtn = el('more-calc-games');
-        const rem = filtered.length - visible.length;
-        moreBtn.hidden = rem <= 0;
-        if (rem > 0) moreBtn.textContent = `Показать ещё ${rem} ${gamesWord(rem)} ↓`;
+        updatePager(filtered.length, visible.length);
       }
     }
 
     el('more-calc-games').addEventListener('click', () => {
-      showAllTableGames = true;
+      visibleLimit += PAGE_STEP;
       renderGamesTable();
+    });
+    el('collapse-calc-games').addEventListener('click', () => {
+      visibleLimit = PAGE_STEP;
+      renderGamesTable();
+      el('games-fps-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     el('games-filter').addEventListener('input', () => renderGamesTable());
 
@@ -862,6 +950,7 @@ const ramPresets = [
       };
 
       if (!hasNewAny) {
+        if (sel('npsu').options[0]) sel('npsu').options[0].textContent = 'Не указан';
         el('games-fps-card').hidden = true;
         syncUrl();
         return;
@@ -870,6 +959,10 @@ const ramPresets = [
       const recPsu = newGpu?.recommendedPsu ?? null;
       const estPsu = !recPsu && newGpu?.tdp ? Math.ceil((newGpu.tdp + (newCpu?.tdp ?? 95) + 150) / 50) * 50 : null;
       const targetPsu = recPsu ?? estPsu;
+      const newPsuEmpty = sel('npsu').options[0];
+      if (newPsuEmpty) {
+        newPsuEmpty.textContent = targetPsu ? `Не указан (нужно от ${targetPsu} Вт)` : 'Не указан';
+      }
 
       // Базовые предупреждения совместимости Нового ПК
       type Issue = { icon: string; tone: 'loss' | 'warn'; title: string; detail?: string };
@@ -1084,9 +1177,6 @@ const ramPresets = [
       if (event.target === sel('ocpu') || event.target === sel('omb') || event.target === sel('ncpu') || event.target === sel('nmb')) {
         syncAllPlatforms();
       }
-      if (event.target === sel('nres')) {
-        tableRes = sel('nres').value as Resolution;
-      }
       compute();
     });
     form.addEventListener('change', event => {
@@ -1097,8 +1187,8 @@ const ramPresets = [
     });
 
     form.addEventListener('reset', () => requestAnimationFrame(() => {
-      tableRes = sel('nres').value as Resolution;
-      showAllTableGames = false;
+      tableRes = 'qhd';
+      visibleLimit = PAGE_STEP;
       (el('games-filter') as HTMLInputElement).value = '';
       syncAllPlatforms();
       refreshPickers.forEach(fn => fn());
@@ -1361,26 +1451,40 @@ const ramPresets = [
   .calc-games-table :global(.diff-pill.pos) { color: var(--green); }
   .calc-games-table :global(.diff-pill.neg) { color: var(--rose); }
   .calc-games-table :global(.diff-pill.flat) { color: var(--text-muted); }
+  .calc-games-table :global(tr.avg-row) {
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg-elevated));
+  }
+  .calc-games-table :global(tr.avg-row td) {
+    border-bottom: 1px solid var(--border-strong);
+    font-weight: 620;
+  }
   .calc-games-table :global(.empty-games-row) { text-align: center; color: var(--text-muted); padding: 20px; }
 
-  .more-calc-games {
+  .games-pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .more-calc-games,
+  .collapse-calc-games {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
     min-height: 46px;
     padding: 10px 20px;
     border-radius: 9px;
     border: 1px solid var(--border-strong);
     background: var(--bg-elevated);
-    color: var(--accent);
     font: inherit;
-    font-size: .95rem;
+    font-size: .93rem;
     font-weight: 620;
     cursor: pointer;
     transition: background .15s, border-color .15s;
   }
-  .more-calc-games:hover { background: var(--bg-hover); border-color: var(--accent); }
+  .more-calc-games { flex: 1; color: var(--accent); }
+  .collapse-calc-games { color: var(--text-muted); white-space: nowrap; }
+  .more-calc-games:hover,
+  .collapse-calc-games:hover { background: var(--bg-hover); border-color: var(--accent); color: var(--accent); }
 
   @media (max-width: 880px) {
     .pc-grid, .pc-grid.single-mode, .impact-grid { grid-template-columns: 1fr; }

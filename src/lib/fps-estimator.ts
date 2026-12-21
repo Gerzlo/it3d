@@ -258,7 +258,64 @@ const RES_BRIDGE_RATIO: Record<Resolution, number> = {
 
 const standCache = new Map<string, number | null>();
 
-/** Приведённый сводный FPS видеокарты на шкале стенда 2026 года. */
+// Откалиброванные пары «родственная измеренная карта → коэффициент» для 39 видеокарт без сводного стенда в базе.
+const UNMEASURED_GPU_ANCHOR: Record<string, [string, number]> = {
+  'rtx-5090-d-32gb': ['rtx-5090-32gb', 0.99],
+  'rtx-5090-d-v2-24gb': ['rtx-5090-32gb', 0.95],
+  'rtx-4090-d-24gb': ['rtx-4090-24gb', 0.94],
+  'rtx-4070-gddr6-12gb': ['rtx-4070-12gb', 0.98],
+  'rtx-3060-ti-gddr6x-8gb': ['rtx-3060-ti-8gb', 1.07],
+  'rtx-3060-8gb': ['rtx-3060-12gb', 0.84],
+  'rtx-3050-6gb': ['rtx-3050-8gb', 0.77],
+  'rtx-2060-12gb': ['rtx-2060-super-8gb', 0.93],
+  'titan-xp-12gb': ['gtx-1080-ti-11gb', 1.05],
+  'titan-x-12gb': ['gtx-1080-ti-11gb', 0.95],
+  'gtx-1060-gddr5x-6gb': ['gtx-1060-6gb', 1.02],
+  'gtx-1060-5gb': ['gtx-1060-6gb', 0.95],
+  'gtx-1050-3gb': ['gtx-1050-ti-4gb', 0.86],
+  'rx-9060-8gb': ['rx-9060-xt-8gb', 0.87],
+  'rx-9050-8gb': ['rx-9060-xt-8gb', 0.60],
+  'rx-9050-4gb': ['rx-9060-xt-8gb', 0.48],
+  'rx-7700-16gb': ['rx-7700-xt-12gb', 0.88],
+  'rx-7650-gre-8gb': ['rx-7600-8gb', 1.02],
+  'rx-7400-8gb': ['rx-7600-8gb', 0.64],
+  'rx-6750-gre-12gb': ['rx-6700-xt-12gb', 1.01],
+  'rx-6750-gre-10gb': ['rx-6700-10gb', 1.02],
+  'rx-6500-xt-8gb': ['rx-6500-xt-4gb', 1.12],
+  'rx-5700-xt-50th-8gb': ['rx-5700-xt-8gb', 1.03],
+  'rx-5600-6gb': ['rx-5600-xt-6gb', 0.89],
+  'rx-5500-4gb': ['rx-5500-xt-4gb', 0.98],
+  'rx-5300-xt-4gb': ['rx-5500-xt-4gb', 0.82],
+  'rx-5300-3gb': ['rx-5500-xt-4gb', 0.84],
+  'rx-580-4gb': ['rx-580-8gb', 0.91],
+  'rx-580-2048sp-8gb': ['rx-580-8gb', 0.88],
+  'rx-570-8gb': ['rx-570-4gb', 1.08],
+  'rx-560-2gb': ['rx-560-4gb', 0.88],
+  'rx-550-4gb': ['rx-560-4gb', 0.56],
+  'rx-550-2gb': ['rx-560-4gb', 0.50],
+  'rx-480-8gb': ['rx-580-8gb', 0.93],
+  'rx-480-4gb': ['rx-580-8gb', 0.86],
+  'rx-470-8gb': ['rx-570-4gb', 1.02],
+  'rx-470-4gb': ['rx-570-4gb', 0.94],
+  'rx-460-4gb': ['rx-560-4gb', 0.89],
+  'rx-460-2gb': ['rx-560-4gb', 0.80],
+};
+
+function scaleFromAltRes(altSelf: number, alt: Resolution, res: Resolution): number {
+  if (alt === res) return altSelf;
+  const refs = gpus
+    .filter(b => b.suite === 2026 && b.fps[alt] != null && b.fps[res] != null)
+    .sort((a, b) => Math.abs(Math.log(a.fps[alt]! / altSelf)) - Math.abs(Math.log(b.fps[alt]! / altSelf)))
+    .slice(0, 3);
+  if (refs.length) {
+    const scale = refs.reduce((sum, b) => sum + b.fps[res]! / b.fps[alt]!, 0) / refs.length;
+    return altSelf * scale;
+  }
+  const fallback: Record<Resolution, number> = { fhd: 1.0, qhd: 0.72, uhd: 0.42 };
+  return altSelf * (fallback[res] / fallback[alt]);
+}
+
+/** Приведённый сводный FPS видеокарты на шкале стенда 2026 года (покрывает все 126 карт каталога). */
 export function gpuStand2026(gpu: Gpu, res: Resolution): number | null {
   const key = gpu.id + ':' + res;
   if (standCache.has(key)) return standCache.get(key)!;
@@ -278,19 +335,41 @@ export function gpuStand2026(gpu: Gpu, res: Resolution): number | null {
       : RES_BRIDGE_RATIO[res];
     val = prevVal * ratio;
   } else {
-    // Если есть замер на другом разрешении (например, 1080p Medium у слабых карт или только qhd), аккуратно пересчитываем.
+    // 1. Другое разрешение на том же стенде (включая 1080p Medium у GTX 1060 3 ГБ / GTX 1050 2 ГБ).
     const fallbackRes: Resolution[] = res === 'fhd' ? ['qhd', 'uhd'] : res === 'qhd' ? ['fhd', 'uhd'] : ['qhd', 'fhd'];
     for (const alt of fallbackRes) {
       const altSelf = gpu.suite === 2026 ? gpu.fps[alt] : (gpu.previous?.[alt] != null ? gpu.previous[alt]! * RES_BRIDGE_RATIO[alt] : null);
-      if (altSelf == null) continue;
-      const refs = gpus
-        .filter(b => b.suite === 2026 && b.fps[alt] != null && b.fps[res] != null)
-        .sort((a, b) => Math.abs(Math.log(a.fps[alt]! / altSelf)) - Math.abs(Math.log(b.fps[alt]! / altSelf)))
-        .slice(0, 3);
-      if (refs.length) {
-        const scale = refs.reduce((sum, b) => sum + b.fps[res]! / b.fps[alt]!, 0) / refs.length;
-        val = altSelf * scale;
+      if (altSelf != null) {
+        val = scaleFromAltRes(altSelf, alt, res);
         break;
+      }
+    }
+    if (val == null && gpu.previous?.medium != null) {
+      const fhdEst = gpu.previous.medium * 0.52 * RES_BRIDGE_RATIO.fhd;
+      val = scaleFromAltRes(fhdEst, 'fhd', res);
+    }
+
+    // 2. Откалиброванная родственная карта той же архитектуры.
+    if (val == null) {
+      const anchor = UNMEASURED_GPU_ANCHOR[gpu.id];
+      if (anchor) {
+        const refGpu = gpuById.get(anchor[0]);
+        const refVal = refGpu ? gpuStand2026(refGpu, res) : null;
+        if (refVal != null) val = refVal * anchor[1];
+      }
+    }
+
+    // 3. Универсальный аппаратный фолбэк по архитектуре (если в каталог добавят новую модель без тестов).
+    if (val == null) {
+      const hwScore = (g: Gpu) => Math.pow(Math.max(256, g.cores) * (g.boostMHz ?? 1600), 0.62) * Math.pow(Math.max(48, g.bandwidthGBs), 0.38);
+      const myScore = hwScore(gpu);
+      const peers = gpus
+        .filter(b => b.id !== gpu.id && b.arch === gpu.arch && (b.suite != null || b.previous != null))
+        .sort((a, b) => Math.abs(Math.log(hwScore(a) / myScore)) - Math.abs(Math.log(hwScore(b) / myScore)));
+      const peer = peers[0];
+      const peerVal = peer ? gpuStand2026(peer, res) : null;
+      if (peer && peerVal != null) {
+        val = peerVal * Math.min(1.6, Math.max(0.35, myScore / hwScore(peer)));
       }
     }
   }
@@ -357,32 +436,28 @@ function gpuRawGameFps(
     })
     .filter((x): x is { gpu: Gpu; fps: number; stand: number } => Boolean(x));
 
-  if (refs.length >= 3) {
+  if (refs.length >= 2) {
     // Сортируем по близости логарифма производительности (взвешенный k-NN, k=3).
     refs.sort((a, b) => Math.abs(Math.log(a.stand / targetStand)) - Math.abs(Math.log(b.stand / targetStand)));
     const nearest = refs.slice(0, 3);
-    // Отсекаем экстремальную экстраполяцию (> 3.8x разрыва от ближайшей протестированной карты).
-    const closestFactor = Math.max(nearest[0].stand / targetStand, targetStand / nearest[0].stand);
-    if (closestFactor <= 3.8) {
-      let weightedSum = 0;
-      let weightTotal = 0;
-      for (const ref of nearest) {
-        const dist = Math.abs(Math.log(ref.stand / targetStand));
-        const w = 1 / (0.12 + dist);
-        weightedSum += w * (ref.fps * (targetStand / ref.stand));
-        weightTotal += w;
-      }
-      let est = weightedSum / weightTotal * modeScale;
-      // Поправка на дефицит VRAM в тяжёлых играх 2024+ (при DLSS/FSR нагрузка на видеопамять чуть ниже).
-      const avgRefVram = nearest.reduce((s, r) => s + r.gpu.vram, 0) / nearest.length;
-      if (game.year >= 2024 && avgRefVram >= 12) {
-        if (res === 'uhd' && gpu.vram <= 8) est *= upscale === 'upscaled' ? 0.88 : 0.80;
-        else if (res === 'qhd' && gpu.vram <= 8) est *= upscale === 'upscaled' ? 0.95 : 0.91;
-      } else if (game.year >= 2024 && avgRefVram >= 8 && res === 'fhd' && gpu.vram <= 6) {
-        est *= upscale === 'upscaled' ? 0.93 : 0.88;
-      }
-      return { fps: est, measured: false, standMax: nativeStandMax };
+    let weightedSum = 0;
+    let weightTotal = 0;
+    for (const ref of nearest) {
+      const dist = Math.abs(Math.log(ref.stand / targetStand));
+      const w = 1 / (0.12 + dist);
+      weightedSum += w * (ref.fps * (targetStand / ref.stand));
+      weightTotal += w;
     }
+    let est = weightedSum / weightTotal * modeScale;
+    // Поправка на дефицит VRAM в тяжёлых играх 2024+ (при DLSS/FSR нагрузка на видеопамять чуть ниже).
+    const avgRefVram = nearest.reduce((s, r) => s + r.gpu.vram, 0) / nearest.length;
+    if (game.year >= 2024 && avgRefVram >= 12) {
+      if (res === 'uhd' && gpu.vram <= 8) est *= upscale === 'upscaled' ? 0.88 : 0.80;
+      else if (res === 'qhd' && gpu.vram <= 8) est *= upscale === 'upscaled' ? 0.95 : 0.91;
+    } else if (game.year >= 2024 && avgRefVram >= 8 && res === 'fhd' && gpu.vram <= 6) {
+      est *= upscale === 'upscaled' ? 0.93 : 0.88;
+    }
+    return { fps: est, measured: false, standMax: nativeStandMax };
   }
 
   // Запасной путь: если именно в целевом res в этой игре нет замеров, но есть в 1440p (например, игры 2026 без 1080p).

@@ -73,16 +73,10 @@ const ramPresets = [
   <form id="config">
     <div class="calc-header">
       <h1>Калькулятор ПК</h1>
-      <div class="calc-top-controls">
-        <div class="seg-group" id="calc-mode" role="group" aria-label="Режим калькулятора">
-          <button type="button" class="seg-btn active" data-mode="upgrade" aria-pressed="true">Апгрейд ПК</button>
-          <button type="button" class="seg-btn" data-mode="single" aria-pressed="false">Одна сборка</button>
-        </div>
-        <div class="top-btns">
-          <button type="button" class="btn btn-secondary btn-sm" id="copy-text" hidden><Copy size={15}/> <span>Текстом</span></button>
-          <button type="button" class="btn btn-secondary btn-sm" id="copy-calc" hidden><Link2 size={15}/> <span>Ссылка</span></button>
-          <button type="reset" class="btn btn-secondary btn-sm" id="reset-calc" hidden><RotateCcw size={15}/> Сбросить</button>
-        </div>
+      <div class="top-btns">
+        <button type="button" class="btn btn-secondary btn-sm" id="copy-text" hidden><Copy size={15}/> <span>Текстом</span></button>
+        <button type="button" class="btn btn-secondary btn-sm" id="copy-calc" hidden><Link2 size={15}/> <span>Ссылка</span></button>
+        <button type="reset" class="btn btn-secondary btn-sm" id="reset-calc" hidden><RotateCcw size={15}/> Сбросить</button>
       </div>
     </div>
 
@@ -244,7 +238,7 @@ const ramPresets = [
         <span>Быстрый пример:</span>
         <button type="button" data-preset="gpu-up">GTX 1660 Super → RTX 5060</button>
         <button type="button" data-preset="platform-up">AM4 (5600 + 3060) → AM5 (7500F + 5070)</button>
-        <button type="button" data-preset="single-qhd">Сборка 1440p: 7800X3D + RX 9070 XT</button>
+        <button type="button" data-preset="qhd-up">5700X + RTX 3070 → 7800X3D + RX 9070 XT</button>
       </div>
     </div>
 
@@ -361,7 +355,6 @@ const ramPresets = [
     const el = (id: string) => document.getElementById(id)!;
     const params = new URLSearchParams(location.search);
 
-    let mode: 'upgrade' | 'single' = params.get('mode') === 'single' ? 'single' : 'upgrade';
     let tableRes: Resolution = 'qhd';
     let upscaleMode: UpscaleMode = params.get('up') === '1' ? 'upscaled' : 'native';
     let gameCat: GameCategory = 'all';
@@ -393,23 +386,6 @@ const ramPresets = [
     const reqCat = params.get('cat');
     if (reqCat === 'new2026' || reqCat === 'shooters' || reqCat === 'story') {
       gameCat = reqCat;
-    }
-
-    if (!params.has('mode') && (params.has('ncpu') || params.has('ngpu')) && !params.has('ocpu') && !params.has('ogpu')) {
-      mode = 'single';
-    }
-
-    function setMode(next: 'upgrade' | 'single') {
-      mode = next;
-      el('old-pc-card').hidden = mode === 'single';
-      el('pc-grid').classList.toggle('single-mode', mode === 'single');
-      el('new-pc-title').textContent = mode === 'single' ? 'Сборка ПК' : 'Новый ПК';
-      el('new-pc-sub').textContent = mode === 'single' ? 'Выберите комплектующие для проверки' : 'Что планируете поставить';
-      document.querySelectorAll<HTMLButtonElement>('#calc-mode .seg-btn').forEach(btn => {
-        const active = btn.dataset.mode === mode;
-        btn.classList.toggle('active', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
     }
 
     function syncPlatform(mbSelect: HTMLSelectElement, ramSelect: HTMLSelectElement, cpu: Cpu | undefined) {
@@ -496,16 +472,7 @@ const ramPresets = [
       enhanceSelect(sel('ngpu'), 'gpu', true, 'Выбрать видеокарту'),
     ];
 
-    setMode(mode);
     syncAllPlatforms();
-
-    document.querySelectorAll<HTMLButtonElement>('#calc-mode .seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        setMode(btn.dataset.mode as 'upgrade' | 'single');
-        visibleLimit = PAGE_STEP;
-        compute();
-      });
-    });
 
     el('copy-old').addEventListener('click', () => {
       sel('ncpu').value = sel('ocpu').value;
@@ -529,7 +496,6 @@ const ramPresets = [
       btn.addEventListener('click', () => {
         const key = btn.dataset.preset;
         if (key === 'gpu-up') {
-          setMode('upgrade');
           sel('ocpu').value = 'ryzen-5-5600';
           sel('ogpu').value = 'gtx-1660-super-6gb';
           sel('ncpu').value = 'ryzen-5-5600';
@@ -544,7 +510,6 @@ const ramPresets = [
           sel('ores').value = 'fhd'; sel('ohz').value = '60';
           sel('nres').value = 'fhd'; sel('nhz').value = '144';
         } else if (key === 'platform-up') {
-          setMode('upgrade');
           sel('ocpu').value = 'ryzen-5-5600';
           sel('ogpu').value = 'rtx-3060-12gb';
           sel('ncpu').value = 'ryzen-5-7500f';
@@ -558,14 +523,19 @@ const ramPresets = [
           sel('npsu').value = '750';
           sel('ores').value = 'fhd'; sel('ohz').value = '144';
           sel('nres').value = 'qhd'; sel('nhz').value = '165';
-        } else if (key === 'single-qhd') {
-          setMode('single');
+        } else if (key === 'qhd-up') {
+          sel('ocpu').value = 'ryzen-7-5700x';
+          sel('ogpu').value = 'rtx-3070-8gb';
           sel('ncpu').value = 'ryzen-7-7800x3d';
           sel('ngpu').value = 'rx-9070-xt-16gb';
           syncAllPlatforms();
+          sel('omb').value = 'am4-b550';
           sel('nmb').value = 'am5-b650';
+          sel('oramc').value = '16-DDR4';
           sel('nramc').value = '32-DDR5';
+          sel('opsu').value = '650';
           sel('npsu').value = '750';
+          sel('ores').value = 'qhd'; sel('ohz').value = '144';
           sel('nres').value = 'qhd'; sel('nhz').value = '165';
         }
         tableRes = 'qhd';
@@ -665,12 +635,10 @@ const ramPresets = [
         ncpu: '', ngpu: '', nmb: '', nramc: '', npsu: '', nres: 'fhd', nhz: '144',
       };
       url.search = '';
-      if (mode === 'single') url.searchParams.set('mode', 'single');
       if (tableRes !== 'qhd') url.searchParams.set('tres', tableRes);
       if (upscaleMode === 'upscaled') url.searchParams.set('up', '1');
       if (gameCat !== 'all') url.searchParams.set('cat', gameCat);
       new FormData(form).forEach((val, key) => {
-        if (mode === 'single' && key.startsWith('o')) return;
         const str = String(val).trim();
         if (str && defaults[key] !== str) url.searchParams.set(key, str);
       });
@@ -686,7 +654,7 @@ const ramPresets = [
         return;
       }
 
-      const oldPwr = mode === 'upgrade' && hasOldAny && oldBuild ? estimateBuildPower(oldBuild) : null;
+      const oldPwr = hasOldAny && oldBuild ? estimateBuildPower(oldBuild) : null;
       const parts: HTMLElement[] = [];
 
       const addPart = (label: string, valText: string, warn = false) => {
@@ -739,7 +707,7 @@ const ramPresets = [
         return;
       }
 
-      const comparingTwo = Boolean(mode === 'upgrade' && oldBuild?.gpu);
+      const comparingTwo = Boolean(oldBuild?.gpu);
 
       // Переключатель «Натив | DLSS / FSR»
       const upBar = el('games-upscale');
@@ -1058,22 +1026,22 @@ const ramPresets = [
     el('games-filter').addEventListener('input', () => renderGamesTable());
 
     function compute() {
-      const oldCpu = mode === 'upgrade' ? cpus.find(c => c.slug === sel('ocpu').value) : undefined;
-      const oldGpu = mode === 'upgrade' ? gpus.find(g => g.slug === sel('ogpu').value) : undefined;
+      const oldCpu = cpus.find(c => c.slug === sel('ocpu').value);
+      const oldGpu = gpus.find(g => g.slug === sel('ogpu').value);
       const newCpu = cpus.find(c => c.slug === sel('ncpu').value);
       const newGpu = gpus.find(g => g.slug === sel('ngpu').value);
 
-      const oldMb = mode === 'upgrade' ? MB_SPECS[sel('omb').value] : undefined;
+      const oldMb = MB_SPECS[sel('omb').value];
       const newMb = MB_SPECS[sel('nmb').value];
 
-      const oldRamObj = parseRam(mode === 'upgrade' ? sel('oramc').value : '', oldCpu, oldMb);
+      const oldRamObj = parseRam(sel('oramc').value, oldCpu, oldMb);
       const newRamObj = parseRam(sel('nramc').value, newCpu, newMb);
       const oldRam = oldRamObj.gb;
       const oldRamType = oldRamObj.type;
       const newRam = newRamObj.gb;
       const newRamType = newRamObj.type;
 
-      const oldPsu = mode === 'upgrade' ? (Number(sel('opsu').value) || 0) : 0;
+      const oldPsu = Number(sel('opsu').value) || 0;
       const newPsu = Number(sel('npsu').value) || 0;
 
       const oldRes = sel('ores').value as Resolution;
@@ -1091,10 +1059,10 @@ const ramPresets = [
       const oldBuild: BuildSpec = { gpu: oldGpu, cpu: oldCpu, ramGb: oldRam || undefined, ramType: oldRamType, pcieBus: oldBus };
       const newBuild: BuildSpec = { gpu: newGpu, cpu: newCpu, ramGb: newRam || undefined, ramType: newRamType, pcieBus: newBus };
 
-      lastOldBuild = mode === 'upgrade' ? oldBuild : null;
+      lastOldBuild = oldBuild;
       lastNewBuild = newBuild;
 
-      const hasOldAny = mode === 'upgrade' && Boolean(oldCpu || oldGpu || oldMb || oldRam || oldPsu);
+      const hasOldAny = Boolean(oldCpu || oldGpu || oldMb || oldRam || oldPsu);
       const hasNewAny = Boolean(newCpu || newGpu);
       const hasAnything = hasOldAny || hasNewAny || Boolean(newMb || newRam || newPsu);
 
@@ -1153,7 +1121,7 @@ const ramPresets = [
 
       // Режим «Одна сборка»: показываем только если есть реальные предупреждения (иначе чистая таблица)
       const singleNotes = el('single-notes');
-      const showUpgrade = mode === 'upgrade' && hasOldAny && Boolean(newCpu || newGpu);
+      const showUpgrade = hasOldAny && Boolean(newCpu || newGpu);
       singleNotes.hidden = showUpgrade || !buildIssues.length;
       if (!singleNotes.hidden) {
         singleNotes.replaceChildren(...buildIssues.map(item => {
@@ -1362,7 +1330,7 @@ const ramPresets = [
 
     function buildTextSummary(): string {
       const lines: string[] = [];
-      const hasOld = mode === 'upgrade' && Boolean(lastOldBuild?.cpu || lastOldBuild?.gpu);
+      const hasOld = Boolean(lastOldBuild?.cpu || lastOldBuild?.gpu);
       const modeLabel = upscaleMode === 'upscaled' ? 'DLSS / FSR' : 'Натив';
       const catLabel = gameCat !== 'all' ? GAME_CATEGORIES.find(c => c.id === gameCat)?.label : null;
 
@@ -1465,30 +1433,12 @@ const ramPresets = [
     margin-bottom: 18px;
   }
   .calc-header h1 { margin: 0; }
-  .calc-top-controls {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
   .top-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
   .pc-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
-  }
-  .pc-grid.single-mode {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  @media (min-width: 881px) {
-    .pc-grid.single-mode .new-pc {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 28px;
-    }
-    .pc-grid.single-mode .new-pc .pc-head {
-      grid-column: 1 / -1;
-    }
   }
   .pc-card {
     display: grid;
@@ -1802,7 +1752,7 @@ const ramPresets = [
   .collapse-calc-games:hover { background: var(--bg-hover); border-color: var(--accent); color: var(--accent); }
 
   @media (max-width: 880px) {
-    .pc-grid, .pc-grid.single-mode, .impact-grid { grid-template-columns: 1fr; }
+    .pc-grid, .impact-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 680px) {
     .games-fps-controls, .games-filter-bar { width: 100%; }

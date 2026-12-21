@@ -71,18 +71,21 @@ assert(calcPage.includes('Старый ПК') && calcPage.includes('Новый �
 const gpuRating = readFileSync('dist/gpu/index.html', 'utf8');
 assert(
   gpuRating.indexOf('RTX 5090') > 0 &&
-  gpuRating.indexOf('RTX 5080') > gpuRating.indexOf('RTX 5090') &&
-  gpuRating.indexOf('RTX 4090') > gpuRating.indexOf('RTX 5080'),
-  'Видеокарты по умолчанию должны идти по поколениям (50-я серия перед 40-й)'
+  gpuRating.indexOf('RTX 4090') > gpuRating.indexOf('RTX 5090') &&
+  gpuRating.indexOf('RTX 5080') > gpuRating.indexOf('RTX 4090') &&
+  /<optgroup\b[^>]*label="NVIDIA"/.test(gpuRating) &&
+  /<optgroup\b[^>]*label="AMD"/.test(gpuRating),
+  'Видеокарты по умолчанию должны идти по мощности (FPS), а список серий — по производителям'
 );
 
 const cpuRating = readFileSync('dist/cpu/index.html', 'utf8');
 assert(/<th[^>]*id="metric"[^>]*>Все ядра<\/th>/.test(cpuRating), 'Заголовок колонки рейтинга CPU');
 assert(
   cpuRating.indexOf('Ryzen 9 9950X3D2') > 0 &&
-  cpuRating.indexOf('Ryzen 7 9800X3D') > cpuRating.indexOf('Ryzen 9 9950X3D2') &&
-  cpuRating.indexOf('Ryzen 9 7950X3D') > cpuRating.indexOf('Ryzen 7 9800X3D'),
-  'Процессоры по умолчанию должны идти по поколениям (Ryzen 9000 перед Ryzen 7000)'
+  cpuRating.indexOf('Core Ultra 7 270K Plus') > cpuRating.indexOf('Ryzen 9 9950X3D2') &&
+  /<optgroup\b[^>]*label="AMD"/.test(cpuRating) &&
+  /<optgroup\b[^>]*label="Intel"/.test(cpuRating),
+  'Процессоры по умолчанию должны идти по мощности, а список поколений — по производителям'
 );
 
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8');

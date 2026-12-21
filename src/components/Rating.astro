@@ -6,23 +6,34 @@ import { catalog, launch, modelGroup, modelYear, formatFps, formatInt } from '..
 interface Props { kind: 'gpu' | 'cpu' }
 const { kind } = Astro.props;
 const gpu = kind === 'gpu';
-const items = catalog(kind);
+const genItems = catalog(kind);
+const genOrderMap = new Map(genItems.map((item, idx) => [item.id, idx]));
+const items = [...genItems].sort((a, b) => {
+  if ('fps' in a && 'fps' in b) {
+    return (b.suite ?? 0) - (a.suite ?? 0)
+      || (b.fps.fhd ?? -1) - (a.fps.fhd ?? -1)
+      || genOrderMap.get(a.id)! - genOrderMap.get(b.id)!;
+  }
+  const ca = a as Extract<typeof a, { gbMulti: number | null }>;
+  const cb = b as Extract<typeof b, { gbMulti: number | null }>;
+  return (cb.gbMulti ?? -1) - (ca.gbMulti ?? -1) || genOrderMap.get(a.id)! - genOrderMap.get(b.id)!;
+});
 const groups = { fhd: '1080p', qhd: '1440p', uhd: '4K' };
 const brands = gpu ? ['NVIDIA', 'AMD'] : ['AMD', 'Intel'];
 const seriesByBrand = brands.map(brand => ({
   brand,
-  labels: [...new Set(items.filter(item => item.brand === brand).map(item => modelGroup(item).label))],
+  labels: [...new Set(genItems.filter(item => item.brand === brand).map(item => modelGroup(item).label))],
 }));
 const sorts = gpu
-  ? { gen: 'По поколениям', fps: 'По среднему FPS', price: 'По цене на старте', vram: 'По объёму памяти', year: 'Сначала новые' }
-  : { gen: 'По поколениям', multi: 'Все ядра', single: 'Одно ядро', gaming: 'Игры · 1080p', year: 'Сначала новые', price: 'По цене на старте' };
+  ? { fps: 'По среднему FPS', gen: 'По поколениям', price: 'По цене на старте', vram: 'По объёму памяти', year: 'Сначала новые' }
+  : { multi: 'Все ядра', single: 'Одно ядро', gaming: 'Игры · 1080p', gen: 'По поколениям', year: 'Сначала новые', price: 'По цене на старте' };
 ---
 
 <div class="page-head">
   <h1>{gpu ? 'Видеокарты' : 'Процессоры'}</h1>
   <div class="seg-group sort-switch" role="group" aria-label="Порядок моделей">
-    <button type="button" class="seg-btn" data-order-mode="gen">По поколениям</button>
-    <button type="button" class="seg-btn" data-order-mode={gpu ? 'fps' : 'multi'}>По результатам тестов</button>
+    <button type="button" class="seg-btn active" data-order-mode={gpu ? 'fps' : 'multi'} aria-pressed="true">По мощности</button>
+    <button type="button" class="seg-btn" data-order-mode="gen" aria-pressed="false">По поколениям</button>
   </div>
 </div>
 <form id="filters" class="control-bar" data-kind={kind}>
@@ -92,14 +103,14 @@ const sorts = gpu
       </tr>
     </thead>
     <tbody>
-      {items.map((item, idx) => {
+      {items.map(item => {
         const isCard = 'fps' in item;
         const scores = isCard ? item.fps : { gaming: item.game2026, multi: item.gbMulti, single: item.gbSingle };
         const year = modelYear(item);
         const grp = modelGroup(item);
 
         return (
-          <tr data-order={idx}
+          <tr data-order={genOrderMap.get(item.id)}
             data-group={grp.label}
             data-suite={isCard ? item.suite : undefined}
             data-previous={isCard && item.previous ? JSON.stringify(item.previous) : undefined}
@@ -149,8 +160,8 @@ const sorts = gpu
 </div>
 
 <p class="test-note">
-  {gpu ? 'По умолчанию видеокарты сгруппированы по поколениям (сначала новые серии). Средний FPS сравнивается внутри одного стенда (2026 или 2024).' :
-    'По умолчанию процессоры сгруппированы по поколениям и сокетам. В игровом тесте за 100 % принят Ryzen 7 9850X3D.'}
+  {gpu ? 'По умолчанию видеокарты отсортированы по среднему FPS внутри одного стенда (2026 или 2024). В списке «Все серии» модели сгруппированы по производителям.' :
+    'По умолчанию процессоры отсортированы по производительности на всех ядрах. В списке «Все поколения» модели сгруппированы по производителям.'}
 </p>
 <div class="compare-tray">
   <div id="tray-text" role="status"></div>
@@ -210,11 +221,12 @@ const sorts = gpu
     sortSelect.value = b.dataset.orderMode!;
     filter();
   });
+  const defaultSort = gpu ? 'fps' : 'multi';
   function filter() {
     const params = new URLSearchParams();
     new FormData(form).forEach((value, key) => params.set(key, String(value)));
     const query = clean(params.get('q') || '');
-    const sort = params.get('sort') || 'gen';
+    const sort = params.get('sort') || defaultSort;
     const brand = params.get('brand');
     const groupFilter = params.get('group') || 'all';
     const metric = gpu ? params.get('res')! : sort === 'gaming' ? 'gaming' : sort === 'single' ? 'single' : 'multi';
@@ -300,10 +312,10 @@ const sorts = gpu
     document.querySelector<HTMLElement>('#no-results')!.hidden = visible.length > 0;
     const url = new URL(location.href);
     for (const [key, value] of [...params]) {
-      if (!value || ['all', '0', 'fhd', 'gen'].includes(value) && key !== 'q') params.delete(key);
+      if (!value || ['all', '0', 'fhd', defaultSort].includes(value) && key !== 'q') params.delete(key);
     }
     const extraCount = ['brand', 'vram', 'suite', ...(gpu ? ['group'] : [])].filter(key => params.has(key)).length
-      + Number(!byGen && sort !== (gpu ? 'fps' : 'multi'));
+      + Number(!byGen && sort !== defaultSort);
     document.querySelector('#filter-count')!.textContent = extraCount ? '(' + extraCount + ')' : '';
     url.search = params.toString();
     history.replaceState(null, '', url);

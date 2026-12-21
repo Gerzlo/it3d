@@ -20,7 +20,7 @@ const motherboardGroups = [
   {
     socket: 'AM4',
     items: [
-      { id: 'am4-a320', label: 'A320 / B350 (DDR4 · PCIe 3.0)' },
+      { id: 'am4-a320', label: 'A320 / B350 / X370 (DDR4 · PCIe 3.0)' },
       { id: 'am4-a520', label: 'A520 (DDR4 · PCIe 3.0)' },
       { id: 'am4-b450', label: 'B450 / X470 (DDR4 · PCIe 3.0)' },
       { id: 'am4-b550', label: 'B550 / X570 (DDR4 · PCIe 4.0)' },
@@ -53,6 +53,13 @@ const motherboardGroups = [
     socket: 'LGA1151-v2',
     items: [
       { id: 'lga1151-b360', label: 'H310 / B360 / Z390 (DDR4 · PCIe 3.0)' },
+    ],
+  },
+  {
+    socket: 'LGA1151',
+    items: [
+      { id: 'lga1151-b250', label: 'H110 / B150 / B250 (DDR4 · PCIe 3.0)' },
+      { id: 'lga1151-z270', label: 'Z170 / Z270 (DDR4 · PCIe 3.0)' },
     ],
   },
 ];
@@ -327,7 +334,7 @@ const ramPresets = [
       { id: 'am5-b650', socket: 'AM5', ram: 'DDR5', pcie: 4.0, short: 'B650', label: 'B650 (DDR5 · PCIe 4.0)' },
       { id: 'am5-b650e', socket: 'AM5', ram: 'DDR5', pcie: 5.0, short: 'B650E / B850', label: 'B650E / B850 (DDR5 · PCIe 5.0)' },
       { id: 'am5-x870', socket: 'AM5', ram: 'DDR5', pcie: 5.0, short: 'X670E / X870', label: 'X670E / X870 / X870E (DDR5 · PCIe 5.0)' },
-      { id: 'am4-a320', socket: 'AM4', ram: 'DDR4', pcie: 3.0, short: 'A320 / B350', label: 'A320 / B350 (DDR4 · PCIe 3.0)' },
+      { id: 'am4-a320', socket: 'AM4', ram: 'DDR4', pcie: 3.0, short: 'A320 / B350 / X370', label: 'A320 / B350 / X370 (DDR4 · PCIe 3.0)' },
       { id: 'am4-a520', socket: 'AM4', ram: 'DDR4', pcie: 3.0, short: 'A520', label: 'A520 (DDR4 · PCIe 3.0)' },
       { id: 'am4-b450', socket: 'AM4', ram: 'DDR4', pcie: 3.0, short: 'B450 / X470', label: 'B450 / X470 (DDR4 · PCIe 3.0)' },
       { id: 'am4-b550', socket: 'AM4', ram: 'DDR4', pcie: 4.0, short: 'B550 / X570', label: 'B550 / X570 (DDR4 · PCIe 4.0)' },
@@ -340,9 +347,11 @@ const ramPresets = [
       { id: 'lga1200-b460', socket: 'LGA1200', ram: 'DDR4', pcie: 3.0, short: 'H410 / B460 / Z490', label: 'H410 / B460 / Z490 (DDR4 · PCIe 3.0)' },
       { id: 'lga1200-b560', socket: 'LGA1200', ram: 'DDR4', pcie: 4.0, short: 'H510 / B560 / Z590', label: 'H510 / B560 / Z590 (DDR4 · PCIe 4.0)' },
       { id: 'lga1151-b360', socket: 'LGA1151-v2', ram: 'DDR4', pcie: 3.0, short: 'H310 / B360 / Z390', label: 'H310 / B360 / Z390 (DDR4 · PCIe 3.0)' },
+      { id: 'lga1151-b250', socket: 'LGA1151', ram: 'DDR4', pcie: 3.0, short: 'H110 / B150 / B250', label: 'H110 / B150 / B250 (DDR4 · PCIe 3.0)' },
+      { id: 'lga1151-z270', socket: 'LGA1151', ram: 'DDR4', pcie: 3.0, short: 'Z170 / Z270', label: 'Z170 / Z270 (DDR4 · PCIe 3.0)' },
     ];
     const MB_SPECS: Record<string, MbSpec> = Object.fromEntries(MB_LIST.map(m => [m.id, m]));
-    const SOCKET_ORDER = ['AM5', 'AM4', 'LGA1851', 'LGA1700', 'LGA1200', 'LGA1151-v2'];
+    const SOCKET_ORDER = ['AM5', 'AM4', 'LGA1851', 'LGA1700', 'LGA1200', 'LGA1151-v2', 'LGA1151'];
     const RES_RANK: Record<Resolution, number> = { fhd: 1, qhd: 2, uhd: 3 };
     const RAM_ALL: { gb: number; type: 'DDR4' | 'DDR5' }[] = [
       { gb: 8, type: 'DDR4' }, { gb: 16, type: 'DDR4' }, { gb: 32, type: 'DDR4' }, { gb: 64, type: 'DDR4' },

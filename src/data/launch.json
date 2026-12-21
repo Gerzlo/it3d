@@ -60,7 +60,11 @@
     "seriesamd5": "https://en.wikipedia.org/wiki/Radeon_RX_5000_series",
     "seriesamd6": "https://en.wikipedia.org/wiki/Radeon_RX_6000_series",
     "seriesamd7": "https://en.wikipedia.org/wiki/Radeon_RX_7000_series",
-    "seriesamd9": "https://en.wikipedia.org/wiki/Radeon_RX_9000_series"
+    "seriesamd9": "https://en.wikipedia.org/wiki/Radeon_RX_9000_series",
+    "r1": "https://en.wikipedia.org/wiki/Zen_(first_generation_microarchitecture)",
+    "r2": "https://en.wikipedia.org/wiki/Zen%2B",
+    "r4": "https://en.wikipedia.org/wiki/Zen_2",
+    "i7": "https://en.wikipedia.org/wiki/Kaby_Lake"
   },
   "prices": {
     "rtx-5080-16gb": {
@@ -1432,6 +1436,246 @@
       "usd": 109,
       "year": 2016,
       "source": "seriesamd400"
+    },
+    "ryzen-7-4700g": {
+      "usd": 309,
+      "year": 2020,
+      "source": "r4"
+    },
+    "ryzen-5-4600g": {
+      "usd": 154,
+      "year": 2020,
+      "source": "r4"
+    },
+    "ryzen-5-4500": {
+      "usd": 129,
+      "year": 2022,
+      "source": "r4"
+    },
+    "ryzen-3-4100": {
+      "usd": 99,
+      "year": 2022,
+      "source": "r4"
+    },
+    "ryzen-5-3500x": {
+      "usd": 150,
+      "year": 2019,
+      "source": "r3"
+    },
+    "ryzen-5-3500": {
+      "usd": 135,
+      "year": 2019,
+      "source": "r3"
+    },
+    "ryzen-5-3400g": {
+      "usd": 149,
+      "year": 2019,
+      "source": "r3"
+    },
+    "ryzen-3-3300x": {
+      "usd": 120,
+      "year": 2020,
+      "source": "r3"
+    },
+    "ryzen-3-3200g": {
+      "usd": 99,
+      "year": 2019,
+      "source": "r3"
+    },
+    "ryzen-3-3100": {
+      "usd": 99,
+      "year": 2020,
+      "source": "r3"
+    },
+    "ryzen-7-2700x": {
+      "usd": 329,
+      "year": 2018,
+      "source": "r2"
+    },
+    "ryzen-7-2700": {
+      "usd": 299,
+      "year": 2018,
+      "source": "r2"
+    },
+    "ryzen-5-2600x": {
+      "usd": 229,
+      "year": 2018,
+      "source": "r2"
+    },
+    "ryzen-5-2600": {
+      "usd": 199,
+      "year": 2018,
+      "source": "r2"
+    },
+    "ryzen-5-2400g": {
+      "usd": 169,
+      "year": 2018,
+      "source": "r2"
+    },
+    "ryzen-3-2200g": {
+      "usd": 99,
+      "year": 2018,
+      "source": "r2"
+    },
+    "ryzen-7-1800x": {
+      "usd": 499,
+      "year": 2017,
+      "source": "r1"
+    },
+    "ryzen-7-1700x": {
+      "usd": 399,
+      "year": 2017,
+      "source": "r1"
+    },
+    "ryzen-7-1700": {
+      "usd": 329,
+      "year": 2017,
+      "source": "r1"
+    },
+    "ryzen-5-1600x": {
+      "usd": 249,
+      "year": 2017,
+      "source": "r1"
+    },
+    "ryzen-5-1600": {
+      "usd": 219,
+      "year": 2017,
+      "source": "r1"
+    },
+    "ryzen-5-1600-af": {
+      "usd": 85,
+      "year": 2019,
+      "source": "r2"
+    },
+    "ryzen-5-1500x": {
+      "usd": 189,
+      "year": 2017,
+      "source": "r1"
+    },
+    "ryzen-3-1200": {
+      "usd": 109,
+      "year": 2017,
+      "source": "r1"
+    },
+    "core-i5-10600": {
+      "usd": 213,
+      "year": 2020,
+      "source": "i10"
+    },
+    "core-i5-10500": {
+      "usd": 192,
+      "year": 2020,
+      "source": "i10"
+    },
+    "core-i3-10105f": {
+      "usd": 97,
+      "year": 2021,
+      "source": "i10"
+    },
+    "core-i3-10100f": {
+      "usd": 97,
+      "year": 2020,
+      "source": "i10"
+    },
+    "core-i9-9900kf": {
+      "usd": 488,
+      "year": 2019,
+      "source": "i9"
+    },
+    "core-i9-9900": {
+      "usd": 439,
+      "year": 2019,
+      "source": "i9"
+    },
+    "core-i7-9700kf": {
+      "usd": 374,
+      "year": 2019,
+      "source": "i9"
+    },
+    "core-i7-9700": {
+      "usd": 323,
+      "year": 2019,
+      "source": "i9"
+    },
+    "core-i7-9700f": {
+      "usd": 323,
+      "year": 2019,
+      "source": "i9"
+    },
+    "core-i5-9600kf": {
+      "usd": 262,
+      "year": 2019,
+      "source": "i9"
+    },
+    "core-i5-9400": {
+      "usd": 182,
+      "year": 2019,
+      "source": "i9"
+    },
+    "core-i5-9400f": {
+      "usd": 182,
+      "year": 2019,
+      "source": "i9"
+    },
+    "core-i3-9100": {
+      "usd": 122,
+      "year": 2019,
+      "source": "i9"
+    },
+    "core-i3-9100f": {
+      "usd": 97,
+      "year": 2019,
+      "source": "i9"
+    },
+    "core-i7-8700k": {
+      "usd": 359,
+      "year": 2017,
+      "source": "i8"
+    },
+    "core-i7-8700": {
+      "usd": 303,
+      "year": 2017,
+      "source": "i8"
+    },
+    "core-i5-8600k": {
+      "usd": 257,
+      "year": 2017,
+      "source": "i8"
+    },
+    "core-i5-8500": {
+      "usd": 192,
+      "year": 2018,
+      "source": "i8"
+    },
+    "core-i3-8100": {
+      "usd": 117,
+      "year": 2017,
+      "source": "i8"
+    },
+    "core-i7-7700k": {
+      "usd": 339,
+      "year": 2017,
+      "source": "i7"
+    },
+    "core-i7-7700": {
+      "usd": 303,
+      "year": 2017,
+      "source": "i7"
+    },
+    "core-i5-7600k": {
+      "usd": 242,
+      "year": 2017,
+      "source": "i7"
+    },
+    "core-i5-7500": {
+      "usd": 192,
+      "year": 2017,
+      "source": "i7"
+    },
+    "core-i5-7400": {
+      "usd": 182,
+      "year": 2017,
+      "source": "i7"
     }
   }
 }

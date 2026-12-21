@@ -173,6 +173,7 @@ function estimateCpuThermal(cpu: Cpu): { peakWatts: number; coolerWatts: number;
       return { peakWatts: 165, coolerWatts: 200, coolerLabel: 'от 200 Вт' };
     }
     if (cpu.tdp >= 105) return { peakWatts: 142, coolerWatts: 180, coolerLabel: 'от 180 Вт' };
+    if (cpu.tdp >= 95) return { peakWatts: 125, coolerWatts: 160, coolerLabel: 'от 160 Вт' };
     return { peakWatts: 88, coolerWatts: 130, coolerLabel: 'от 130 Вт' };
   }
 
@@ -182,8 +183,18 @@ function estimateCpuThermal(cpu: Cpu): { peakWatts: number; coolerWatts: number;
   const isTier9 = /\b(i9|Ultra 9)\b/i.test(name);
   const isTier7 = /\b(i7|Ultra 7)\b/i.test(name);
   const isTier5 = /\b(i5|Ultra 5)\b/i.test(name);
+  const isGen7to9 = /-(7|8|9)\d{3}/i.test(name);
 
   if (isKS) return { peakWatts: 270, coolerWatts: 280, coolerLabel: 'СЖО 360 мм (от 280 Вт)' };
+  if (isGen7to9) {
+    if (isTier9 && isK) return { peakWatts: 190, coolerWatts: 220, coolerLabel: 'от 220 Вт' };
+    if (isTier9) return { peakWatts: 145, coolerWatts: 180, coolerLabel: 'от 180 Вт' };
+    if (isTier7 && isK) return { peakWatts: 155, coolerWatts: 180, coolerLabel: 'от 180 Вт' };
+    if (isTier7) return { peakWatts: 120, coolerWatts: 150, coolerLabel: 'от 150 Вт' };
+    if (isTier5 && isK) return { peakWatts: 130, coolerWatts: 160, coolerLabel: 'от 160 Вт' };
+    if (isTier5) return { peakWatts: 95, coolerWatts: 130, coolerLabel: 'от 130 Вт' };
+    return { peakWatts: 75, coolerWatts: 110, coolerLabel: 'от 110 Вт' };
+  }
   if (isTier9 && (isK || cpu.tdp >= 125)) return { peakWatts: 250, coolerWatts: 260, coolerLabel: 'СЖО 360 мм (от 260 Вт)' };
   if (isTier7 && (isK || cpu.tdp >= 125)) {
     const olderGen = /-(10|11|12)\d{3}/i.test(name);
@@ -193,7 +204,6 @@ function estimateCpuThermal(cpu: Cpu): { peakWatts: number; coolerWatts: number;
   }
   if (isTier5 && (isK || cpu.tdp >= 125)) return { peakWatts: 175, coolerWatts: 200, coolerLabel: 'от 200 Вт' };
   if (isTier9) return { peakWatts: 180, coolerWatts: 200, coolerLabel: 'от 200 Вт' };
-  if (isTier7 && cpu.tdp >= 95) return { peakWatts: 165, coolerWatts: 180, coolerLabel: 'от 180 Вт' };
   if (isTier7) return { peakWatts: 155, coolerWatts: 180, coolerLabel: 'от 180 Вт' };
   if (isTier5) return { peakWatts: 115, coolerWatts: 140, coolerLabel: 'от 140 Вт' };
   return { peakWatts: 85, coolerWatts: 120, coolerLabel: 'от 120 Вт' };
@@ -394,8 +404,8 @@ export function cpuGamingIndex(cpu: Cpu, ramType?: 'DDR4' | 'DDR5'): number {
   else if (cpu.socket === 'AM5') coeff = 0.0265;
   else if (cpu.socket === 'AM4') coeff = 0.0258;
   else coeff = 0.0252;
-  const coreFactor = cpu.cores <= 4 ? 0.88 : cpu.cores === 6 ? 0.97 : 1.0;
-  return Math.min(100, Math.max(25, Math.round(single * coeff * coreFactor * 10) / 10));
+  const coreFactor = cpu.cores <= 4 ? (cpu.threads <= 4 ? 0.84 : 0.88) : cpu.cores === 6 ? 0.97 : 1.0;
+  return Math.min(100, Math.max(20, Math.round(single * coeff * coreFactor * 10) / 10));
 }
 
 /** Оценка базового FPS видеокарты в конкретной игре, разрешении и режиме масштабирования (до учёта CPU/PCIe/ОЗУ). */

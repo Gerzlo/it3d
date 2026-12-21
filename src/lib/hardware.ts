@@ -157,12 +157,16 @@ export function cpuGeneration(c: Cpu): { label: string; rank: number; subRank: n
     else if (gen === '8') { label = 'Ryzen 8000 · AM5'; rank = 90; }
     else if (gen === '7') { label = 'Ryzen 7000 · AM5'; rank = 85; }
     else if (gen === '5') { label = 'Ryzen 5000 · AM4'; rank = 65; }
+    else if (gen === '4') { label = 'Ryzen 4000 · AM4'; rank = 58; }
     else if (gen === '3') { label = 'Ryzen 3000 · AM4'; rank = 50; }
+    else if (gen === '2') { label = 'Ryzen 2000 · AM4'; rank = 42; }
+    else if (gen === '1') { label = 'Ryzen 1000 · AM4'; rank = 36; }
 
     if (suf === 'X3D2') variant = 95;
     else if (suf === 'X3D') variant = 88;
     else if (suf === 'XT') variant = 76;
     else if (suf === 'X') variant = 68;
+    else if (/\bAF\b/i.test(s)) variant = 58;
     else if (suf === '') variant = 55;
     else if (suf === 'GT') variant = 42;
     else if (suf === 'G') variant = 35;
@@ -194,6 +198,7 @@ export function cpuGeneration(c: Cpu): { label: string; rank: number; subRank: n
       else if (gen === 10) { label = 'Core 10-е пок. · LGA1200'; rank = 55; }
       else if (gen === 9) { label = 'Core 9-е пок. · LGA1151-v2'; rank = 45; }
       else if (gen === 8) { label = 'Core 8-е пок. · LGA1151-v2'; rank = 40; }
+      else if (gen === 7) { label = 'Core 7-е пок. · LGA1151'; rank = 34; }
 
       if (suf === 'KS') variant = 95;
       else if (suf === 'K') variant = 80;

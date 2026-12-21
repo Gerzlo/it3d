@@ -12,6 +12,7 @@ export const GET: APIRoute = ({ site }) => {
     '/cpu/',
     '/games/',
     '/calculator/',
+    '/method/',
     ...gpus.map(g => `/gpu/${g.slug}/`),
     ...cpus.map(c => `/cpu/${c.slug}/`),
     ...games.map(g => `/games/${g.id}/`),

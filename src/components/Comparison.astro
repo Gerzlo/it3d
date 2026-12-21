@@ -1,5 +1,6 @@
 ---
-import { ArrowRightLeft, ChevronLeft, ChevronRight, Plus, ListChecks, Cpu, Gpu, ArrowDown, Link2, X, Trash2 } from '@lucide/astro';
+import { ArrowRightLeft, ChevronLeft, ChevronRight, Plus, ListChecks, Cpu, Gpu, Bookmark, Link2, X, Trash2 } from '@lucide/astro';
+import { transferUrl } from '../lib/utils';
 import { selection, matrix, type Kind } from '../lib/comparison';
 import { catalog, gpus, cpus, popularGpuPairs, popularCpuPairs, type Gpu as GpuModel } from '../lib/hardware';
 import { bestResolution } from '../lib/games';
@@ -50,7 +51,7 @@ const quickCpu = popularCpuPairs.slice(0, 5).map(([a, b]) => {
         <label class="difference" id="diff-wrap" hidden={initial.length < 2}>
           <input type="checkbox" id="difference"/>Только различия
         </label>
-        <button type="button" id="jump" class="text-link">К тестам <ArrowDown size={16}/></button>
+        <button type="button" id="save-cmp" class="text-link" aria-label="В избранное" hidden><Bookmark size={18}/></button>
         <button type="button" id="share-cmp" class="text-link"><Link2 size={15}/> <span>Ссылка</span></button>
         <button type="button" id="clear-cmp" class="text-link danger"><Trash2 size={15}/> Очистить</button>
       </div>
@@ -89,6 +90,7 @@ const quickCpu = popularCpuPairs.slice(0, 5).map(([a, b]) => {
     </section>
   )}
 
+  <nav class="matrix-nav" aria-label="Разделы таблицы" hidden></nav>
   <table class="matrix" hidden={!single && !initial.length}>
     <caption class="sr-only">Характеристики и тесты</caption>
     {!single && (
@@ -126,7 +128,7 @@ const quickCpu = popularCpuPairs.slice(0, 5).map(([a, b]) => {
     <tbody id="cmp-root" set:html={initial.length ? matrix(initial, initialRes) : ''}></tbody>
   </table>
   {!single && (
-    <a class="btn btn-secondary" id="to-calculator" href="/calculator/" hidden={!initial.length}>
+    <a class="btn btn-secondary" id="to-calculator" href={transferUrl(kind, initial, initialRes)} hidden={!initial.length}>
       Проверить в калькуляторе
     </a>
   )}
@@ -134,7 +136,8 @@ const quickCpu = popularCpuPairs.slice(0, 5).map(([a, b]) => {
 {!single && <ModelPicker/>}
 
 <script>
-  import type { Kind, Resolution } from '../lib/utils';
+  import { favorite, remember } from '../lib/personal';
+  import { transferUrl, type Kind, type Resolution } from '../lib/utils';
 
   const root = document.querySelector<HTMLElement>('#comparison')!;
   const table = root.querySelector('table')!;
@@ -142,7 +145,31 @@ const quickCpu = popularCpuPairs.slice(0, 5).map(([a, b]) => {
   const single = root.classList.contains('single');
   const params = new URLSearchParams(location.search);
 
+  const jumpBar = root.querySelector<HTMLElement>('.matrix-nav')!;
+  function sections() {
+    const targets = new Map<string, HTMLElement>([['Характеристики', table]]);
+    body.querySelectorAll<HTMLElement>('.matrix-title h2').forEach(title => {
+      const label = title.textContent!.replace('Средний FPS', 'FPS').replace('FPS в играх', 'Игры')
+        .replace('Производительность', 'Тесты').replace('Игры и рабочие задачи', 'Игры и работа');
+      if (!targets.has(label)) targets.set(label, title.closest('td')!);
+    });
+    jumpBar.hidden = targets.size < 2 || table.hidden;
+    jumpBar.replaceChildren();
+    for (const [label, target] of targets) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = label;
+      btn.onclick = () => {
+        target.scrollIntoView({ block: 'start' });
+        target.tabIndex = -1;
+        target.focus({preventScroll:true});
+      };
+      jumpBar.append(btn);
+    }
+  }
+
   if (single) {
+    sections();
     if (root.dataset.kind === 'gpu') {
       let res: Resolution = (params.get('res') === 'qhd' || params.get('res') === 'uhd' || params.get('res') === 'fhd')
         ? (params.get('res') as Resolution)
@@ -156,6 +183,7 @@ const quickCpu = popularCpuPairs.slice(0, 5).map(([a, b]) => {
         ]);
         const model = catalog('gpu').find(m => m.id === root.dataset.left)!;
         body.innerHTML = matrix([model], res, allGames);
+        sections();
         if (sync) {
           const url = new URL(location.href);
           url.searchParams.set('res', res);
@@ -182,16 +210,15 @@ const quickCpu = popularCpuPairs.slice(0, 5).map(([a, b]) => {
     Promise.all([
       import('../lib/comparison'),
       import('../lib/picker'),
-      import('../lib/hardware'),
       import('../lib/games'),
-    ]).then(([{ selection, matrix, comparisonUrl, keys }, { brandName, openPicker }, { approxGpuTierFhd }, { bestResolution }]) => {
+    ]).then(([{ selection, matrix, comparisonUrl, keys }, { brandName, openPicker }, { bestResolution }]) => {
       type Model = ReturnType<typeof selection>[number];
       type Gpu = Extract<Model, { vram: number }>;
 
       const isStaticPair = location.pathname.includes('-vs-');
       let kind: Kind = (isStaticPair ? root.dataset.kind : params.get('type')) === 'cpu' ? 'cpu' : 'gpu';
       const urlRes = params.get('res');
-      let res: Resolution = urlRes === 'qhd' || urlRes === 'uhd' ? urlRes : (root.dataset.res as Resolution) || 'fhd';
+      let res: Resolution = urlRes === 'fhd' || urlRes === 'qhd' || urlRes === 'uhd' ? urlRes : (root.dataset.res as Resolution) || 'fhd';
       const picks: Record<Kind, Model[]> = { gpu: [], cpu: [] };
       const hasQueryModels = keys.some(k => params.has(k));
 
@@ -244,30 +271,12 @@ const quickCpu = popularCpuPairs.slice(0, 5).map(([a, b]) => {
       }
 
       function updateCalculatorLink(models: Model[]) {
-        toCalc.hidden = !models.length;
-        if (!models.length) return;
-        if (kind === 'cpu') {
-          toCalc.href = models.length === 2
-            ? '/calculator/?ocpu=' + models[0].slug + '&ncpu=' + models[1].slug
-            : '/calculator/?ncpu=' + models[0].slug;
-          toCalc.textContent = models.length === 2
-            ? 'Апгрейд с ' + models[0].shortName + ' на ' + models[1].shortName
-            : 'Проверить ' + models[0].shortName + ' в калькуляторе ПК';
-          return;
-        }
-        const cards = models as Gpu[];
-        if (cards.length === 2) {
-          const [slower, faster] = approxGpuTierFhd(cards[0]) <= approxGpuTierFhd(cards[1])
-            ? [cards[0], cards[1]]
-            : [cards[1], cards[0]];
-          if (approxGpuTierFhd(faster) > approxGpuTierFhd(slower) * 1.15) {
-            toCalc.href = '/calculator/?ogpu=' + slower.slug + '&ngpu=' + faster.slug + '&nres=' + res;
-            toCalc.textContent = 'Апгрейд с ' + slower.shortName + ' на ' + faster.shortName;
-            return;
-          }
-        }
-        toCalc.href = '/calculator/?ngpu=' + cards[0].slug + '&nres=' + res;
-        toCalc.textContent = 'Проверить ' + cards[0].shortName + ' в калькуляторе ПК';
+        const [first, second] = models;
+        toCalc.href = transferUrl(kind, models, res);
+        toCalc.textContent = second
+          ? 'В калькулятор · ' + first.shortName + ' → ' + second.shortName
+          : 'Проверить ' + first.shortName + ' в калькуляторе ПК';
+        toCalc.hidden = false;
       }
 
       function render(sync = true) {
@@ -284,6 +293,13 @@ const quickCpu = popularCpuPairs.slice(0, 5).map(([a, b]) => {
         emptyBox.hidden = !isEmpty;
         bar.hidden = isEmpty;
         table.hidden = isEmpty;
+        const bookmark = root.querySelector<HTMLButtonElement>('#save-cmp')!;
+        bookmark.hidden = models.length < 2;
+        if (models.length >= 2) {
+          const item = {href: comparisonUrl(kind, models, res, true), label: models.map(m => m.shortName).join(' / ')};
+          remember(item);
+          favorite(bookmark, item);
+        }
 
         emptyHint.textContent = kind === 'gpu'
           ? 'Добавьте от 1 до 6 видеокарт — сравните характеристики, плюсы, средний FPS и тесты в играх.'
@@ -294,17 +310,13 @@ const quickCpu = popularCpuPairs.slice(0, 5).map(([a, b]) => {
 
         if (isEmpty) {
           body.innerHTML = '';
+          jumpBar.hidden = true;
           toCalc.hidden = true;
           diffCheck.checked = false;
           table.classList.remove('only-changes');
         } else {
           body.innerHTML = matrix(models, res, allGames);
-          const target = body.querySelector<HTMLElement>('.matrix-title');
-          const jump = document.querySelector<HTMLButtonElement>('#jump');
-          if (jump) {
-            jump.hidden = !target;
-            jump.onclick = () => target?.scrollIntoView({ block: 'start' });
-          }
+          sections();
           diffWrap.hidden = models.length < 2;
           if (models.length < 2) {
             diffCheck.checked = false;

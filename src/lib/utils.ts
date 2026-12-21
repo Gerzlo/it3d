@@ -50,8 +50,21 @@ export function formatInt(val: number | null | undefined): string {
   return Math.round(val).toLocaleString('ru-RU');
 }
 
+export function transferUrl(kind: Kind, models: { slug: string }[], res: Resolution): string {
+  const [first, second] = models;
+  if (!first) return '/calculator/';
+  const p = new URLSearchParams();
+  if (second) p.set('o' + kind, first.slug);
+  p.set('n' + kind, (second ?? first).slug);
+  if (kind === 'gpu') {
+    if (second) p.set('ores', res);
+    p.set('nres', res);
+  }
+  return '/calculator/?' + p;
+}
+
 export function staticPairSlug(kind: Kind, firstId: string, secondId: string): string | null {
   const pairs = kind === 'gpu' ? popularGpuPairs : popularCpuPairs;
-  const match = pairs.find(([a, b]) => (a === firstId && b === secondId) || (a === secondId && b === firstId));
+  const match = pairs.find(([a, b]) => (a === firstId && b === secondId));
   return match ? match[0] + '-vs-' + match[1] : null;
 }

@@ -176,7 +176,11 @@
 }
 #cmp-type button.active { color: white; border-color: var(--sky); }
 #cmp-type .active svg, #cmp-type button:hover { color: var(--sky); }
-#jump, #share-cmp, #clear-cmp { background: none; border: 0; cursor: pointer; padding: 0; min-height: 40px; font-family: inherit; }
+#save-cmp[aria-pressed=true] svg { fill:currentColor; }
+.matrix-nav { display:flex; flex-wrap:wrap; gap:0 20px; margin:4px 0 12px; border-bottom:1px solid var(--border); }
+.matrix-nav button { cursor:pointer; padding:0; border:0; background:none; color:var(--accent); font:inherit; font-size:.9rem; font-weight:580; min-height:42px; }
+.matrix-nav button:hover { text-decoration:underline; }
+#save-cmp, #share-cmp, #clear-cmp { background: none; border: 0; cursor: pointer; padding: 0; min-height: 40px; font-family: inherit; }
 .matrix td.more-row { border: 0; padding: 16px 0 6px; }
 .more-games {
   display: inline-flex;
@@ -218,7 +222,14 @@
   .cmp-bar { flex-direction: column; align-items: stretch; padding: 12px; gap: 10px; margin: 12px 0 8px; }
   #manage { width: 100%; justify-content: center; }
   .cmp-actions { justify-content: space-between; gap: 10px; }
-  #jump { display: none; }
+  .matrix-nav { justify-content:space-between; gap:0 8px; }
+  .matrix-nav button { font-size:.8rem; }
+  .cmp-actions { gap:4px; }
+  #save-cmp { min-width:32px; }
+  #clear-cmp, #share-cmp { font-size:.81rem; }
+  @media(max-width:390px) {
+    #clear-cmp { font-size:0; gap:0; width:32px; justify-content:center; }
+  }
   .matrix { font-size: .92rem; --first: 30%; }
   .matrix th, .matrix td { padding: 12px 6px; }
   .matrix th { font-size: .87rem; overflow-wrap: anywhere; hyphens: auto; }

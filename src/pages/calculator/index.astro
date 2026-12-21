@@ -70,6 +70,23 @@ const ramPresets = [
   '8-DDR4', '16-DDR4', '32-DDR4', '64-DDR4',
   '16-DDR5', '32-DDR5', '64-DDR5', '128-DDR5',
 ];
+const examples = [
+  {
+    id: 'gpu-up', label: 'GTX 1660 Super → RTX 5060',
+    config: { ocpu:'ryzen-5-5600', ogpu:'gtx-1660-super-6gb', omb:'am4-b450', oramc:'16-DDR4', opsu:'550', ores:'fhd', ohz:'60',
+              ncpu:'ryzen-5-5600', ngpu:'rtx-5060-8gb', nmb:'am4-b450', nramc:'16-DDR4', npsu:'550', nres:'fhd', nhz:'144' },
+  },
+  {
+    id: 'platform-up', label: 'AM4 (5600 + 3060) → AM5 (7500F + 5070)',
+    config: { ocpu:'ryzen-5-5600', ogpu:'rtx-3060-12gb', omb:'am4-b550', oramc:'16-DDR4', opsu:'600', ores:'fhd', ohz:'144',
+              ncpu:'ryzen-5-7500f', ngpu:'rtx-5070-12gb', nmb:'am5-b650', nramc:'32-DDR5', npsu:'750', nres:'qhd', nhz:'165' },
+  },
+  {
+    id: 'qhd-up', label: '5700X + RTX 3070 → 7800X3D + RX 9070 XT',
+    config: { ocpu:'ryzen-7-5700x', ogpu:'rtx-3070-8gb', omb:'am4-b550', oramc:'16-DDR4', opsu:'650', ores:'qhd', ohz:'144',
+              ncpu:'ryzen-7-7800x3d', ngpu:'rx-9070-xt-16gb', nmb:'am5-b650', nramc:'32-DDR5', npsu:'750', nres:'qhd', nhz:'165' },
+  },
+];
 ---
 
 <Layout title="Калькулятор ПК — проверка сборки и расчёт апгрейда" active="calculator"
@@ -88,164 +105,98 @@ const ramPresets = [
     </div>
 
     <div class="pc-grid" id="pc-grid">
-      <!-- 1. Старый ПК -->
-      <section class="card pc-card old-pc" id="old-pc-card">
-        <div class="pc-head">
-          <div>
-            <h2>Старый ПК</h2>
-            <small>Что стоит сейчас</small>
-          </div>
-          <button type="button" class="copy-to-new" id="copy-old" hidden>
-            В Новый ПК <ArrowRight size={14}/>
-          </button>
-        </div>
-
-        <div class="pc-group">
-          <span class="group-label">Платформа</span>
-          <div class="field-row">
-            <span class="field-title">Процессор</span>
-            <select id="old-cpu" name="ocpu" aria-label="Старый процессор">
-              <option value="">Выбрать процессор</option>
-              {cpuList.map(c => <option value={c.slug}>{c.shortName}</option>)}
-            </select>
-          </div>
-          <div class="field-row">
-            <label class="field-title" for="old-mb">Мат. плата</label>
-            <select id="old-mb" name="omb">
-              <option value="">По процессору (авто)</option>
-              {motherboardGroups.map(grp => (
-                <optgroup label={grp.socket}>
-                  {grp.items.map(mb => <option value={mb.id}>{mb.label}</option>)}
-                </optgroup>
-              ))}
-            </select>
-          </div>
-          <div class="field-row">
-            <label class="field-title" for="old-ram-combo">Память ОЗУ</label>
-            <select id="old-ram-combo" name="oramc">
-              <option value="">Не указана</option>
-              {ramPresets.map(val => {
-                const [gb, type] = val.split('-');
-                return <option value={val}>{gb} ГБ {type}</option>;
-              })}
-            </select>
-          </div>
-        </div>
-
-        <div class="pc-group">
-          <span class="group-label">Графика и экран</span>
-          <div class="field-row">
-            <span class="field-title">Видеокарта</span>
-            <select id="old-gpu" name="ogpu" aria-label="Старая видеокарта">
-              <option value="">Выбрать видеокарту</option>
-              {gpuList.map(g => <option value={g.slug}>{g.shortName}</option>)}
-            </select>
-          </div>
-          <div class="field-row">
-            <label class="field-title" for="old-psu">Блок питания</label>
-            <select id="old-psu" name="opsu">
-              <option value="">Не указан</option>
-              {psuList.map(w => <option value={w}>{w} Вт</option>)}
-            </select>
-          </div>
-          <div class="field-row">
-            <label class="field-title" for="old-res">Монитор</label>
-            <div class="inline-pair">
-              <select id="old-res" name="ores" aria-label="Разрешение старого монитора">
-                <option value="fhd">1080p</option>
-                <option value="qhd">1440p</option>
-                <option value="uhd">4K</option>
-              </select>
-              <select id="old-hz" name="ohz" aria-label="Частота старого монитора">
-                {hzList.map(hz => <option value={hz} selected={hz === 60}>{hz} Гц</option>)}
-              </select>
+      {(['old', 'new'] as const).map(side => {
+        const old = side === 'old';
+        const prefix = old ? 'o' : 'n';
+        return (
+          <section class:list={['card', 'pc-card', side + '-pc']} id={side + '-pc-card'}>
+            <div class="pc-head">
+              <h2>{old ? 'Старый ПК' : 'Новый ПК'}</h2>
+              {old && <button type="button" class="copy-to-new" id="copy-old" hidden>
+                В новый ПК <ArrowRight size={14}/>
+              </button>}
+              {!old && <button type="button" class="copy-to-new" id="swap-builds" hidden>Поменять местами</button>}
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. Новый ПК -->
-      <section class="card pc-card new-pc" id="new-pc-card">
-        <div class="pc-head">
-          <div>
-            <h2 id="new-pc-title">Новый ПК</h2>
-            <small id="new-pc-sub">Что планируете поставить</small>
-          </div>
-        </div>
-
-        <div class="pc-group">
-          <span class="group-label">Платформа</span>
-          <div class="field-row">
-            <span class="field-title">Процессор</span>
-            <select id="new-cpu" name="ncpu" aria-label="Новый процессор">
-              <option value="">Выбрать процессор</option>
-              {cpuList.map(c => <option value={c.slug}>{c.shortName}</option>)}
-            </select>
-          </div>
-          <div class="field-row">
-            <label class="field-title" for="new-mb">Мат. плата</label>
-            <select id="new-mb" name="nmb">
-              <option value="">По процессору (авто)</option>
-              {motherboardGroups.map(grp => (
-                <optgroup label={grp.socket}>
-                  {grp.items.map(mb => <option value={mb.id}>{mb.label}</option>)}
-                </optgroup>
-              ))}
-            </select>
-          </div>
-          <div class="field-row">
-            <label class="field-title" for="new-ram-combo">Память ОЗУ</label>
-            <select id="new-ram-combo" name="nramc">
-              <option value="">Не указана</option>
-              {ramPresets.map(val => {
-                const [gb, type] = val.split('-');
-                return <option value={val}>{gb} ГБ {type}</option>;
-              })}
-            </select>
-          </div>
-        </div>
-
-        <div class="pc-group">
-          <span class="group-label">Графика и экран</span>
-          <div class="field-row">
-            <span class="field-title">Видеокарта</span>
-            <select id="new-gpu" name="ngpu" aria-label="Новая видеокарта">
-              <option value="">Выбрать видеокарту</option>
-              {gpuList.map(g => <option value={g.slug}>{g.shortName}</option>)}
-            </select>
-          </div>
-          <div class="field-row">
-            <label class="field-title" for="new-psu">Блок питания</label>
-            <select id="new-psu" name="npsu">
-              <option value="">Не указан</option>
-              {psuList.map(w => <option value={w}>{w} Вт</option>)}
-            </select>
-          </div>
-          <div class="field-row">
-            <label class="field-title" for="new-res">Монитор</label>
-            <div class="inline-pair">
-              <select id="new-res" name="nres" aria-label="Разрешение нового монитора">
-                <option value="fhd">1080p</option>
-                <option value="qhd">1440p</option>
-                <option value="uhd">4K</option>
-              </select>
-              <select id="new-hz" name="nhz" aria-label="Частота нового монитора">
-                {hzList.map(hz => <option value={hz} selected={hz === 144}>{hz} Гц</option>)}
-              </select>
+            <div class="pc-group">
+              <div class="field-row">
+                <span class="field-title">Процессор</span>
+                <select id={side + '-cpu'} name={prefix + 'cpu'} aria-label={old ? 'Старый процессор' : 'Новый процессор'}>
+                  <option value="">Выбрать процессор</option>
+                  {cpuList.map(c => <option value={c.slug}>{c.shortName}</option>)}
+                </select>
+              </div>
+              <div class="field-row">
+                <span class="field-title">Видеокарта</span>
+                <select id={side + '-gpu'} name={prefix + 'gpu'} aria-label={old ? 'Старая видеокарта' : 'Новая видеокарта'}>
+                  <option value="">Выбрать видеокарту</option>
+                  {gpuList.map(g => <option value={g.slug}>{g.shortName}</option>)}
+                </select>
+              </div>
+              <div class="field-row">
+                <label class="field-title" for={side + '-res'}>Монитор</label>
+                <div class="inline-pair">
+                  <select id={side + '-res'} name={prefix + 'res'} aria-label={old ? 'Разрешение старого монитора' : 'Разрешение нового монитора'}>
+                    <option value="fhd">1080p</option>
+                    <option value="qhd">1440p</option>
+                    <option value="uhd">4K</option>
+                  </select>
+                  <select id={side + '-hz'} name={prefix + 'hz'} aria-label={old ? 'Частота старого монитора' : 'Частота нового монитора'}>
+                    {hzList.map(hz => <option value={hz} selected={hz === 60}>{hz} Гц</option>)}
+                  </select>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
+            <details class="advanced">
+              <summary>Плата, память и питание <span id={prefix + '-count'}></span></summary>
+              <div class="pc-group">
+                <div class="field-row">
+                  <label class="field-title" for={side + '-mb'}>Мат. плата</label>
+                  <select id={side + '-mb'} name={prefix + 'mb'}>
+                    <option value="">По процессору (авто)</option>
+                    {motherboardGroups.map(grp => (
+                      <optgroup label={grp.socket}>
+                        {grp.items.map(mb => <option value={mb.id}>{mb.label}</option>)}
+                      </optgroup>
+                    ))}
+                  </select>
+                </div>
+                <div class="field-row">
+                  <label class="field-title" for={side + '-ram-combo'}>ОЗУ</label>
+                  <select id={side + '-ram-combo'} name={prefix + 'ramc'}>
+                    <option value="">Не указана</option>
+                    {ramPresets.map(val => {
+                      const [gb, type] = val.split('-');
+                      return <option value={val}>{gb} ГБ {type}</option>;
+                    })}
+                  </select>
+                </div>
+                <div class="field-row">
+                  <label class="field-title" for={side + '-psu'}>Блок питания</label>
+                  <select id={side + '-psu'} name={prefix + 'psu'}>
+                    <option value="">Не указан</option>
+                    {psuList.map(w => <option value={w}>{w} Вт</option>)}
+                  </select>
+                </div>
+              </div>
+            </details>
+            <div class="personal-controls" hidden id={prefix + '-actions'}>
+              {old && <button type="button" class="text-link" id="load-pc" hidden>Загрузить мой ПК</button>}
+              <button type="button" class="text-link" id={prefix + '-save'} hidden>Сохранить</button>
+            </div>
+          </section>
+        );
+      })}
     </div>
+    <p role="status" id="save-status"></p>
 
     <!-- Пустое состояние -->
     <div id="calc-empty" class="calc-empty">
-      <p>Выберите комплектующие выше (или заполните Старый ПК и нажмите <b>«В Новый ПК →»</b>), чтобы увидеть разницу после обновления и FPS в играх.</p>
+      <p>Для оценки FPS выберите видеокарту в новом ПК. Для сравнения укажите и старую.</p>
       <div class="preset-chips">
-        <span>Быстрый пример:</span>
-        <button type="button" data-preset="gpu-up">GTX 1660 Super → RTX 5060</button>
-        <button type="button" data-preset="platform-up">AM4 (5600 + 3060) → AM5 (7500F + 5070)</button>
-        <button type="button" data-preset="qhd-up">5700X + RTX 3070 → 7800X3D + RX 9070 XT</button>
+        <span>Примеры</span>
+        {examples.map(example => (
+          <a data-preset={example.id} href={'/calculator/?' + new URLSearchParams(example.config)}>{example.label}</a>
+        ))}
       </div>
     </div>
 
@@ -264,11 +215,11 @@ const ramPresets = [
       <div class="card upgrade-card" id="upgrade-summary" hidden>
         <div class="impact-grid">
           <div class="impact-col gains">
-            <h3>Что вы получите (+)</h3>
+            <h3>Что улучшится</h3>
             <ul id="gains-list" class="impact-list"></ul>
           </div>
           <div class="impact-col losses">
-            <h3>Что потеряете и что учесть (−)</h3>
+            <h3>Что учесть</h3>
             <ul id="losses-list" class="impact-list"></ul>
           </div>
         </div>
@@ -311,6 +262,7 @@ const ramPresets = [
   </form>
 
   <script>
+    import { parts, savedPc, save, type Pc } from '../../lib/personal';
     import { enhanceSelect } from '../../lib/picker';
     import { gpus, cpus, approxGpuTierFhd, cpuFhdCeiling, type Cpu } from '../../lib/hardware';
     import {
@@ -364,7 +316,7 @@ const ramPresets = [
     const el = (id: string) => document.getElementById(id)!;
     const params = new URLSearchParams(location.search);
 
-    let tableRes: Resolution = 'qhd';
+    let tableRes: Resolution;
     let upscaleMode: UpscaleMode = params.get('up') === '1' ? 'upscaled' : 'native';
     let gameCat: GameCategory = 'all';
     const PAGE_STEP = 10;
@@ -388,10 +340,8 @@ const ramPresets = [
       if (value && [...control.options].some(o => o.value === value)) control.value = value;
     }
 
-    const reqTableRes = params.get('tres') || params.get('res');
-    if (reqTableRes === 'fhd' || reqTableRes === 'qhd' || reqTableRes === 'uhd') {
-      tableRes = reqTableRes;
-    }
+    const reqTableRes = params.get('tres') || params.get('nres') || params.get('res');
+    tableRes = (reqTableRes === 'fhd' || reqTableRes === 'qhd' || reqTableRes === 'uhd') ? reqTableRes : 'qhd';
     const reqCat = params.get('cat');
     if (reqCat === 'new2026' || reqCat === 'shooters' || reqCat === 'story') {
       gameCat = reqCat;
@@ -483,76 +433,89 @@ const ramPresets = [
 
     syncAllPlatforms();
 
-    el('copy-old').addEventListener('click', () => {
-      sel('ncpu').value = sel('ocpu').value;
-      sel('ngpu').value = sel('ogpu').value;
+    function fieldValues(prefix: string): Pc {
+      return Object.fromEntries(parts.map(k => [k, sel(prefix + k).value])) as Pc;
+    }
+
+    function fillSide(prefix: string, pc: Pc) {
+      // Сначала меняется сокет, затем набор допустимых плат и тип памяти.
+      sel(prefix + 'cpu').value = pc.cpu;
+      sel(prefix + 'mb').value = '';
+      sel(prefix + 'ramc').value = '';
       syncAllPlatforms();
-      if (sel('omb').value && [...sel('nmb').options].some(o => o.value === sel('omb').value)) {
-        sel('nmb').value = sel('omb').value;
-      }
+      sel(prefix + 'mb').value = pc.mb;
       syncAllPlatforms();
-      if (sel('oramc').value && [...sel('nramc').options].some(o => o.value === sel('oramc').value)) {
-        sel('nramc').value = sel('oramc').value;
+      for (const k of parts) {
+        const field = sel(prefix + k);
+        if ([...field.options].some(o => o.value === pc[k])) field.value = pc[k];
       }
-      sel('npsu').value = sel('opsu').value;
-      sel('nres').value = sel('ores').value;
-      sel('nhz').value = sel('ohz').value;
+    }
+
+    function updateBuilds(syncRes = false) {
+      if (syncRes) tableRes = sel('nres').value as Resolution;
+      visibleLimit = PAGE_STEP;
       refreshPickers.forEach(fn => fn());
       compute();
-    });
+    }
 
-    document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.preset;
-        if (key === 'gpu-up') {
-          sel('ocpu').value = 'ryzen-5-5600';
-          sel('ogpu').value = 'gtx-1660-super-6gb';
-          sel('ncpu').value = 'ryzen-5-5600';
-          sel('ngpu').value = 'rtx-5060-8gb';
-          syncAllPlatforms();
-          sel('omb').value = 'am4-b450';
-          sel('nmb').value = 'am4-b450';
-          sel('oramc').value = '16-DDR4';
-          sel('nramc').value = '16-DDR4';
-          sel('opsu').value = '550';
-          sel('npsu').value = '550';
-          sel('ores').value = 'fhd'; sel('ohz').value = '60';
-          sel('nres').value = 'fhd'; sel('nhz').value = '144';
-        } else if (key === 'platform-up') {
-          sel('ocpu').value = 'ryzen-5-5600';
-          sel('ogpu').value = 'rtx-3060-12gb';
-          sel('ncpu').value = 'ryzen-5-7500f';
-          sel('ngpu').value = 'rtx-5070-12gb';
-          syncAllPlatforms();
-          sel('omb').value = 'am4-b550';
-          sel('nmb').value = 'am5-b650';
-          sel('oramc').value = '16-DDR4';
-          sel('nramc').value = '32-DDR5';
-          sel('opsu').value = '600';
-          sel('npsu').value = '750';
-          sel('ores').value = 'fhd'; sel('ohz').value = '144';
-          sel('nres').value = 'qhd'; sel('nhz').value = '165';
-        } else if (key === 'qhd-up') {
-          sel('ocpu').value = 'ryzen-7-5700x';
-          sel('ogpu').value = 'rtx-3070-8gb';
-          sel('ncpu').value = 'ryzen-7-7800x3d';
-          sel('ngpu').value = 'rx-9070-xt-16gb';
-          syncAllPlatforms();
-          sel('omb').value = 'am4-b550';
-          sel('nmb').value = 'am5-b650';
-          sel('oramc').value = '16-DDR4';
-          sel('nramc').value = '32-DDR5';
-          sel('opsu').value = '650';
-          sel('npsu').value = '750';
-          sel('ores').value = 'qhd'; sel('ohz').value = '144';
-          sel('nres').value = 'qhd'; sel('nhz').value = '165';
+    function personalControls() {
+      const current = savedPc();
+      const status = el('save-status');
+      status.textContent = '';
+      for (const prefix of ['o', 'n']) {
+        const pc = fieldValues(prefix);
+        const button = el(prefix + '-save') as HTMLButtonElement;
+        const match = !!current && parts.every(k => pc[k] === current[k]);
+        button.hidden = !(pc.cpu || pc.gpu);
+        button.textContent = match ? 'Сохранено в «Мой ПК»' : 'Сохранить в «Мой ПК»';
+        button.disabled = match;
+        const extra = [pc.mb, pc.ramc, pc.psu].filter(Boolean).length;
+        el(prefix + '-count').textContent = extra ? ' · ' + extra : '';
+        if (prefix === 'o') el('load-pc').hidden = !current || match;
+        el(prefix + '-actions').hidden = button.hidden && (prefix === 'n' || el('load-pc').hidden);
+      }
+    }
+
+    for (const prefix of ['o', 'n']) {
+      el(prefix + '-save').onclick = () => {
+        const pc = fieldValues(prefix);
+        if ((!pc.gpu && !pc.cpu) || (savedPc() && !confirm('Заменить сохранённую сборку?'))) return;
+        const ok = save('pc', pc);
+        personalControls();
+        el('save-status').textContent = ok ? 'Сборка сохранена в этом браузере.' : 'Браузер не разрешил сохранить сборку.';
+      };
+    }
+    el('load-pc').onclick = () => {
+      const pc = savedPc();
+      if (pc) { fillSide('o', pc); updateBuilds(); }
+    };
+    el('copy-old').onclick = () => {
+      fillSide('n', fieldValues('o'));
+      updateBuilds();
+    };
+    el('swap-builds').onclick = () => {
+      const old = fieldValues('o');
+      const next = fieldValues('n');
+      fillSide('o', next);
+      fillSide('n', old);
+      updateBuilds();
+    };
+    window.addEventListener('pageshow', event => { if (event.persisted) personalControls(); });
+    window.addEventListener('storage', personalControls);
+
+    // До загрузки модуля работают обычные ссылки. Затем обновляем форму без перезагрузки.
+    document.querySelectorAll<HTMLAnchorElement>('[data-preset]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        const example = new URL(link.href).searchParams;
+        for (const prefix of ['o', 'n']) {
+          fillSide(prefix, Object.fromEntries(parts.map(k => [k, example.get(prefix + k) ?? ''])) as Pc);
         }
-        tableRes = 'qhd';
         upscaleMode = 'native';
         gameCat = 'all';
-        visibleLimit = PAGE_STEP;
-        refreshPickers.forEach(fn => fn());
-        compute();
+        (el('games-filter') as HTMLInputElement).value = '';
+        updateBuilds(true);
       });
     });
 
@@ -641,10 +604,11 @@ const ramPresets = [
       const url = new URL(location.href);
       const defaults: Record<string, string> = {
         ocpu: '', ogpu: '', omb: '', oramc: '', opsu: '', ores: 'fhd', ohz: '60',
-        ncpu: '', ngpu: '', nmb: '', nramc: '', npsu: '', nres: 'fhd', nhz: '144',
+        ncpu: '', ngpu: '', nmb: '', nramc: '', npsu: '', nres: 'fhd', nhz: '60',
       };
       url.search = '';
-      if (tableRes !== 'qhd') url.searchParams.set('tres', tableRes);
+      const defaultTableRes = sel('nres').value !== 'fhd' ? sel('nres').value : 'qhd';
+      if (tableRes !== defaultTableRes) url.searchParams.set('tres', tableRes);
       if (upscaleMode === 'upscaled') url.searchParams.set('up', '1');
       if (gameCat !== 'all') url.searchParams.set('cat', gameCat);
       new FormData(form).forEach((val, key) => {
@@ -685,7 +649,7 @@ const ramPresets = [
       }
       if (newPwr.recommendedPsu) {
         const under = Boolean(newPsu > 0 && newPsu < newPwr.recommendedPsu);
-        addPart('БП:', `от ${newPwr.recommendedPsu} Вт`, under);
+        addPart('Оценка БП', `от ${newPwr.recommendedPsu} Вт`, under);
       }
       if (newPwr.coolerLabel) {
         addPart('Кулер CPU:', newPwr.coolerLabel);
@@ -1056,7 +1020,7 @@ const ramPresets = [
       const oldRes = sel('ores').value as Resolution;
       const newRes = sel('nres').value as Resolution;
       const oldHz = Number(sel('ohz').value) || 60;
-      const newHz = Number(sel('nhz').value) || 144;
+      const newHz = Number(sel('nhz').value) || 60;
       const oldResLabel = resolutions[oldRes];
       const newResLabel = resolutions[newRes];
 
@@ -1075,11 +1039,17 @@ const ramPresets = [
       const hasNewAny = Boolean(newCpu || newGpu);
       const hasAnything = hasOldAny || hasNewAny || Boolean(newMb || newRam || newPsu);
 
+      personalControls();
+      el('swap-builds').hidden = !hasOldAny || !hasNewAny;
       el('copy-old').hidden = !hasOldAny;
       el('copy-text').hidden = !hasNewAny;
       el('copy-calc').hidden = !hasNewAny;
       el('reset-calc').hidden = !hasAnything;
       el('calc-empty').hidden = hasNewAny;
+      el('calc-empty').querySelector('.preset-chips')!.toggleAttribute('hidden', hasOldAny);
+      el('calc-empty').querySelector('p')!.textContent = hasOldAny
+        ? 'Скопируйте сборку в новый ПК и замените нужную деталь.'
+        : 'Для оценки FPS выберите видеокарту в новом ПК. Для сравнения укажите и старую.';
       el('calc-output').hidden = !hasNewAny;
 
       if (!hasNewAny) {
@@ -1094,7 +1064,7 @@ const ramPresets = [
       const targetPsu = newPower.recommendedPsu;
       const newPsuEmpty = sel('npsu').options[0];
       if (newPsuEmpty) {
-        newPsuEmpty.textContent = targetPsu ? `Не указан (нужно от ${targetPsu} Вт)` : 'Не указан';
+        newPsuEmpty.textContent = targetPsu ? `Ориентир от ${targetPsu} Вт` : 'Не указан';
       }
 
       renderPowerStrip(oldBuild, newBuild, newPsu, hasOldAny);
@@ -1110,7 +1080,7 @@ const ramPresets = [
         buildIssues.push({ icon: '✕', tone: 'loss', title: `${newCpu.shortName} поддерживает только ${newCpu.ramType}, а выбрана ${newRamType}` });
       }
       if (newPsu && targetPsu && newPsu < targetPsu && newGpu) {
-        buildIssues.push({ icon: '✕', tone: 'loss', title: `БП ${newPsu} Вт слаб для ${newGpu.shortName} (нужен от ${targetPsu} Вт)` });
+        buildIssues.push({ icon: '✕', tone: 'loss', title: `БП ${newPsu} Вт ниже расчётного ориентира ${targetPsu} Вт` });
       }
       if (newGpu && newBus <= 3 && newGpu.pcieLanes <= 8) {
         buildIssues.push({ icon: '!', tone: 'warn', title: `Шина PCIe 3.0 ×${newGpu.pcieLanes} — возможна небольшая потеря FPS` });
@@ -1119,7 +1089,7 @@ const ramPresets = [
         buildIssues.push({ icon: '!', tone: 'warn', title: `В 1080p процессор ${newCpu.shortName} может ограничивать ${newGpu.shortName}` });
       }
       if (newGpu && newGpu.vram <= 8 && newRes !== 'fhd') {
-        buildIssues.push({ icon: '!', tone: 'warn', title: `Для ${newResLabel} 8 ГБ видеопамяти впритык — в тяжёлых играх снижайте текстуры` });
+        buildIssues.push({ icon: '!', tone: 'warn', title: `В ${newResLabel} для высоких настроек текстур может не хватить ${newGpu.vram} ГБ видеопамяти` });
       }
       if (newRam > 0 && newRam <= 8) {
         buildIssues.push({ icon: '✕', tone: 'loss', title: '8 ГБ ОЗУ мало для современных игр — берите от 16–32 ГБ' });
@@ -1179,14 +1149,14 @@ const ramPresets = [
               gains.push({
                 icon: '+',
                 tone: 'gain',
-                title: `В среднем +${formatFps(delta)} FPS (+${pctGain} %) в ${newResLabel}`,
+                title: `По оценке +${formatFps(delta)} FPS (+${pctGain} %) в ${newResLabel}`,
                 detail: `${oldGpu.shortName}: ${formatFps(oldEstSameRes.fps)} FPS → ${newGpu.shortName}: ${formatFps(newEst.fps)} FPS.`,
               });
             } else if (delta <= -2) {
               losses.push({
                 icon: '−',
                 tone: 'loss',
-                title: `В среднем ${formatFps(delta)} FPS (${pctGain} %) в ${newResLabel}`,
+                title: `По оценке ${formatFps(delta)} FPS (${pctGain} %) в ${newResLabel}`,
                 detail: `Новая карта слабее старой (${formatFps(oldEstSameRes.fps)} → ${formatFps(newEst.fps)} FPS).`,
               });
             } else {
@@ -1213,25 +1183,18 @@ const ramPresets = [
           }
         } else if (newGpu && !oldGpu) {
           gains.push({ icon: '+', tone: 'gain', title: `Добавится дискретная карта ${newGpu.shortName} (${newGpu.vram} ГБ)` });
-        } else if (sameGpu && oldCpu && newCpu && !sameCpu) {
-          losses.push({
-            icon: '!',
-            tone: 'warn',
-            title: `Видеокарта та же (${newGpu!.shortName})`,
-            detail: `В ${newResLabel} игровой FPS вырастет слабо — основной упор останется в видеокарту.`,
-          });
         }
 
         if (newCpu && oldCpu && !sameCpu) {
           if (cpuGamePct != null) {
-            if (cpuGamePct >= 5) gains.push({ icon: '+', tone: 'gain', title: `Процессор быстрее в играх на +${cpuGamePct} %` });
-            else if (cpuGamePct <= -4) losses.push({ icon: '−', tone: 'loss', title: `Процессор слабее в играх на ${cpuGamePct} %` });
+            if (cpuGamePct >= 5) gains.push({ icon: '+', tone: 'gain', title: `Игровой индекс CPU выше на ${cpuGamePct} %` });
+            else if (cpuGamePct <= -4) losses.push({ icon: '−', tone: 'loss', title: `Игровой индекс CPU ниже на ${Math.abs(cpuGamePct)} %` });
           }
           if (cpuMultiPct != null) {
             if (cpuMultiPct >= 10) {
-              gains.push({ icon: '+', tone: 'gain', title: `Быстрее в рабочих задачах на +${cpuMultiPct} %`, detail: `Ядра/потоки: ${oldCpu.cores}/${oldCpu.threads} → ${newCpu.cores}/${newCpu.threads}.` });
+              gains.push({ icon: '+', tone: 'gain', title: `Многопоточный результат выше на ${cpuMultiPct} %`, detail: `Ядра/потоки: ${oldCpu.cores}/${oldCpu.threads} → ${newCpu.cores}/${newCpu.threads}.` });
             } else if (cpuMultiPct <= -8) {
-              losses.push({ icon: '−', tone: 'loss', title: `Медленнее в рабочих задачах на ${cpuMultiPct} %` });
+              losses.push({ icon: '−', tone: 'loss', title: `Многопоточный результат ниже на ${Math.abs(cpuMultiPct)} %` });
             }
           }
           const oldX3d = /X3D/i.test(oldCpu.shortName);
@@ -1245,7 +1208,7 @@ const ramPresets = [
           if (socketChanged) {
             losses.push({ icon: '−', tone: 'loss', title: `Смена сокета (${oldCpu.socket} → ${newCpu.socket})`, detail: 'Придётся покупать новую материнскую плату.' });
           } else {
-            gains.push({ icon: '+', tone: 'gain', title: `Тот же сокет ${newCpu.socket} — старую плату можно оставить` });
+            gains.push({ icon: '+', tone: 'gain', title: `Сокет совпадает (${newCpu.socket}). Проверьте поддержку процессора в BIOS платы` });
           }
 
           if (newCpu.tdp - oldCpu.tdp >= 35) {
@@ -1268,9 +1231,9 @@ const ramPresets = [
         if (oldPsu) {
           if (newPsu && newPsu > oldPsu) gains.push({ icon: '+', tone: 'gain', title: `Мощнее блок питания: ${oldPsu} → ${newPsu} Вт` });
           else if (newPsu && newPsu < oldPsu) losses.push({ icon: '−', tone: 'loss', title: `БП слабее старого: ${oldPsu} → ${newPsu} Вт` });
-          else if (targetPsu && oldPsu >= targetPsu) gains.push({ icon: '+', tone: 'gain', title: `Старый БП ${oldPsu} Вт подходит — менять не нужно` });
+          else if (targetPsu && oldPsu >= targetPsu) gains.push({ icon: '+', tone: 'gain', title: `Мощность старого БП (${oldPsu} Вт) не ниже расчётной. Проверьте разъёмы карты` });
           if (targetPsu && oldPsu < targetPsu && newGpu) {
-            losses.push({ icon: '−', tone: 'loss', title: `Старого БП ${oldPsu} Вт не хватит (нужен от ${targetPsu} Вт)` });
+            losses.push({ icon: '−', tone: 'loss', title: `Старый БП ${oldPsu} Вт ниже расчётного ориентира ${targetPsu} Вт` });
           }
         }
 
@@ -1288,7 +1251,7 @@ const ramPresets = [
         }
 
         if (!gains.length) gains.push({ icon: '·', tone: 'neutral', title: 'Заметного прироста по сравнению со старым ПК нет' });
-        if (!losses.length) losses.push({ icon: '✓', tone: 'neutral', title: 'Потерь и проблем совместимости нет' });
+        if (!losses.length) losses.push({ icon: '✓', tone: 'neutral', title: 'По указанным параметрам замечаний нет' });
 
         renderImpactList(el('gains-list'), gains);
         renderImpactList(el('losses-list'), losses);
@@ -1362,7 +1325,7 @@ const ramPresets = [
             ? Math.round((lastTableSummary.avgNew / lastTableSummary.avgOld - 1) * 100)
             : 0;
           lines.push(
-            `Средний FPS (${resolutions[tableRes]}, ${modeLabel} · ${scope}): ` +
+            `Оценка FPS (${resolutions[tableRes]}, ${modeLabel} · ${scope}): ` +
             `~${formatFps(lastTableSummary.avgOld)} → ~${formatFps(lastTableSummary.avgNew)} FPS (${pct > 0 ? '+' : ''}${pct} %)`
           );
         } else if (lastTableSummary.singleAvgs) {
@@ -1379,7 +1342,7 @@ const ramPresets = [
         const pwr = estimateBuildPower(lastNewBuild);
         const pwrParts: string[] = [];
         if (pwr.loadWatts) pwrParts.push(`нагрузка ~${pwr.loadWatts} Вт`);
-        if (pwr.recommendedPsu) pwrParts.push(`БП от ${pwr.recommendedPsu} Вт`);
+        if (pwr.recommendedPsu) pwrParts.push(`ориентир для БП от ${pwr.recommendedPsu} Вт`);
         if (pwr.coolerLabel) pwrParts.push(`кулер CPU ${pwr.coolerLabel}`);
         if (pwrParts.length) lines.push('Питание: ' + pwrParts.join(' · '));
       }
@@ -1405,12 +1368,17 @@ const ramPresets = [
 
     form.addEventListener('input', event => {
       if (event.target === el('games-filter')) return;
+      if (event.target === sel('nres')) tableRes = sel('nres').value as Resolution;
       if (event.target === sel('ocpu') || event.target === sel('omb') || event.target === sel('ncpu') || event.target === sel('nmb')) {
         syncAllPlatforms();
       }
       compute();
     });
     form.addEventListener('change', event => {
+      if (event.target === sel('nres')) {
+        tableRes = sel('nres').value as Resolution;
+        compute();
+      }
       if (event.target === sel('ocpu') || event.target === sel('omb') || event.target === sel('ncpu') || event.target === sel('nmb')) {
         syncAllPlatforms();
         compute();
@@ -1423,6 +1391,7 @@ const ramPresets = [
       gameCat = 'all';
       visibleLimit = PAGE_STEP;
       (el('games-filter') as HTMLInputElement).value = '';
+      form.querySelectorAll('details').forEach(panel => panel.open = false);
       syncAllPlatforms();
       refreshPickers.forEach(fn => fn());
       compute();
@@ -1489,13 +1458,13 @@ const ramPresets = [
   .copy-to-new:hover { background: var(--bg-hover); }
 
   .pc-group { display: grid; gap: 8px; }
-  .group-label {
-    font-size: .74rem;
-    font-weight: 640;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-    color: var(--text-muted);
-  }
+  .advanced summary { cursor:pointer; padding:8px 0; color:var(--accent); font-size:.88rem; font-weight:550; }
+  .advanced .pc-group { margin-top:6px; }
+  .estimate-key, #save-status { color:var(--text-muted); font-size:.85rem; margin-bottom:12px; }
+  #save-status:empty { display:none; }
+  .personal-controls { display:flex; flex-wrap:wrap; gap:0 12px; border-top:1px solid var(--border); }
+  .personal-controls button { border:0; background:none; padding:10px 0 0; font:inherit; font-size:.86rem; font-weight:550; cursor:pointer; }
+  .personal-controls button:disabled { color:var(--text-muted); cursor:default; text-decoration:none; }
   .field-row {
     display: grid;
     grid-template-columns: 112px minmax(0, 1fr);
@@ -1523,7 +1492,7 @@ const ramPresets = [
   .calc-empty p { margin: 0; font-size: .92rem; color: var(--text-muted); }
   .preset-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .preset-chips span { font-size: .82rem; color: var(--text-muted); margin-right: 2px; }
-  .preset-chips button {
+  .preset-chips a {
     padding: 6px 12px;
     border-radius: 99px;
     border: 1px solid var(--border-strong);
@@ -1534,7 +1503,7 @@ const ramPresets = [
     font-weight: 540;
     cursor: pointer;
   }
-  .preset-chips button:hover { border-color: var(--accent); color: var(--accent); }
+  .preset-chips a:hover { border-color: var(--accent); color: var(--accent); }
 
   .output-wrap { margin-top: 16px; display: grid; gap: 14px; }
 
@@ -1791,6 +1760,15 @@ const ramPresets = [
   }
   @media (max-width: 540px) {
     .pc-card, .games-fps-card, .upgrade-card { padding: 14px; }
-    .field-row { grid-template-columns: 1fr; gap: 4px; }
+    .field-row { grid-template-columns: 85px minmax(0,1fr); gap: 6px; }
+    .top-btns { gap:6px; }
+    .top-btns .btn { padding-inline:9px; gap:5px; font-size:.8rem; }
+    .pc-card { gap:8px; }
+    .field-row select, .field-row :global(.choose-model) { padding-inline:6px; font-size:.86rem; min-width:0; min-height:44px; }
+    .inline-pair { gap:4px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .field-title { font-size:.81rem; }
+    .pc-head { min-height:40px; }
+    .personal-controls button { min-height:42px; }
+    @media(max-width:365px) { .field-row { grid-template-columns:1fr; gap:4px; } }
   }
 </style>

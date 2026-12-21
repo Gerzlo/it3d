@@ -95,6 +95,9 @@ for (const urlPath of sitemapPaths) {
 
 const files = readdirSync('dist', { recursive: true }).filter(path => /\.(html|js|json|xml)$/.test(path));
 const htmlTexts = [];
+assert(existsSync('dist/method/index.html') && sitemapPaths.includes('/method/'), 'Отсутствует страница /method/ или ссылка на неё в sitemap');
+assert(existsSync('dist/my/index.html') && !sitemapPaths.includes('/my/'), 'Личная страница не должна попадать в sitemap');
+assert(calcPage.includes('id="swap-builds"') && calcPage.includes('id="o-save"'), 'Нет действий для сборок');
 for (const file of files) {
   const text = readFileSync(join('dist', file), 'utf8');
   assert(!/₽|dns-shop\.ru|\bDNS\b/.test(text), 'В сборку попали цены магазина. Проверьте ' + file);

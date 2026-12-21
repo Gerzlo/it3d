@@ -1,0 +1,107 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { X } from '@lucide/astro';
+---
+<Layout title="Мой ПК и избранное" active="my" description="Сохранённая сборка, избранные комплектующие и недавние сравнения в этом браузере.">
+  <div class="personal">
+    <h1>Мой ПК</h1>
+    <div id="build">
+      <h2 id="build-label">Сохраните свою сборку</h2>
+      <p id="build-detail">В калькуляторе выберите процессор или видеокарту и нажмите «Сохранить».</p>
+      <div class="action-row">
+        <a id="open-build" href="/calculator/" class="btn btn-primary">Открыть калькулятор</a>
+        <a href="/gpu/" id="upgrade" class="btn btn-secondary" hidden>Подобрать видеокарту</a>
+        <button id="forget" hidden type="button">Удалить сборку</button>
+      </div>
+    </div>
+    <p class="storage-info" role="status">Данные хранятся только в этом браузере на этом устройстве.</p>
+    <section>
+      <h2>Избранное</h2>
+      <div id="favorites"></div>
+      <p id="no-favorites">Нажмите на значок закладки в каталоге, игре или сравнении.</p>
+    </section>
+    <section>
+      <div class="action-row">
+        <h2>Недавние сравнения</h2>
+        <button id="clear" type="button" hidden>Очистить</button>
+      </div>
+      <div id="recent"></div>
+      <p id="no-recent">Здесь появятся последние восемь сравнений.</p>
+    </section>
+    <template id="saved-row"><div class="saved-row"><a></a><button type="button"><X size={18}/></button></div></template>
+  </div>
+</Layout>
+<script>
+  import { savedPc, save, calculatorUrl, entries, mbShortLabels } from '../lib/personal';
+  import { resolutions, type Resolution } from '../lib/utils';
+  const byId = (id: string) => document.getElementById(id)!;
+  const row = byId('saved-row') as HTMLTemplateElement;
+  function refreshList(key: 'recent'|'favorites') {
+    const list = entries(key);
+    const container = byId(key);
+    container.replaceChildren();
+    byId('no-' + key).hidden = !!list.length;
+    if (key === 'recent') byId('clear').hidden = !list.length;
+    list.forEach(item => {
+      const fragment = row.content.cloneNode(true) as DocumentFragment;
+      const link = fragment.querySelector('a')!;
+      link.href = item.href;
+      link.textContent = item.label;
+      const remove = fragment.querySelector('button')!;
+      remove.setAttribute('aria-label', 'Удалить · ' + item.label);
+      remove.onclick = () => {
+        save(key, entries(key).filter(x => x.href !== item.href));
+        refreshList(key);
+      };
+      container.append(fragment);
+    });
+  }
+  async function render() {
+    refreshList('favorites');
+    refreshList('recent');
+    const pc = savedPc();
+    if (!pc) return;
+    const { cpus, gpus } = await import('../lib/hardware');
+    const cpu = cpus.find(c => c.slug === pc.cpu);
+    const gpu = gpus.find(g => g.slug === pc.gpu);
+    if (!cpu && !gpu) return;
+    byId('build-label').textContent = [cpu?.shortName, gpu?.shortName].filter(Boolean).join(' + ');
+    byId('build-detail').textContent = [
+      pc.mb && (mbShortLabels[pc.mb] || pc.mb.toUpperCase()), pc.ramc && pc.ramc.replace('-', ' ГБ '),
+      pc.psu && 'БП ' + pc.psu + ' Вт', resolutions[pc.res as Resolution], pc.hz && pc.hz + ' Гц'
+    ].filter(Boolean).join(' · ');
+    const open = byId('open-build') as HTMLAnchorElement;
+    open.href = calculatorUrl(pc);
+    open.textContent = 'Изменить или сравнить';
+    byId('upgrade').hidden = byId('forget').hidden = false;
+  }
+  byId('forget').onclick = () => {
+    if (confirm('Удалить сохранённую сборку?') && save('pc', null)) location.reload();
+  };
+  byId('clear').onclick = () => {
+    if (confirm('Очистить историю сравнений?') && save('recent', null)) refreshList('recent');
+  };
+  window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+  window.addEventListener('storage', e => { if (e.key?.startsWith('it3d.v1.')) location.reload(); });
+  render();
+</script>
+<style>
+  .personal { max-width:860px; margin:auto; }
+  #build { padding:clamp(16px,3vw,28px); border-radius:9px; border:1px solid var(--border); background:var(--bg-elevated); }
+  h2 { font-size:1.2rem; margin:0; }
+  p { color:var(--text-muted); margin:8px 0 0; }
+  .storage-info { font-size:.84rem; }
+  #build .action-row { margin-top:18px; }
+  section { margin-top:32px; }
+  .action-row,.saved-row { display:flex; gap:8px 16px; align-items:center; flex-wrap:wrap; }
+  .saved-row { flex-wrap:nowrap; border-bottom:1px solid var(--border); }
+  .saved-row a { padding-block:14px; flex:1; font-weight:540; }
+  .saved-row a:hover { color:var(--accent); }
+  button { font:inherit; font-size:.85rem; color:var(--text-muted); background:none; padding:0; border:none; cursor:pointer; min-height:44px; margin-left:auto; }
+  .saved-row button { width:44px; flex:none; }
+  button:hover { color:var(--rose); }
+  @media(max-width:600px) {
+    .action-row .btn { width:100%; }
+    #forget { margin:0; }
+  }
+</style>

@@ -2,6 +2,7 @@
 import { ChevronRight, ArrowLeft, ArrowRightLeft, Calculator } from '@lucide/astro';
 import Layout from '../layouts/Layout.astro';
 import Comparison from './Comparison.astro';
+import Favorite from './Favorite.astro';
 import ModelPicker from './ModelPicker.astro';
 import { findRivals, launch, modelYear, type Model } from '../lib/hardware';
 import { gpuGameCount } from '../lib/games';
@@ -22,9 +23,11 @@ const gameCount = kind === 'gpu' ? gpuGameCount(model.id) : 0;
     <h1 data-brand={model.brand}>{model.name}</h1>
     <div>
       <button id="pick-rivals" class="btn btn-primary"><ArrowRightLeft size={17}/> Сравнить</button>
-      <a href={'/calculator/?' + (kind === 'gpu' ? 'ngpu=' : 'ncpu=') + model.slug} class="btn btn-secondary"><Calculator size={17}/> В сборку</a>
+      <a id="build-with" href={'/calculator/?' + (kind === 'gpu' ? 'ngpu=' : 'ncpu=') + model.slug} class="btn btn-secondary"><Calculator size={17}/> В сборку</a>
+      <Favorite href={'/' + kind + '/' + model.slug + '/'} label={model.shortName}/>
     </div>
   </div>
+  <a id="my-comparison" class="personal-compare" hidden></a>
   <div class="product-layout">
     <Comparison kind={kind} left={model.id} single />
     <aside>
@@ -50,9 +53,43 @@ const gameCount = kind === 'gpu' ? gpuGameCount(model.id) : 0;
   <ModelPicker/>
 </Layout>
 <script>
+  import { savedPc, calculatorUrl } from '../lib/personal';
+  import { formatFps, resolutions, type Resolution } from '../lib/utils';
   import type { Kind } from '../lib/utils';
   const page = document.querySelector<HTMLElement>('#comparison')!;
   const kind = page.dataset.kind as Kind;
+  async function personalize() {
+    const pc = savedPc();
+    const card = document.querySelector<HTMLAnchorElement>('#my-comparison')!;
+    const build = document.querySelector<HTMLAnchorElement>('#build-with')!;
+    const slug = page.dataset.left!;
+    card.hidden = true;
+    build.href = '/calculator/?n' + kind + '=' + slug;
+    if (!pc) return;
+    build.href = calculatorUrl(pc, { kind, slug });
+    if (!pc[kind] || pc[kind] === slug) return;
+    const { cpus, gpus, commonSuite } = await import('../lib/hardware');
+    const before = (kind === 'gpu' ? gpus : cpus).find(m => m.slug === pc[kind]);
+    if (!before) return;
+    const res: Resolution = pc.res === 'qhd' || pc.res === 'uhd' ? pc.res : 'fhd';
+    card.href = '/compare/?type=' + kind + '&a=' + before.slug + '&b=' + slug + (kind === 'gpu' ? '&res=' + res : '');
+    let label = 'Сравнить с моей моделью · ' + before.shortName;
+    if ('vram' in before) {
+      const next = gpus.find(m => m.slug === slug)!;
+      const suite = commonSuite([before, next]);
+      const oldFps = suite === 2026 ? before.fps[res] : suite === 2024 ? before.previous?.[res] : null;
+      const newFps = suite === 2026 ? next.fps[res] : suite === 2024 ? next.previous?.[res] : null;
+      if (oldFps && newFps) {
+        const gain = Math.round((newFps / oldFps - 1) * 100);
+        label = 'Вместо ' + before.shortName + ' · ' + formatFps(oldFps) + ' → ' + formatFps(newFps)
+          + ' FPS (' + (gain > 0 ? '+' : '') + gain + ' %) · ' + resolutions[res] + ' Ultra, стенд ' + suite;
+      }
+    }
+    card.textContent = label + ' →';
+    card.hidden = false;
+  }
+  personalize();
+  window.addEventListener('pageshow', event => { if (event.persisted) personalize(); });
   document.getElementById('pick-rivals')!.onclick = async () => {
     const [{ openPicker }, { catalog }, { comparisonUrl }] = await Promise.all([
       import('../lib/picker'),
@@ -72,6 +109,7 @@ const gameCount = kind === 'gpu' ? gpuGameCount(model.id) : 0;
 <style>
   .product-header, .product-header div, .option { display:flex; align-items:center; gap:12px; }
   .product-header { flex-wrap:wrap; justify-content:space-between; margin-block: 18px 26px; }
+  .personal-compare { display:block; font-size:.94rem; font-weight:550; color:var(--accent); padding:12px 14px; background:var(--bg-hover); border-left:3px solid var(--accent); margin:0 0 14px; }
   h1 { margin:0; }
   .product-layout { display:grid; grid-template-columns: minmax(0,1.9fr) minmax(0,1fr); gap: 30px clamp(36px,6vw,88px); }
   h2 { font-size:1.16rem; }

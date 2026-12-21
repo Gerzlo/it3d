@@ -7,7 +7,7 @@ import { meta } from '../lib/hardware';
 interface Props {
   title: string;
   description?: string;
-  active?: 'home' | 'gpu' | 'cpu' | 'compare' | 'games' | 'calculator';
+  active?: 'home' | 'gpu' | 'cpu' | 'compare' | 'games' | 'calculator' | 'my' | 'method';
   canonical?: string;
 }
 
@@ -33,6 +33,8 @@ const nav = [
 ];
 
 const searchItems = [
+  { title: 'Мой ПК · Избранное и история', type: 'Раздел', href: '/my/' },
+  { title: 'Как мы считаем FPS', type: 'Раздел', href: '/method/' },
   ...nav.map(item => ({ title: item.label, type: 'Раздел', href: item.href })),
 ];
 ---
@@ -52,6 +54,7 @@ const searchItems = [
     <meta name="application-name" content="IT 3D" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    {active === 'my' && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonicalUrl} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -87,6 +90,7 @@ const searchItems = [
           ))}
         </nav>
         <div class="header-actions">
+          <a class="my-link" href="/my/" aria-current={active === 'my' ? 'page' : undefined}>Мой ПК</a>
           <a class="channel" href={meta.dzenUrl} target="_blank" rel="noopener noreferrer">Дзен <ArrowUpRight size={16} /></a>
           <button class="icon-btn" id="open-search" aria-label="Поиск по сайту (Ctrl+K)" title="Поиск по сайту (Ctrl+K или /)">
             <Search size={21} />
@@ -127,6 +131,7 @@ const searchItems = [
         <div class="footer-top">
           <a class="brand-link" href="/"><img src="/favicon.svg" width="26" height="28" alt="" />IT 3D</a>
           <div class="footer-actions">
+            <a class="text-link" href="/method/">Как мы считаем FPS</a>
             <button type="button" class="footer-write-btn" id="open-feedback">
               <Send size={15} /> Написать автору
             </button>

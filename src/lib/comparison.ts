@@ -32,12 +32,20 @@ export function comparisonUrl(kind: Kind, models: Model[], res?: Resolution, que
 
 function architecture(c: Cpu) {
   if (c.brand === 'AMD') {
-    const family = c.shortName.split(' ')[2][0];
-    return 'Zen ' + ({ '3': 2, '5': 3, '7': 4, '8': 4, '9': 5 } as Record<string, number>)[family];
+    const family = c.shortName.split(' ')[2]?.[0];
+    if (family === '1') return c.id === 'ryzen-5-1600-af' ? 'Zen+' : 'Zen';
+    if (family === '2') return c.igpu ? 'Zen' : 'Zen+';
+    if (family === '3') return c.igpu ? 'Zen+' : 'Zen 2';
+    if (family === '4') return 'Zen 2';
+    if (family === '5') return 'Zen 3';
+    if (family === '7' || family === '8') return 'Zen 4';
+    if (family === '9') return 'Zen 5';
+    return 'Zen';
   }
   if (c.socket === 'LGA1851') return c.id.endsWith('plus') ? 'Arrow Lake Refresh' : 'Arrow Lake';
   if (c.socket === 'LGA1200') return c.id.includes('-11') ? 'Rocket Lake' : 'Comet Lake';
-  if (c.socket === 'LGA1151-v2') return 'Coffee Lake';
+  if (c.socket === 'LGA1151-v2') return /-9\d{3}/.test(c.id) ? 'Coffee Lake Refresh' : 'Coffee Lake';
+  if (c.socket === 'LGA1151') return 'Kaby Lake';
   return c.id.includes('-12') ? 'Alder Lake' : c.id.includes('-14') ? 'Raptor Lake Refresh' : 'Raptor Lake';
 }
 

@@ -1,4 +1,5 @@
 ---
+import Favorite from './Favorite.astro';
 import GamePicker from './GamePicker.astro';
 import ModelPicker from './ModelPicker.astro';
 import Layout from '../layouts/Layout.astro';
@@ -73,6 +74,16 @@ const pageDescription = propGame
     </div>
   </div>
 
+  <div class="fps-tools">
+    <label>Минимум FPS
+      <select id="min-fps">
+        <option value="0">Любой</option>
+        {[30, 60, 120, 144].map(v => <option value={v}>{v} FPS</option>)}
+      </select>
+    </label>
+    <a class="text-link" id="source-game" href="/method/">Методика</a>
+    <Favorite label={initialGame.name} href={'/games/' + initialGame.id + '/'}/>
+  </div>
   <div id="games-root" class="by-game" data-res={initialRes} data-initial-game={initialGame.id} data-dedicated={propGame ? '1' : ''}>
     <h2>{initialGame.name} · {resolutions[initialRes]}</h2>
     {initialTest && (
@@ -137,6 +148,7 @@ const pageDescription = propGame
   </template>
 
   <script>
+    import { favorite } from '../lib/personal';
     import { enhanceSelect } from '../lib/picker';
     import { gpus, launch } from '../lib/hardware';
     import { games } from '../lib/games';
@@ -149,6 +161,8 @@ const pageDescription = propGame
     const gpuSelect = document.querySelector<HTMLSelectElement>('#gpu-select')!;
     const template = document.querySelector<HTMLTemplateElement>('#result-row')!;
     const params = new URLSearchParams(location.search);
+    const minSelect = document.querySelector<HTMLSelectElement>('#min-fps')!;
+    if (['30','60','120','144'].includes(params.get('min')!)) minSelect.value = params.get('min')!;
     const saved = params.get('res');
     let resolution: Resolution = saved === 'qhd' || saved === 'uhd' || saved === 'fhd'
       ? saved
@@ -168,6 +182,17 @@ const pageDescription = propGame
       const choices = resKeys.filter(key => byGame ? currentGame.tests[key] : games.some(g => g.results.some(r => r.gpuId === currentGpu.id && r[key] != null)));
       if (choices.length && !choices.includes(resolution)) resolution = choices[0];
       const quality = resolutions[resolution];
+      const min = Number(minSelect.value);
+      const source = document.querySelector<HTMLAnchorElement>('#source-game')!;
+      source.href = '/method/';
+      source.textContent = 'Методика';
+      const bookmark = document.querySelector<HTMLButtonElement>('.fps-tools .bookmark')!;
+      const item = byGame
+        ? {label: currentGame.name, href: '/games/' + currentGame.id + '/'}
+        : {label: currentGpu.shortName, href: '/gpu/' + currentGpu.slug + '/'};
+      bookmark.dataset.favorite = item.href;
+      bookmark.dataset.label = item.label;
+      favorite(bookmark, item);
       document.querySelectorAll<HTMLButtonElement>('#game-res button').forEach(b => {
         b.disabled = !choices.includes(b.dataset.res as Resolution);
       });
@@ -180,12 +205,13 @@ const pageDescription = propGame
       if (sync) {
         if (byGame) {
           const base = '/games/' + currentGame.id + '/';
-          const search = resolution !== 'fhd' ? '?res=' + resolution : '';
+          const search = min ? '?res=' + resolution + '&min=' + min : resolution !== 'fhd' ? '?res=' + resolution : '';
           history.replaceState(null, '', base + search);
           document.title = currentGame.name + ' (' + currentGame.year + ') — FPS видеокарт — IT 3D';
         } else {
           const url = new URL('/games/', location.origin);
           url.searchParams.set('gpu', currentGpu.id);
+          if (min) url.searchParams.set('min', String(min));
           url.searchParams.set('res', resolution);
           history.replaceState(null, '', url);
           document.title = currentGpu.shortName + ' — тесты в играх — IT 3D';
@@ -225,7 +251,7 @@ const pageDescription = propGame
         info.textContent = test.preset + ' · замер ' + currentGame.year;
         info.className = 'section-sub';
         root.append(info);
-        const results = currentGame.results.filter(r => r[resolution] != null).sort((a, b) => b[resolution]! - a[resolution]!);
+        const results = currentGame.results.filter(r => r[resolution] != null && r[resolution]! >= min).sort((a, b) => b[resolution]! - a[resolution]!);
         for (const result of results) {
           const gpu = gpus.find(model => model.id === result.gpuId);
           if (!gpu) continue;
@@ -245,6 +271,7 @@ const pageDescription = propGame
           .map(game => ({ game, test: game.results.find(r => r.gpuId === currentGpu.id) }))
           .filter((item): item is { game: typeof games[number]; test: NonNullable<typeof item.test> } =>
             Boolean(item.test && (item.test.fhd != null || item.test.qhd != null || item.test.uhd != null)))
+          .filter(item => !min || (item.test[resolution] ?? 0) >= min)
           .sort((a, b) => (b.test[resolution] ?? -1) - (a.test[resolution] ?? -1) || b.game.year - a.game.year);
 
         for (const { game, test } of gpuGames) {
@@ -262,6 +289,18 @@ const pageDescription = propGame
         }
       }
       if (!body.rows.length) {
+        if (min) {
+          const note = document.createElement('p');
+          note.textContent = 'Нет замеров от ' + min + ' FPS в ' + quality + '. ';
+          const reset = document.createElement('button');
+          reset.type = 'button';
+          reset.className = 'btn btn-secondary btn-sm';
+          reset.textContent = 'Сбросить порог';
+          reset.onclick = () => { minSelect.value = '0'; render(); };
+          note.append(reset);
+          root.append(note);
+          return;
+        }
         const link = document.createElement('a');
         link.className = 'text-link';
         link.href = '/gpu/' + currentGpu.slug + '/';
@@ -280,11 +319,12 @@ const pageDescription = propGame
         render(true);
       });
     }
+    minSelect.addEventListener('change', () => render());
     gameSelect.addEventListener('change', () => render(true));
     gpuSelect.addEventListener('change', () => render(true));
 
     // Перерисовываем при старте только если в URL есть параметры, отличающиеся от SSR-таблицы.
-    if (!byGame || queryGame || (saved && saved !== root.dataset.res)) {
+    if (Number(minSelect.value) || !byGame || queryGame || (saved && saved !== root.dataset.res)) {
       render(false);
     } else {
       gpuButton.hidden = true;
@@ -294,6 +334,15 @@ const pageDescription = propGame
 </Layout>
 
 <style>
+  .fps-tools, .fps-tools label { display:flex; align-items:center; gap:10px; }
+  .fps-tools { flex-wrap:wrap; font-size:.88rem; }
+  .fps-tools label { margin-right:auto; font-weight:530; }
+  .fps-tools select { width:auto; padding-inline:10px; min-height:42px; }
+  @media(max-width:400px) {
+    .fps-tools, .fps-tools label { gap:4px; font-size:.8rem; }
+    .fps-tools select { font-size:.88rem; padding-inline:4px; }
+    .fps-tools .text-link { font-size:.8rem; }
+  }
   #games-root :global(.section-sub a) { color:var(--accent); font-weight:520; }
   #games-root :global(.section-sub) { margin:20px 0 16px; }
   .control-bar :global(.choose-model) { flex: 1 1 230px; }

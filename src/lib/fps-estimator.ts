@@ -517,7 +517,8 @@ function applyBuildFactors(
       const p = 5;
       const combined = 1 / Math.pow(Math.pow(1 / Math.max(fps, 1), p) + Math.pow(1 / Math.max(cpuCap, 1), p), 1 / p);
       if (combined < fps * 0.92) cpuLimited = true;
-      if (combined < fps * 0.96) exact = false;
+      // Любая поправка превращает замер стенда в прогноз для сборки.
+      exact = false;
       fps = combined;
     }
   }
@@ -542,7 +543,7 @@ function applyBuildFactors(
   };
 }
 
-/** Точный расчёт FPS конкретной сборки в конкретной игре, разрешении и режиме масштабирования. */
+/** Оценка FPS конкретной сборки в конкретной игре, разрешении и режиме масштабирования. */
 export function estimateBuildGameFps(
   build: BuildSpec,
   game: Game,

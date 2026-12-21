@@ -1,0 +1,24 @@
+---
+import { Bookmark } from '@lucide/astro';
+interface Props { href: string; label: string }
+const { href, label } = Astro.props;
+---
+<button type="button" class="bookmark" data-favorite={href} data-label={label} aria-label={'В избранное · ' + label} aria-pressed="false">
+  <Bookmark size={18} />
+</button>
+<script>
+  import { favorite } from '../lib/personal';
+  function bind() {
+    document.querySelectorAll<HTMLButtonElement>('[data-favorite]').forEach(button => {
+      favorite(button, {href: button.dataset.favorite!, label: button.dataset.label!});
+    });
+  }
+  bind();
+  window.addEventListener('pageshow', event => { if (event.persisted) bind(); });
+  window.addEventListener('storage', bind);
+</script>
+<style>
+  .bookmark { display:inline-grid; place-items:center; background:none; border:none; color:var(--text-muted); width:40px; height:42px; cursor:pointer; padding:0; flex-shrink:0; }
+  .bookmark:hover, .bookmark[aria-pressed=true] { color:var(--accent); }
+  .bookmark[aria-pressed=true] :global(svg) { fill:currentColor; }
+</style>

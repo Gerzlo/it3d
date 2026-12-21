@@ -1,4 +1,5 @@
 ---
+import Favorite from './Favorite.astro';
 import { Search, RotateCcw, ArrowRight, SlidersHorizontal } from '@lucide/astro';
 import { catalog, launch, modelGroup, modelYear, formatFps, formatInt } from '../lib/hardware';
 
@@ -16,8 +17,11 @@ const sorts = gpu
 
 <div class="page-head">
   <h1>{gpu ? 'Видеокарты' : 'Процессоры'}</h1>
+  <div class="seg-group sort-switch" role="group" aria-label="Порядок моделей">
+    <button type="button" class="seg-btn" data-order-mode="gen">По поколениям</button>
+    <button type="button" class="seg-btn" data-order-mode={gpu ? 'fps' : 'multi'}>По результатам тестов</button>
+  </div>
 </div>
-
 <form id="filters" class="control-bar" data-kind={kind}>
   {gpu ? <div class="seg-group" role="group" aria-label="Разрешение">
     {Object.entries(groups).map(([key, title], index) => (
@@ -123,6 +127,7 @@ const sorts = gpu
             </td>
             <td class="pick">
               <button type="button" class="btn btn-secondary btn-sm" aria-pressed="false">+ Сравнить</button>
+              <Favorite href={'/' + kind + '/' + item.slug + '/'} label={item.shortName} />
             </td>
           </tr>
         );
@@ -143,7 +148,7 @@ const sorts = gpu
 </div>
 
 <script>
-  import { formatFps, formatInt, normalize as clean, keys, staticPairSlug, type Kind } from '../lib/utils';
+  import { formatFps, formatInt, normalize as clean, keys, type Kind } from '../lib/utils';
 
   const form = document.querySelector<HTMLFormElement>('#filters')!;
   const kind = form.dataset.kind as Kind;
@@ -188,6 +193,12 @@ const sorts = gpu
     return tr;
   }
 
+  const sortSelect = form.querySelector<HTMLSelectElement>('[name=sort]')!;
+  const modes = document.querySelectorAll<HTMLButtonElement>('[data-order-mode]');
+  modes.forEach(b => b.onclick = () => {
+    sortSelect.value = b.dataset.orderMode!;
+    filter();
+  });
   function filter() {
     const params = new URLSearchParams();
     new FormData(form).forEach((value, key) => params.set(key, String(value)));
@@ -228,6 +239,11 @@ const sorts = gpu
 
     const byGen = sort === 'gen';
     const byScore = gpu ? sort === 'fps' : ['multi', 'single', 'gaming'].includes(sort);
+    modes.forEach(b => {
+      const active = b.dataset.orderMode === 'gen' ? byGen : byScore;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
     const distinctGroups = new Set(visible.map(x => x.group)).size;
     const distinctSeries = gpu ? new Set(visible.map(series)).size : 0;
     const hasBothCpuStates = !gpu && visible.some(x => scoresFor(x)?.[metric] != null) && visible.some(x => scoresFor(x)?.[metric] == null);
@@ -275,7 +291,8 @@ const sorts = gpu
     for (const [key, value] of [...params]) {
       if (!value || ['all', '0', 'fhd', 'gen'].includes(value) && key !== 'q') params.delete(key);
     }
-    const extraCount = ['brand', 'sort', 'vram', 'suite', ...(gpu ? ['group'] : [])].filter(key => params.has(key)).length;
+    const extraCount = ['brand', 'vram', 'suite', ...(gpu ? ['group'] : [])].filter(key => params.has(key)).length
+      + Number(!byGen && sort !== (gpu ? 'fps' : 'multi'));
     document.querySelector('#filter-count')!.textContent = extraCount ? '(' + extraCount + ')' : '';
     url.search = params.toString();
     history.replaceState(null, '', url);
@@ -312,13 +329,6 @@ const sorts = gpu
 
   action.addEventListener('click', () => {
     const res = gpu ? String(new FormData(form).get('res')) : undefined;
-    if (selected.length === 2 && (!res || res === 'fhd')) {
-      const pair = staticPairSlug(kind, selected[0].slug, selected[1].slug);
-      if (pair) {
-        location.assign('/compare/' + pair + '/');
-        return;
-      }
-    }
     const params = new URLSearchParams({ type: kind });
     selected.forEach((item, i) => params.set(keys[i], item.slug));
     if (gpu && res) params.set('res', res);
@@ -350,12 +360,20 @@ const sorts = gpu
 </script>
 
 <style>
+  .page-head { display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; }
+  .page-head h1 { margin:0; }
+  .pick { white-space:nowrap; }
+  .pick > :global(button) { vertical-align:middle; }
+  @media(max-width:720px) {
+    .sort-switch { width:100%; display:grid; grid-template-columns:1fr 1.3fr; }
+    .sort-switch .seg-btn { font-size:.79rem; white-space:normal; }
+  }
   #tray-text { font-size:.86rem; display:flex; flex-wrap:wrap; gap:4px 12px; }
   .compare-tray { width:max-content; max-width:min(900px, calc(100vw - 24px)); }
   .test-note { color:var(--text-muted); font-size:.85rem; }
   .seg-btn { position: relative; text-align: center; white-space: nowrap; }
   .seg-btn input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .seg-btn:has(:checked), .pick button[aria-pressed=true] { background: var(--primary); color: white; }
+  .seg-btn:has(:checked), .pick .btn[aria-pressed=true] { background: var(--primary); color: white; }
   .seg-btn:focus-within { outline: 2px solid var(--accent); }
   .catalog-search {
     display: flex;
@@ -374,8 +392,13 @@ const sorts = gpu
   .control-bar { margin-bottom: 0; }
   .results-head { display: flex; justify-content: space-between; align-items: center; font-size: .875rem; color: var(--text-muted); margin: 6px 0; }
   .results-head button { font-family: inherit; border: 0; background: none; cursor: pointer; min-height: 44px; }
-  #toggle-extra { display: none; }
-  #extra-filters { display: contents; }
+  #toggle-extra { display:flex; }
+  #extra-filters { display:grid; flex-basis:100%; gap:10px; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); }
+  #toggle-extra[aria-expanded=false] + #extra-filters { display:none; }
+  @media(min-width:721px) {
+    #extra-filters select { min-width:0; width:100%; }
+    .control-bar > select { max-width:32%; }
+  }
   .bar-fill { display: block; }
   .bar-cell { width:20%; }
   .bar-row strong { white-space:nowrap; }
@@ -432,7 +455,6 @@ const sorts = gpu
     #toggle-extra { display: flex; padding-inline: 10px; font-size: .86rem; gap: 5px; }
     #filter-count:empty { display: none; }
     #extra-filters { display: grid; grid-column: 1/-1; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
-    #toggle-extra[aria-expanded=false] + #extra-filters { display: none; }
     select[name=sort], .control-bar[data-kind=cpu] select { grid-column: 1 / -1; }
     .control-bar select { padding: 6px; }
     .control-bar .seg-btn { font-size: .79rem; display: grid; place-items: center; }

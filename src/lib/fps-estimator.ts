@@ -2,6 +2,9 @@ import { gpus, type Cpu, type Gpu } from './hardware';
 import { games, type Game } from './games';
 import type { Resolution } from './utils';
 
+export type UpscaleMode = 'native' | 'upscaled';
+export type GameCategory = 'all' | 'new2026' | 'shooters' | 'story';
+
 export interface BuildSpec {
   gpu?: Gpu;
   cpu?: Cpu;
@@ -12,12 +15,227 @@ export interface BuildSpec {
 
 export interface FpsEstimate {
   fps: number;
-  /** true — прямой замер этой карты в этой игре/разрешении без заметного ограничения со стороны CPU/PCIe/ОЗУ */
+  /** true — прямой замер этой карты в этой игре/разрешении и этом режиме без заметного ограничения со стороны CPU/PCIe/ОЗУ */
   exact: boolean;
   /** true — процессор режет >8 % от потенциала видеокарты */
   cpuLimited: boolean;
   /** исходный FPS видеокарты до учёта CPU/PCIe/ОЗУ */
   gpuFps: number;
+}
+
+export interface BuildPowerEstimate {
+  /** Ориентировочная нагрузка ПК под играми/работой (Вт) */
+  loadWatts: number | null;
+  /** Рекомендуемая мощность БП (Вт) */
+  recommendedPsu: number | null;
+  /** Пиковое тепловыделение/потребление процессора (Вт) */
+  cpuPeakWatts: number | null;
+  /** Рекомендуемый запас рассеивания кулера CPU (Вт) */
+  coolerWatts: number | null;
+  /** Короткая рекомендация по охлаждению процессора */
+  coolerLabel: string | null;
+}
+
+type PresetMode = 'native' | 'ultraQuality' | 'quality' | 'balanced' | 'performance';
+
+const UPSCALE_FACTOR: Record<Resolution, Record<PresetMode, number>> = {
+  fhd: { native: 1.0, ultraQuality: 1.13, quality: 1.26, balanced: 1.44, performance: 1.62 },
+  qhd: { native: 1.0, ultraQuality: 1.18, quality: 1.34, balanced: 1.56, performance: 1.78 },
+  uhd: { native: 1.0, ultraQuality: 1.24, quality: 1.42, balanced: 1.68, performance: 1.94 },
+};
+
+function detectPresetMode(preset?: string): PresetMode {
+  if (!preset || /без масштабирования/i.test(preset)) return 'native';
+  if (/Performance/i.test(preset)) return 'performance';
+  if (/Balanced/i.test(preset)) return 'balanced';
+  if (/Ultra Quality|77\s*%/i.test(preset)) return 'ultraQuality';
+  if (/Quality|70\s*%\s*TSR/i.test(preset)) return 'quality';
+  return 'native';
+}
+
+export const GAME_CATEGORIES: { id: GameCategory; label: string }[] = [
+  { id: 'all', label: 'Все' },
+  { id: 'new2026', label: 'Новинки 2026' },
+  { id: 'shooters', label: 'Шутеры' },
+  { id: 'story', label: 'Сюжетные' },
+];
+
+const SHOOTER_GAME_IDS = new Set([
+  'arc-raiders',
+  'battlefield-6',
+  'battlefield-v',
+  'borderlands-3',
+  'borderlands-4',
+  'call-of-duty-black-ops-cold-war',
+  'call-of-duty-black-ops-6',
+  'call-of-duty-black-ops-7',
+  'call-of-duty-modern-warfare-2019',
+  'call-of-duty-modern-warfare-3',
+  'cod-mw4',
+  'cs2',
+  'doom-eternal',
+  'fortnite',
+  'gears-5',
+  'ghost-recon-breakpoint',
+  'immortals-of-aveum',
+  'mechwarrior-5-clans',
+  'metro-exodus',
+  'remnant-2',
+  'stalker-2',
+  'serious-sam-4',
+  'the-division-2',
+  'valorant',
+  'warhammer-40-000-space-marine-2',
+]);
+
+const STORY_GAME_IDS = new Set([
+  'a-plague-tale-innocence',
+  'alan-wake-2',
+  'assassin-s-creed-mirage',
+  'assassin-s-creed-shadows',
+  'assassin-s-creed-valhalla',
+  'avatar-frontiers-of-pandora',
+  'baldur-s-gate-3',
+  'black-myth-wukong',
+  'control',
+  'control-resonant',
+  'cyberpunk-2077',
+  'cyberpunk-2077-phantom-liberty',
+  'dead-island-2',
+  'death-stranding',
+  'death-stranding-2-on-the-beach',
+  'diablo-iv',
+  'dragon-age-the-veilguard',
+  'dragon-s-dogma-2',
+  'final-fantasy-xvi',
+  'ghost-of-tsushima',
+  'ghostrunner-2',
+  'god-of-war-ragnarok',
+  'hitman-3',
+  'hogwarts-legacy',
+  'horizon-forbidden-west',
+  'horizon-zero-dawn',
+  'jusant',
+  'kingdom-come-deliverance-2',
+  'lego-horizon-adventures',
+  'lords-of-the-fallen',
+  'mafia-definitive-edition',
+  'mafia-the-old-country',
+  'metro-exodus',
+  'outcast-a-new-beginning',
+  'phantom-blade-zero',
+  'pragmata',
+  'ratchet-clank-rift-apart',
+  'red-dead-redemption-2',
+  'resident-evil-requiem',
+  'stalker-2',
+  'senua-s-saga-hellblade-2',
+  'shadow-of-the-tomb-raider',
+  'silent-hill-2',
+  'spider-man-2',
+  'star-wars-jedi-fallen-order',
+  'star-wars-outlaws',
+  'star-wars-jedi-survivor',
+  'starfield',
+  'the-elder-scrolls-iv-oblivion-remastered',
+  'the-last-of-us-part-i',
+  'tlou-part-2',
+  'the-outer-worlds-2',
+  'the-talos-principle-2',
+  'warhammer-40-000-space-marine-2',
+  'watch-dogs-legion',
+]);
+
+export function matchesGameCategory(game: Game, category: GameCategory): boolean {
+  if (category === 'all') return true;
+  if (category === 'new2026') return game.year >= 2026;
+  if (category === 'shooters') return SHOOTER_GAME_IDS.has(game.id);
+  if (category === 'story') return STORY_GAME_IDS.has(game.id);
+  return true;
+}
+
+const PSU_STEPS = [400, 450, 500, 550, 600, 650, 700, 750, 850, 1000, 1200];
+
+function snapPsu(watts: number): number {
+  for (const step of PSU_STEPS) {
+    if (step >= watts) return step;
+  }
+  return 1200;
+}
+
+function estimateCpuThermal(cpu: Cpu): { peakWatts: number; coolerWatts: number; coolerLabel: string } {
+  const name = cpu.shortName;
+  if (cpu.brand === 'AMD') {
+    if (cpu.tdp >= 200) return { peakWatts: 250, coolerWatts: 260, coolerLabel: 'СЖО 360 мм (от 260 Вт)' };
+    if (cpu.tdp >= 170) return { peakWatts: 220, coolerWatts: 240, coolerLabel: 'СЖО от 240 Вт' };
+    if (cpu.tdp >= 120) {
+      if (/X3D/i.test(name) && cpu.cores <= 8) return { peakWatts: 125, coolerWatts: 180, coolerLabel: 'от 180 Вт' };
+      return { peakWatts: 165, coolerWatts: 200, coolerLabel: 'от 200 Вт' };
+    }
+    if (cpu.tdp >= 105) return { peakWatts: 142, coolerWatts: 180, coolerLabel: 'от 180 Вт' };
+    return { peakWatts: 88, coolerWatts: 130, coolerLabel: 'от 130 Вт' };
+  }
+
+  // Intel: у K/KS и старших не-K реальное потребление (PL2) заметно выше паспортного TDP
+  const isK = /\b\d{3,5}K(?:F|S)?\b/i.test(name);
+  const isKS = /KS\b/i.test(name);
+  const isTier9 = /\b(i9|Ultra 9)\b/i.test(name);
+  const isTier7 = /\b(i7|Ultra 7)\b/i.test(name);
+  const isTier5 = /\b(i5|Ultra 5)\b/i.test(name);
+
+  if (isKS) return { peakWatts: 270, coolerWatts: 280, coolerLabel: 'СЖО 360 мм (от 280 Вт)' };
+  if (isTier9 && (isK || cpu.tdp >= 125)) return { peakWatts: 250, coolerWatts: 260, coolerLabel: 'СЖО 360 мм (от 260 Вт)' };
+  if (isTier7 && (isK || cpu.tdp >= 125)) {
+    const olderGen = /-(10|11|12)\d{3}/i.test(name);
+    return olderGen
+      ? { peakWatts: 190, coolerWatts: 220, coolerLabel: 'от 220 Вт' }
+      : { peakWatts: 230, coolerWatts: 240, coolerLabel: 'СЖО от 240 Вт' };
+  }
+  if (isTier5 && (isK || cpu.tdp >= 125)) return { peakWatts: 175, coolerWatts: 200, coolerLabel: 'от 200 Вт' };
+  if (isTier9) return { peakWatts: 180, coolerWatts: 200, coolerLabel: 'от 200 Вт' };
+  if (isTier7 && cpu.tdp >= 95) return { peakWatts: 165, coolerWatts: 180, coolerLabel: 'от 180 Вт' };
+  if (isTier7) return { peakWatts: 155, coolerWatts: 180, coolerLabel: 'от 180 Вт' };
+  if (isTier5) return { peakWatts: 115, coolerWatts: 140, coolerLabel: 'от 140 Вт' };
+  return { peakWatts: 85, coolerWatts: 120, coolerLabel: 'от 120 Вт' };
+}
+
+/** Расчёт пиковой нагрузки ПК, рекомендуемого БП и кулера процессора. */
+export function estimateBuildPower(build: BuildSpec): BuildPowerEstimate {
+  const cpuInfo = build.cpu ? estimateCpuThermal(build.cpu) : null;
+  const gpu = build.gpu;
+
+  if (!cpuInfo && !gpu) {
+    return { loadWatts: null, recommendedPsu: null, cpuPeakWatts: null, coolerWatts: null, coolerLabel: null };
+  }
+
+  const gpuWatts = gpu ? (gpu.tdp ?? 75) : 0;
+  const cpuLoad = cpuInfo ? cpuInfo.peakWatts * (gpu ? 0.78 : 1.0) : 0;
+  const baseOverhead = 55;
+  const loadWatts = Math.round((gpuWatts + cpuLoad + baseOverhead) / 10) * 10;
+
+  let recommendedPsu: number | null = null;
+  if (gpu) {
+    const rec = gpu.recommendedPsu;
+    if (rec != null) {
+      recommendedPsu = rec;
+      // Повышаем рекомендацию на шаг, только если горячий CPU (>= 220 Вт) заметно нагружает БП сверх базового стенда
+      if (cpuInfo && cpuInfo.peakWatts >= 220 && gpuWatts >= 220) {
+        const scaled = snapPsu(loadWatts * 1.32);
+        if (rec < 1000 && scaled > rec) recommendedPsu = scaled;
+        else if (rec >= 1000 && loadWatts >= 840) recommendedPsu = 1200;
+      }
+    } else {
+      recommendedPsu = snapPsu(Math.max(400, loadWatts * 1.45));
+    }
+  }
+
+  return {
+    loadWatts,
+    recommendedPsu,
+    cpuPeakWatts: cpuInfo?.peakWatts ?? null,
+    coolerWatts: cpuInfo?.coolerWatts ?? null,
+    coolerLabel: cpuInfo?.coolerLabel ?? null,
+  };
 }
 
 const gpuById = new Map(gpus.map(g => [g.id, g]));
@@ -101,14 +319,29 @@ export function cpuGamingIndex(cpu: Cpu, ramType?: 'DDR4' | 'DDR5'): number {
   return Math.min(100, Math.max(25, Math.round(single * coeff * coreFactor * 10) / 10));
 }
 
-/** Оценка базового FPS видеокарты в конкретной игре и разрешении (до учёта CPU/PCIe/ОЗУ). */
-function gpuRawGameFps(gpu: Gpu, game: Game, res: Resolution): { fps: number; measured: boolean; standMax: number } | null {
+/** Оценка базового FPS видеокарты в конкретной игре, разрешении и режиме масштабирования (до учёта CPU/PCIe/ОЗУ). */
+function gpuRawGameFps(
+  gpu: Gpu,
+  game: Game,
+  res: Resolution,
+  upscale: UpscaleMode = 'native',
+): { fps: number; measured: boolean; standMax: number } | null {
+  const targetMode: PresetMode = upscale === 'upscaled' ? 'quality' : 'native';
+  const sourceMode = detectPresetMode(game.tests[res]?.preset);
+  const modeScale = UPSCALE_FACTOR[res][targetMode] / UPSCALE_FACTOR[res][sourceMode];
+
   const direct = game.results.find(r => r.gpuId === gpu.id)?.[res];
   const allInRes = game.results.map(r => r[res]).filter((v): v is number => v != null && v > 0);
-  const standMax = allInRes.length ? Math.max(...allInRes) : 140;
+  // Базовый потолок движка держим на нативной шкале: DLSS/FSR не поднимает лимит процессора.
+  const rawStandMax = allInRes.length ? Math.max(...allInRes) : 140;
+  const nativeStandMax = rawStandMax / UPSCALE_FACTOR[res][sourceMode];
 
   if (direct != null && direct > 0) {
-    return { fps: direct, measured: true, standMax };
+    return {
+      fps: direct * modeScale,
+      measured: sourceMode === targetMode,
+      standMax: nativeStandMax,
+    };
   }
 
   const targetStand = gpuStand2026(gpu, res);
@@ -139,28 +372,36 @@ function gpuRawGameFps(gpu: Gpu, game: Game, res: Resolution): { fps: number; me
         weightedSum += w * (ref.fps * (targetStand / ref.stand));
         weightTotal += w;
       }
-      let est = weightedSum / weightTotal;
-      // Поправка на дефицит VRAM в тяжёлых играх 2024+ (только если референсы были с большим объёмом памяти).
+      let est = weightedSum / weightTotal * modeScale;
+      // Поправка на дефицит VRAM в тяжёлых играх 2024+ (при DLSS/FSR нагрузка на видеопамять чуть ниже).
       const avgRefVram = nearest.reduce((s, r) => s + r.gpu.vram, 0) / nearest.length;
       if (game.year >= 2024 && avgRefVram >= 12) {
-        if (res === 'uhd' && gpu.vram <= 8) est *= 0.80;
-        else if (res === 'qhd' && gpu.vram <= 8) est *= 0.91;
+        if (res === 'uhd' && gpu.vram <= 8) est *= upscale === 'upscaled' ? 0.88 : 0.80;
+        else if (res === 'qhd' && gpu.vram <= 8) est *= upscale === 'upscaled' ? 0.95 : 0.91;
       } else if (game.year >= 2024 && avgRefVram >= 8 && res === 'fhd' && gpu.vram <= 6) {
-        est *= 0.88;
+        est *= upscale === 'upscaled' ? 0.93 : 0.88;
       }
-      return { fps: est, measured: false, standMax };
+      return { fps: est, measured: false, standMax: nativeStandMax };
     }
   }
 
   // Запасной путь: если именно в целевом res в этой игре нет замеров, но есть в 1440p (например, игры 2026 без 1080p).
   if (res !== 'qhd') {
-    const qhdEst = gpuRawGameFps(gpu, game, 'qhd');
+    const qhdEst = gpuRawGameFps(gpu, game, 'qhd', upscale);
     const qhdStand = gpuStand2026(gpu, 'qhd');
     if (qhdEst && qhdStand && qhdStand > 0) {
       const ratio = targetStand / qhdStand;
       // В 1080p масштабирование чуть мягче из-за движковых ограничений игры.
       const dampedRatio = res === 'fhd' ? 1 + (ratio - 1) * 0.88 : ratio;
-      return { fps: qhdEst.fps * dampedRatio, measured: false, standMax: qhdEst.standMax * dampedRatio };
+      // Учитываем разницу в эффективности DLSS/FSR между целевым разрешением и 1440p.
+      const resUpscaleAdjust = upscale === 'upscaled'
+        ? UPSCALE_FACTOR[res].quality / UPSCALE_FACTOR.qhd.quality
+        : 1.0;
+      return {
+        fps: qhdEst.fps * dampedRatio * resUpscaleAdjust,
+        measured: false,
+        standMax: qhdEst.standMax * dampedRatio,
+      };
     }
   }
 
@@ -216,10 +457,15 @@ function applyBuildFactors(
   };
 }
 
-/** Точный расчёт FPS конкретной сборки в конкретной игре и разрешении. */
-export function estimateBuildGameFps(build: BuildSpec, game: Game, res: Resolution): FpsEstimate | null {
+/** Точный расчёт FPS конкретной сборки в конкретной игре, разрешении и режиме масштабирования. */
+export function estimateBuildGameFps(
+  build: BuildSpec,
+  game: Game,
+  res: Resolution,
+  upscale: UpscaleMode = 'native',
+): FpsEstimate | null {
   if (!build.gpu) return null;
-  const raw = gpuRawGameFps(build.gpu, game, res);
+  const raw = gpuRawGameFps(build.gpu, game, res, upscale);
   if (!raw) return null;
   return applyBuildFactors(raw.fps, raw.measured, raw.standMax, build, res, game.year);
 }
@@ -233,12 +479,13 @@ export function estimateBuildAverageFps(build: BuildSpec, res: Resolution): FpsE
   return applyBuildFactors(stand, direct, 215, build, res, 2026);
 }
 
-/** Приоритетный список игр для таблицы в калькуляторе: сперва свежие хиты с лучшим покрытием замеров. */
+/** Приоритетный список игр для таблицы в калькуляторе: порядок стабилен при переключении Натив / DLSS. */
 export function rankedGamesForBuilds(
   oldBuild: BuildSpec | null,
   newBuild: BuildSpec,
   oldRes: Resolution,
   newRes: Resolution,
+  upscale: UpscaleMode = 'native',
 ): {
   game: Game;
   oldEst: FpsEstimate | null;
@@ -248,16 +495,16 @@ export function rankedGamesForBuilds(
   const rows: { game: Game; oldEst: FpsEstimate | null; newEst: FpsEstimate | null; score: number }[] = [];
 
   for (const game of games) {
-    const newEst = estimateBuildGameFps(newBuild, game, newRes);
-    const oldEst = oldBuild?.gpu ? estimateBuildGameFps(oldBuild, game, oldRes) : null;
+    const newEst = estimateBuildGameFps(newBuild, game, newRes, upscale);
+    const oldEst = oldBuild?.gpu ? estimateBuildGameFps(oldBuild, game, oldRes, upscale) : null;
     if (!newEst && !oldEst) continue;
     // Если сравниваются две сборки, оставляем игры, где есть результат у обеих.
     if (oldBuild?.gpu && newBuild.gpu && (!oldEst || !newEst)) continue;
 
-    // Рейтинг сортировки: актуальность года + наличие прямых замеров.
+    // Стабильный рейтинг сортировки: актуальность года + наличие прямых замеров карт в базе.
     let score = game.year * 10;
-    if (newEst?.exact) score += 25;
-    if (oldEst?.exact) score += 20;
+    if (newBuild.gpu && game.results.some(r => r.gpuId === newBuild.gpu!.id && r[newRes] != null)) score += 25;
+    if (oldBuild?.gpu && game.results.some(r => r.gpuId === oldBuild.gpu!.id && r[oldRes] != null)) score += 20;
     if (game.results.some(r => r[newRes] != null)) score += 12;
     rows.push({ game, oldEst, newEst, score });
   }

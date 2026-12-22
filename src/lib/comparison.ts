@@ -67,6 +67,8 @@ function gpuProcess(g: Gpu): string {
     case 'RDNA': return 'TSMC 7 нм';
     case 'Vega': return g.chip === 'VII' ? 'TSMC 7 нм' : 'GlobalFoundries 14 нм';
     case 'Polaris': return g.chip === 'RX 590' ? 'GlobalFoundries 12 нм' : 'GlobalFoundries 14 нм';
+    case 'Battlemage': return 'TSMC 5 нм (N5)';
+    case 'Alchemist': return 'TSMC 6 нм (N6)';
     default: return '—';
   }
 }
@@ -91,6 +93,9 @@ function gpuUpscaler(g: Gpu): string {
     if (g.arch === 'Ampere' || isTuringRtx(g)) return 'DLSS 3.5 (без Frame Gen)';
     return 'FSR 3 / XeSS (без DLSS)';
   }
+  if (g.brand === 'Intel') {
+    return g.arch === 'Battlemage' ? 'XeSS 2 (Frame Gen)' : 'XeSS (XMX AI)';
+  }
   if (g.arch === 'RDNA 4') return 'FSR 4 (AI + Frame Gen)';
   if (g.arch === 'RDNA 3' || g.arch === 'RDNA 2') return 'FSR 3 (Frame Gen)';
   return 'FSR 3';
@@ -105,6 +110,8 @@ function gpuRt(g: Gpu): string {
     case 'RDNA 4': return 'RT-ускорители 3-го пок.';
     case 'RDNA 3': return 'RT-ускорители 2-го пок.';
     case 'RDNA 2': return 'RT-ускорители 1-го пок.';
+    case 'Battlemage': return 'RT-блоки 2-го пок. (Xe2)';
+    case 'Alchemist': return 'RT-блоки 1-го пок. (Xe)';
     default: return 'Нет';
   }
 }
@@ -117,6 +124,8 @@ function gpuAi(g: Gpu): string {
     case 'Turing': return isTuringRtx(g) ? 'Tensor 2-го пок.' : 'Нет';
     case 'RDNA 4': return 'AI-ускорители 2-го пок. (FP8)';
     case 'RDNA 3': return 'AI-ускорители 1-го пок.';
+    case 'Battlemage': return 'XMX-ядра 2-го пок.';
+    case 'Alchemist': return 'XMX-ядра 1-го пок.';
     default: return 'Нет';
   }
 }
@@ -129,6 +138,7 @@ function gpuCodecs(g: Gpu): string {
     if (g.arch === 'Turing') return /^GTX 16[35]0\b/.test(g.chip) ? 'HEVC, H.264 (NVENC)' : 'HEVC, H.264 · NVENC 7';
     return 'HEVC, H.264 · NVENC 6';
   }
+  if (g.brand === 'Intel') return 'AV1, HEVC, H.264 · Xe Media';
   if (g.arch === 'RDNA 4') return 'AV1, HEVC, H.264 · VCN 5';
   if (g.arch === 'RDNA 3') return 'AV1, HEVC, H.264 · VCN 4';
   if (g.arch === 'RDNA 2') {
@@ -149,12 +159,14 @@ function gpuOutputs(g: Gpu): string {
     case 'RDNA 4': return 'DisplayPort 2.1a, HDMI 2.1b';
     case 'RDNA 3': return 'DisplayPort 2.1, HDMI 2.1';
     case 'RDNA 2': return 'DisplayPort 1.4a, HDMI 2.1';
+    case 'Battlemage': return 'DisplayPort 2.1, HDMI 2.1a';
+    case 'Alchemist': return 'DisplayPort 2.0, HDMI 2.1';
     default: return 'DisplayPort 1.4, HDMI 2.0b';
   }
 }
 
 function gpuDirectX(g: Gpu): string {
-  if (['Blackwell', 'Ada Lovelace', 'Ampere', 'RDNA 4', 'RDNA 3', 'RDNA 2'].includes(g.arch) || isTuringRtx(g)) {
+  if (['Blackwell', 'Ada Lovelace', 'Ampere', 'RDNA 4', 'RDNA 3', 'RDNA 2', 'Battlemage', 'Alchemist'].includes(g.arch) || isTuringRtx(g)) {
     return 'DirectX 12 Ultimate';
   }
   return g.arch === 'Polaris' ? 'DirectX 12 (12_0)' : 'DirectX 12 (12_1)';

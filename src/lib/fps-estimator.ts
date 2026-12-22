@@ -309,6 +309,7 @@ const UNMEASURED_GPU_ANCHOR: Record<string, [string, number]> = {
   'rx-470-4gb': ['rx-570-4gb', 0.94],
   'rx-460-4gb': ['rx-560-4gb', 0.89],
   'rx-460-2gb': ['rx-560-4gb', 0.80],
+  'arc-a310-4gb': ['arc-a380-6gb', 0.72],
 };
 
 function scaleFromAltRes(altSelf: number, alt: Resolution, res: Resolution): number {

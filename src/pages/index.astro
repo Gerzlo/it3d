@@ -28,8 +28,8 @@ const catalogs = [
   {
     href: '/gpu/',
     title: 'Видеокарты',
-    desc: 'Рейтинг NVIDIA и AMD по мощности, памяти и сериям',
-    shortDesc: `${gpus.length} моделей NVIDIA и AMD`,
+    desc: 'Рейтинг NVIDIA, AMD и Intel по мощности, памяти и сериям',
+    shortDesc: `${gpus.length} моделей NVIDIA, AMD и Intel`,
     meta: `${gpus.length} моделей`,
     Icon: Gpu,
   },
@@ -75,7 +75,7 @@ const gamesCard = {
   </section>
 
   <nav class="home-hub" aria-label="Разделы сайта">
-    <div class="hub-row hub-featured">
+    <div class="hub-row">
       {featured.map(({ href, title, desc, shortDesc, meta, Icon }) => (
         <a href={href} class="hub-card primary">
           <div class="hub-top">
@@ -92,7 +92,7 @@ const gamesCard = {
       ))}
     </div>
 
-    <div class="hub-row hub-catalogs">
+    <div class="hub-row">
       {catalogs.map(({ href, title, desc, shortDesc, meta, Icon }) => (
         <a href={href} class="hub-card">
           <div class="hub-top">
@@ -252,7 +252,7 @@ const gamesCard = {
     font-size: .9rem;
   }
 
-  /* Карточки на iPhone / смартфоне: 2 главных блока + 2 каталога рядом + FPS в играх */
+  /* Карточки на iPhone / смартфоне: все 5 разделов в едином аккуратном стиле */
   @media (max-width: 720px) {
     .home-hero { padding: 20px 0 22px; text-align: left; }
     .home-hero-inner { align-items: stretch; }
@@ -260,9 +260,11 @@ const gamesCard = {
     .home-hero h1 { font-size: clamp(1.38rem, 6vw, 1.72rem); margin-bottom: 6px; }
     .hero-sub { font-size: .88rem; line-height: 1.4; text-wrap: balance; }
     .home-hub { margin-top: 16px; gap: 10px; }
-    .hub-featured { grid-template-columns: 1fr; gap: 10px; }
-    .hub-catalogs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .hub-row { grid-template-columns: 1fr; gap: 10px; }
     .hub-card, .hub-wide {
+      flex-direction: row;
+      align-items: center;
+      gap: 13px;
       padding: 16px 14px;
       border-radius: 13px;
       border: 1px solid var(--border);
@@ -273,26 +275,9 @@ const gamesCard = {
       background: var(--bg-elevated);
       border-color: var(--border-strong);
     }
-    .hub-featured .hub-card, .hub-wide {
-      flex-direction: row;
-      align-items: center;
-      gap: 13px;
-    }
-    .hub-catalogs .hub-card {
-      position: relative;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 12px;
-      padding: 15px 14px;
-    }
-    .hub-catalogs .hub-go {
-      position: absolute;
-      top: 16px;
-      right: 12px;
-    }
     .hub-card:hover { transform: none; }
     .hub-meta, .desc-full, .go-label { display: none; }
-    .desc-short { display: block; font-size: .83rem; line-height: 1.35; }
+    .desc-short { display: block; font-size: .84rem; line-height: 1.35; }
     .hub-icon { width: 42px; height: 42px; border-radius: 10px; }
     .hub-body { gap: 3px; }
     .hub-card h2 { margin: 0; font-size: 1.05rem; line-height: 1.24; }

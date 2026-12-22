@@ -64,7 +64,9 @@
     "r1": "https://en.wikipedia.org/wiki/Zen_(first_generation_microarchitecture)",
     "r2": "https://en.wikipedia.org/wiki/Zen%2B",
     "r4": "https://en.wikipedia.org/wiki/Zen_2",
-    "i7": "https://en.wikipedia.org/wiki/Kaby_Lake"
+    "i7": "https://en.wikipedia.org/wiki/Kaby_Lake",
+    "arcB": "https://www.intel.com/content/www/us/en/newsroom/news/intel-arc-b-series-graphics-launch.html",
+    "arcA": "https://en.wikipedia.org/wiki/Intel_Arc"
   },
   "prices": {
     "rtx-5080-16gb": {
@@ -1676,6 +1678,46 @@
       "usd": 182,
       "year": 2017,
       "source": "i7"
+    },
+    "arc-b580-12gb": {
+      "usd": 249,
+      "year": 2024,
+      "source": "arcB"
+    },
+    "arc-b570-10gb": {
+      "usd": 219,
+      "year": 2025,
+      "source": "arcB"
+    },
+    "arc-a770-16gb": {
+      "usd": 349,
+      "year": 2022,
+      "source": "arcA"
+    },
+    "arc-a770-8gb": {
+      "usd": 329,
+      "year": 2022,
+      "source": "arcA"
+    },
+    "arc-a750-8gb": {
+      "usd": 289,
+      "year": 2022,
+      "source": "arcA"
+    },
+    "arc-a580-8gb": {
+      "usd": 179,
+      "year": 2023,
+      "source": "arcA"
+    },
+    "arc-a380-6gb": {
+      "usd": 139,
+      "year": 2022,
+      "source": "arcA"
+    },
+    "arc-a310-4gb": {
+      "usd": 99,
+      "year": 2022,
+      "source": "arcA"
     }
   }
 }

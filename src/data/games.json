@@ -256,6 +256,12 @@
         "fhd": 49.7,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 63.3,
+        "qhd": 37.5,
+        "uhd": null
       }
     ]
   },
@@ -385,6 +391,12 @@
         "gpuId": "rtx-3060-12gb",
         "fhd": 42.7,
         "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 41.4,
+        "qhd": 33.7,
         "uhd": null
       }
     ]
@@ -646,6 +658,12 @@
         "fhd": 87.3,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 98.1,
+        "qhd": 68.4,
+        "uhd": null
       }
     ]
   },
@@ -782,6 +800,18 @@
         "fhd": 68.3,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 68.8,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 63.9,
+        "qhd": null,
+        "uhd": null
       }
     ]
   },
@@ -911,6 +941,12 @@
         "gpuId": "rtx-3060-12gb",
         "fhd": 43,
         "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 55.3,
+        "qhd": 33.1,
         "uhd": null
       }
     ]
@@ -1190,6 +1226,18 @@
         "fhd": 32.5,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 43,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 40.1,
+        "qhd": null,
+        "uhd": null
       }
     ]
   },
@@ -1326,6 +1374,18 @@
         "fhd": 66,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 76.5,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 71.9,
+        "qhd": null,
+        "uhd": null
       }
     ]
   },
@@ -1455,6 +1515,12 @@
         "gpuId": "rtx-3060-12gb",
         "fhd": 54.8,
         "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 76.4,
+        "qhd": 43.4,
         "uhd": null
       }
     ]
@@ -1764,6 +1830,18 @@
         "fhd": null,
         "qhd": 27.2,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 21.3,
+        "qhd": 18.6,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 19.7,
+        "qhd": 19.1,
+        "uhd": null
       }
     ]
   },
@@ -2035,6 +2113,12 @@
         "gpuId": "rtx-3060-12gb",
         "fhd": 54.8,
         "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 63.9,
+        "qhd": 38,
         "uhd": null
       }
     ]
@@ -2356,6 +2440,18 @@
         "fhd": null,
         "qhd": 64.8,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 82.5,
+        "qhd": 41.5,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 55.6,
+        "qhd": 32.8,
+        "uhd": null
       }
     ]
   },
@@ -2485,6 +2581,12 @@
         "gpuId": "rtx-3060-12gb",
         "fhd": 77.4,
         "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 88.1,
+        "qhd": 63.9,
         "uhd": null
       }
     ]
@@ -2752,6 +2854,18 @@
         "fhd": 61,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 59.5,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 55.6,
+        "qhd": null,
+        "uhd": null
       }
     ]
   },
@@ -2883,6 +2997,12 @@
         "gpuId": "rx-7600-8gb",
         "fhd": null,
         "qhd": 50.9,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": null,
+        "qhd": 46.6,
         "uhd": null
       }
     ]
@@ -3018,6 +3138,18 @@
       {
         "gpuId": "rtx-3060-12gb",
         "fhd": 20.1,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 29.3,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 27.6,
         "qhd": null,
         "uhd": null
       }
@@ -3294,6 +3426,12 @@
         "fhd": null,
         "qhd": 41.7,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": null,
+        "qhd": 47.1,
+        "uhd": null
       }
     ]
   },
@@ -3466,6 +3604,24 @@
         "fhd": 64.6,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 121.9,
+        "qhd": 86.5,
+        "uhd": 60.1
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 113.2,
+        "qhd": 80.1,
+        "uhd": 51
+      },
+      {
+        "gpuId": "arc-a380-6gb",
+        "fhd": 41.9,
+        "qhd": null,
+        "uhd": null
       }
     ]
   },
@@ -3595,6 +3751,12 @@
         "gpuId": "rtx-3060-12gb",
         "fhd": 67.2,
         "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 93.6,
+        "qhd": 66,
         "uhd": null
       }
     ]
@@ -3732,6 +3894,18 @@
         "fhd": 40.5,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 62.8,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 57.8,
+        "qhd": null,
+        "uhd": null
       }
     ]
   },
@@ -3866,6 +4040,18 @@
       {
         "gpuId": "rx-5700-xt-8gb",
         "fhd": 92.7,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 100.2,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 91.2,
         "qhd": null,
         "uhd": null
       }
@@ -4140,6 +4326,12 @@
         "fhd": 44.6,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 62.3,
+        "qhd": 54.1,
+        "uhd": null
       }
     ]
   },
@@ -4274,6 +4466,18 @@
       {
         "gpuId": "rx-5700-xt-8gb",
         "fhd": 102.2,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 120.9,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 114.5,
         "qhd": null,
         "uhd": null
       }
@@ -4738,6 +4942,18 @@
         "fhd": null,
         "qhd": 48.5,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 42.8,
+        "qhd": 17.5,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 39.1,
+        "qhd": 31.6,
+        "uhd": null
       }
     ]
   },
@@ -4915,6 +5131,18 @@
         "gpuId": "rx-6800-xt-16gb",
         "fhd": null,
         "qhd": 49.9,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 43.4,
+        "qhd": 34.2,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 39,
+        "qhd": 30.9,
         "uhd": null
       }
     ]
@@ -5094,6 +5322,18 @@
         "fhd": null,
         "qhd": 60.8,
         "uhd": 32
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 57.3,
+        "qhd": 37.6,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 49.1,
+        "qhd": 31.5,
+        "uhd": null
       }
     ]
   },
@@ -5502,6 +5742,18 @@
         "fhd": 119.6,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 136.2,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 115.4,
+        "qhd": null,
+        "uhd": null
       }
     ]
   },
@@ -5680,6 +5932,18 @@
         "fhd": null,
         "qhd": 164,
         "uhd": 89.8
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 150.5,
+        "qhd": 114.4,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 120.7,
+        "qhd": 91.3,
+        "uhd": null
       }
     ]
   },
@@ -5809,6 +6073,12 @@
         "gpuId": "rtx-3060-12gb",
         "fhd": 82.3,
         "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 117.4,
+        "qhd": 93.1,
         "uhd": null
       }
     ]
@@ -5988,6 +6258,18 @@
         "fhd": null,
         "qhd": 50,
         "uhd": 34.8
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 35.9,
+        "qhd": 31.2,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 30.2,
+        "qhd": 22.8,
+        "uhd": null
       }
     ]
   },
@@ -6256,6 +6538,12 @@
         "fhd": null,
         "qhd": 47.1,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": null,
+        "qhd": 68.8,
+        "uhd": null
       }
     ]
   },
@@ -6390,6 +6678,18 @@
       {
         "gpuId": "rx-5700-xt-8gb",
         "fhd": 57.7,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 70,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 49.4,
         "qhd": null,
         "uhd": null
       }
@@ -6569,6 +6869,18 @@
         "gpuId": "rx-6800-xt-16gb",
         "fhd": null,
         "qhd": 34.7,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 47.8,
+        "qhd": 27.5,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 43,
+        "qhd": 24,
         "uhd": null
       }
     ]
@@ -6890,6 +7202,18 @@
         "fhd": null,
         "qhd": 55.5,
         "uhd": 36.1
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 77.5,
+        "qhd": 50.8,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 63.5,
+        "qhd": 42.1,
+        "uhd": null
       }
     ]
   },
@@ -7156,6 +7480,18 @@
         "fhd": 82,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 90.9,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 86.3,
+        "qhd": null,
+        "uhd": null
       }
     ]
   },
@@ -7333,6 +7669,18 @@
         "gpuId": "rx-6800-xt-16gb",
         "fhd": null,
         "qhd": 65.4,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 65.7,
+        "qhd": 41.1,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 59.9,
+        "qhd": 38.8,
         "uhd": null
       }
     ]
@@ -7736,6 +8084,12 @@
         "fhd": 55.3,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 72.6,
+        "qhd": 51.1,
+        "uhd": null
       }
     ]
   },
@@ -7914,6 +8268,18 @@
         "fhd": null,
         "qhd": 68.6,
         "uhd": 40.6
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 71.9,
+        "qhd": 48.3,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 54.9,
+        "qhd": 40.4,
+        "uhd": null
       }
     ]
   },
@@ -8192,6 +8558,18 @@
         "fhd": 34.4,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 33.1,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 32,
+        "qhd": null,
+        "uhd": null
       }
     ]
   },
@@ -8326,6 +8704,18 @@
       {
         "gpuId": "rtx-3060-12gb",
         "fhd": 33.9,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 74.5,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 67.2,
         "qhd": null,
         "uhd": null
       }
@@ -8464,6 +8854,18 @@
         "fhd": 33.6,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 37.4,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 34.5,
+        "qhd": null,
+        "uhd": null
       }
     ]
   },
@@ -8593,6 +8995,12 @@
         "gpuId": "rtx-3060-12gb",
         "fhd": 46,
         "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 60.8,
+        "qhd": 38.9,
         "uhd": null
       }
     ]
@@ -8908,6 +9316,18 @@
         "fhd": null,
         "qhd": 55.1,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 48.3,
+        "qhd": 34.8,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 41.4,
+        "qhd": 30.6,
+        "uhd": null
       }
     ]
   },
@@ -9042,6 +9462,18 @@
       {
         "gpuId": "rx-5700-xt-8gb",
         "fhd": 42.1,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 44,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 42.2,
         "qhd": null,
         "uhd": null
       }
@@ -9316,6 +9748,12 @@
         "fhd": 51.6,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 45.5,
+        "qhd": 20.7,
+        "uhd": null
       }
     ]
   },
@@ -9493,6 +9931,18 @@
         "gpuId": "rx-6800-xt-16gb",
         "fhd": null,
         "qhd": 41.4,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 37.5,
+        "qhd": 26.2,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 30.1,
+        "qhd": 22.1,
         "uhd": null
       }
     ]
@@ -9802,6 +10252,18 @@
         "fhd": null,
         "qhd": 73.2,
         "uhd": 42.5
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 71.7,
+        "qhd": 55.6,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 63.2,
+        "qhd": 49.7,
+        "uhd": null
       }
     ]
   },
@@ -10194,6 +10656,12 @@
         "fhd": 66.7,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 52.1,
+        "qhd": 48,
+        "uhd": null
       }
     ]
   },
@@ -10328,6 +10796,18 @@
       {
         "gpuId": "rx-6650-xt-8gb",
         "fhd": 44.6,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 57.4,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 47.6,
         "qhd": null,
         "uhd": null
       }
@@ -10608,6 +11088,18 @@
         "fhd": 45.1,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 47.9,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 45.4,
+        "qhd": null,
+        "uhd": null
       }
     ]
   },
@@ -10737,6 +11229,12 @@
         "gpuId": "rtx-3060-12gb",
         "fhd": 76.4,
         "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 86.3,
+        "qhd": 65.9,
         "uhd": null
       }
     ]
@@ -10916,6 +11414,18 @@
         "fhd": null,
         "qhd": 50.1,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 63.4,
+        "qhd": 37.9,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 49,
+        "qhd": 31.1,
+        "uhd": null
       }
     ]
   },
@@ -11093,6 +11603,18 @@
         "gpuId": "rx-6800-xt-16gb",
         "fhd": null,
         "qhd": 54.9,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 67.8,
+        "qhd": 40.2,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 53.9,
+        "qhd": 34.4,
         "uhd": null
       }
     ]
@@ -11272,6 +11794,18 @@
         "fhd": null,
         "qhd": 61.2,
         "uhd": 38.6
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 49.4,
+        "qhd": 40,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 42.9,
+        "qhd": 35.3,
+        "uhd": null
       }
     ]
   },
@@ -11722,6 +12256,18 @@
         "fhd": null,
         "qhd": 73.5,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 62.8,
+        "qhd": 46.2,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 54.1,
+        "qhd": 41.6,
+        "uhd": null
       }
     ]
   },
@@ -11893,6 +12439,18 @@
         "gpuId": "rx-6800-xt-16gb",
         "fhd": null,
         "qhd": 56.4,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 60.2,
+        "qhd": 41.3,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 27.4,
+        "qhd": 22.6,
         "uhd": null
       }
     ]
@@ -12154,6 +12712,12 @@
         "fhd": 45.4,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 60.1,
+        "qhd": 32.1,
+        "uhd": null
       }
     ]
   },
@@ -12288,6 +12852,18 @@
       {
         "gpuId": "rtx-3060-12gb",
         "fhd": 46.2,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 53.5,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 49.4,
         "qhd": null,
         "uhd": null
       }
@@ -12568,6 +13144,18 @@
         "fhd": 33.1,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 31.3,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 17.6,
+        "qhd": null,
+        "uhd": null
       }
     ]
   },
@@ -12828,6 +13416,12 @@
         "fhd": 53.2,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 61.5,
+        "qhd": 25.1,
+        "uhd": null
       }
     ]
   },
@@ -12964,6 +13558,18 @@
         "fhd": 37.7,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 37.6,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 32.3,
+        "qhd": null,
+        "uhd": null
       }
     ]
   },
@@ -13094,6 +13700,12 @@
         "fhd": 47.2,
         "qhd": null,
         "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 76.3,
+        "qhd": 35,
+        "uhd": null
       }
     ]
   },
@@ -13223,6 +13835,12 @@
         "gpuId": "rtx-3060-12gb",
         "fhd": 52.3,
         "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 61.8,
+        "qhd": 32.9,
         "uhd": null
       }
     ]
@@ -13358,6 +13976,18 @@
       {
         "gpuId": "rx-5700-xt-8gb",
         "fhd": 39.2,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a770-16gb",
+        "fhd": 36.2,
+        "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-a750-8gb",
+        "fhd": 32.8,
         "qhd": null,
         "uhd": null
       }
@@ -13625,6 +14255,12 @@
         "gpuId": "rtx-3060-12gb",
         "fhd": 61.3,
         "qhd": null,
+        "uhd": null
+      },
+      {
+        "gpuId": "arc-b580-12gb",
+        "fhd": 85.8,
+        "qhd": 36.5,
         "uhd": null
       }
     ]

@@ -81,7 +81,7 @@ export function openPicker({
       const labels = [...new Set(items.filter(m => m.brand === filter).map(groupKey))];
       nodes.push(...labels.map(s => new Option(s, s)));
     } else {
-      const brandList = kind === 'gpu' ? ['NVIDIA', 'AMD'] : ['AMD', 'Intel'];
+      const brandList = kind === 'gpu' ? ['NVIDIA', 'AMD', 'Intel'] : ['AMD', 'Intel'];
       for (const b of brandList) {
         const labels = [...new Set(items.filter(m => m.brand === b).map(groupKey))];
         if (!labels.length) continue;
@@ -190,7 +190,7 @@ export function openPicker({
     filters.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.value === filter)));
   }
 
-  const brands = kind === 'gpu' ? ['', 'NVIDIA', 'AMD'] : ['', 'AMD', 'Intel'];
+  const brands = kind === 'gpu' ? ['', 'NVIDIA', 'AMD', 'Intel'] : ['', 'AMD', 'Intel'];
   filters.replaceChildren(...brands.map(brand => {
     const button = document.createElement('button');
     button.value = brand;

@@ -74,8 +74,10 @@ assert(
   gpuRating.indexOf('RTX 4090') > gpuRating.indexOf('RTX 5090') &&
   gpuRating.indexOf('RTX 5080') > gpuRating.indexOf('RTX 4090') &&
   /<optgroup\b[^>]*label="NVIDIA"/.test(gpuRating) &&
-  /<optgroup\b[^>]*label="AMD"/.test(gpuRating),
-  'Видеокарты по умолчанию должны идти по мощности (FPS), а список серий — по производителям'
+  /<optgroup\b[^>]*label="AMD"/.test(gpuRating) &&
+  /<optgroup\b[^>]*label="Intel"/.test(gpuRating) &&
+  gpuRating.includes('Arc B580'),
+  'Видеокарты по умолчанию должны идти по мощности (FPS), а список серий — по производителям (NVIDIA, AMD, Intel)'
 );
 
 const cpuRating = readFileSync('dist/cpu/index.html', 'utf8');

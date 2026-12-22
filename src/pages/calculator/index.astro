@@ -1097,6 +1097,19 @@ const examples = [
       if (newGpu?.connector === '16-pin') {
         buildIssues.push({ icon: '!', tone: 'warn', title: 'Разъём 16-pin (12V-2×6) — проверьте кабель ATX 3.0/3.1 на БП или переходник' });
       }
+      if (newGpu?.brand === 'Intel') {
+        const noRebar = newCpu && (
+          ['LGA1151', 'LGA1151-v2'].includes(newCpu.socket)
+          || (newCpu.socket === 'AM4' && /Ryzen\s+\d\s+[12]\d{3}/i.test(newCpu.shortName))
+        );
+        buildIssues.push({
+          icon: '!',
+          tone: 'warn',
+          title: noRebar
+            ? 'Intel Arc требует Resizable BAR в BIOS — на старых платформах без него FPS заметно ниже'
+            : 'Для видеокарт Intel Arc обязательно включите Resizable BAR в BIOS материнской платы',
+        });
+      }
 
       // Режим «Одна сборка»: показываем только если есть реальные предупреждения (иначе чистая таблица)
       const singleNotes = el('single-notes');

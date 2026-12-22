@@ -29,7 +29,7 @@ export interface Gpu {
   slug: string;
   name: string;
   shortName: string;
-  brand: 'NVIDIA' | 'AMD';
+  brand: 'NVIDIA' | 'AMD' | 'Intel';
   arch: string;
   year: number;
   vram: number;
@@ -108,7 +108,7 @@ export function gpuGeneration(g: Gpu): { label: string; rank: number; subRank: n
     else if (/^RTX 20/.test(chip) || chip === 'Titan RTX') { label = 'RTX 2000'; rank = 260; }
     else if (/^GTX 16/.test(chip)) { label = 'GTX 1600'; rank = 250; }
     else if (/^GTX 10/.test(chip) || chip.startsWith('Titan X')) { label = 'GTX 1000'; rank = 240; }
-  } else {
+  } else if (g.brand === 'AMD') {
     if (/^RX 90/.test(chip)) { label = 'RX 9000'; rank = 190; }
     else if (/^RX 7/.test(chip)) { label = 'RX 7000'; rank = 180; }
     else if (/^RX 6/.test(chip)) { label = 'RX 6000'; rank = 170; }
@@ -116,6 +116,9 @@ export function gpuGeneration(g: Gpu): { label: string; rank: number; subRank: n
     else if (g.arch === 'Vega') { label = 'Radeon Vega'; rank = 150; }
     else if (/^RX 5\d{2}\b/.test(chip)) { label = 'RX 500'; rank = 140; }
     else if (/^RX 4\d{2}\b/.test(chip)) { label = 'RX 400'; rank = 130; }
+  } else {
+    if (/^Arc B/i.test(chip)) { label = 'Arc B-серия'; rank = 90; }
+    else if (/^Arc A/i.test(chip)) { label = 'Arc A-серия'; rank = 80; }
   }
 
   let modelNum = 0;
@@ -126,7 +129,7 @@ export function gpuGeneration(g: Gpu): { label: string; rank: number; subRank: n
   else if (chip === 'RX Vega 64') modelNum = 640;
   else if (chip === 'RX Vega 56') modelNum = 560;
   else {
-    const m = chip.match(/\b(\d{3,4})\b/);
+    const m = chip.match(/(?:^|\D)(\d{3,4})\b/);
     modelNum = m ? Number(m[1]) : 0;
   }
 

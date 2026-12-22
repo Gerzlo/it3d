@@ -19,7 +19,7 @@ const items = [...genItems].sort((a, b) => {
   return (cb.gbMulti ?? -1) - (ca.gbMulti ?? -1) || genOrderMap.get(a.id)! - genOrderMap.get(b.id)!;
 });
 const groups = { fhd: '1080p', qhd: '1440p', uhd: '4K' };
-const brands = gpu ? ['NVIDIA', 'AMD'] : ['AMD', 'Intel'];
+const brands = gpu ? ['NVIDIA', 'AMD', 'Intel'] : ['AMD', 'Intel'];
 const seriesByBrand = brands.map(brand => ({
   brand,
   labels: [...new Set(genItems.filter(item => item.brand === brand).map(item => modelGroup(item).label))],

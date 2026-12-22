@@ -664,6 +664,7 @@ strong, b { font-weight: 620; }
   table.data-table { font-size: .82rem; table-layout: fixed; }
   .grid-2 { grid-template-columns: 1fr; }
   main { padding: 20px 0 56px; }
+  main.homepage { padding-bottom: 22px; }
   .card { padding: 16px; }
   .card .table-wrap { margin-inline: -8px; }
   .card .data-table th { letter-spacing: 0; font-size: .71rem; }

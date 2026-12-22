@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import HardwareDrawing from '../components/HardwareDrawing.astro';
 import { gpus, cpus } from '../lib/hardware';
 import { games } from '../lib/games';
-import { ArrowRightLeft, Calculator, Gpu, Cpu, Gamepad2, Search, ChevronRight } from '@lucide/astro';
+import { ArrowRightLeft, Calculator, Gpu, Cpu, Gamepad2, ChevronRight } from '@lucide/astro';
 
 const featured = [
   {
@@ -71,11 +71,6 @@ const gamesCard = {
     <div class="home-hero-inner">
       <h1>Подбор и сравнение железа</h1>
       <p class="hero-sub">Тесты видеокарт и процессоров, апгрейд ПК и реальный FPS</p>
-      <button type="button" class="home-search-btn" id="home-search">
-        <Search size={19} />
-        <span>Найти видеокарту, процессор или игру…</span>
-        <kbd>/</kbd>
-      </button>
     </div>
   </section>
 
@@ -127,12 +122,6 @@ const gamesCard = {
       <span class="hub-go"><span class="go-label">Перейти</span> <ChevronRight size={18} /></span>
     </a>
   </nav>
-
-  <script>
-    document.getElementById('home-search')?.addEventListener('click', () => {
-      window.dispatchEvent(new Event('it3d-open-search'));
-    });
-  </script>
 </Layout>
 
 <style>
@@ -140,7 +129,7 @@ const gamesCard = {
     position: relative;
     color: #fff;
     isolation: isolate;
-    padding: clamp(28px, 4.4vw, 50px) 0 clamp(30px, 4.4vw, 52px);
+    padding: clamp(24px, 3.6vw, 40px) 0 clamp(26px, 3.8vw, 42px);
     text-align: center;
   }
   .home-hero::before {
@@ -177,45 +166,10 @@ const gamesCard = {
     letter-spacing: -.035em;
   }
   .hero-sub {
-    margin: 0 0 22px;
+    margin: 0;
     color: #c7d9e6;
     font-size: clamp(.94rem, 1.4vw, 1.04rem);
     max-width: 64ch;
-  }
-  .home-search-btn {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: min(100%, 480px);
-    min-height: 48px;
-    padding: 0 14px 0 16px;
-    border-radius: 10px;
-    border: 1px solid #ffffff30;
-    background: #ffffff14;
-    color: #e6f2fa;
-    font: inherit;
-    font-size: .95rem;
-    cursor: pointer;
-    text-align: left;
-    transition: background .15s, border-color .15s;
-  }
-  .home-search-btn:hover {
-    background: #ffffff22;
-    border-color: var(--sky);
-  }
-  .home-search-btn span {
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .home-search-btn kbd {
-    font-family: inherit;
-    font-size: .78rem;
-    padding: 2px 7px;
-    border-radius: 5px;
-    border: 1px solid #ffffff33;
-    color: #c0d5e4;
   }
 
   .home-hub {
@@ -300,11 +254,11 @@ const gamesCard = {
 
   /* Компактный список на iPhone / смартфоне — все 5 разделов видны сразу на одном экране */
   @media (max-width: 720px) {
-    .home-hero { padding: 22px 0; text-align: left; }
+    .home-hero { padding: 18px 0; text-align: left; }
     .home-hero-inner { align-items: stretch; }
-    .home-blueprint, .hero-sub, .home-search-btn kbd { display: none; }
-    .home-hero h1 { font-size: clamp(1.38rem, 6.2vw, 1.75rem); margin-bottom: 14px; }
-    .home-search-btn { width: 100%; min-height: 46px; font-size: .9rem; background: #fff; color: #284555; border: 0; }
+    .home-blueprint { display: none; }
+    .home-hero h1 { font-size: clamp(1.36rem, 6vw, 1.7rem); margin-bottom: 6px; }
+    .hero-sub { font-size: .86rem; line-height: 1.38; }
     .home-hub { margin-top: 8px; gap: 0; }
     .hub-row { grid-template-columns: 1fr; gap: 0; }
     .hub-card, .hub-card.primary, .hub-wide {

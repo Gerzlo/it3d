@@ -149,8 +149,13 @@ const quickCpu = popularCpuPairs.slice(0, 5).map(([a, b]) => {
   function sections() {
     const targets = new Map<string, HTMLElement>([['Характеристики', table]]);
     body.querySelectorAll<HTMLElement>('.matrix-title h2').forEach(title => {
-      const label = title.textContent!.replace('Средний FPS', 'FPS').replace('FPS в играх', 'Игры')
-        .replace('Производительность', 'Тесты').replace('Игры и рабочие задачи', 'Игры и работа');
+      const label = title.textContent!
+        .replace('Технические детали', 'Для опытных')
+        .replace('Средний FPS', 'FPS')
+        .replace('FPS в играх', 'Игры')
+        .replace('Программы и рабочие задачи', 'Программы')
+        .replace('Производительность', 'Тесты')
+        .replace('Игры и рабочие задачи', 'Игры и работа');
       if (!targets.has(label)) targets.set(label, title.closest('td')!);
     });
     jumpBar.hidden = targets.size < 2 || table.hidden;

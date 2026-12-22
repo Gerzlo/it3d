@@ -14,6 +14,16 @@ export {
   type Resolution, type Scores, type Kind,
 };
 
+export interface GpuProBench {
+  davinciStudio?: number;
+  davinciEncode?: number;
+  davinciAi?: number;
+  topazVideo?: number;
+  sd15?: number;
+  sdxl?: number;
+  on1Resize?: number;
+}
+
 export interface Gpu {
   id: string;
   slug: string;
@@ -40,6 +50,7 @@ export interface Gpu {
   previous: (Scores & { medium: number | null }) | null;
   av1Encode: boolean;
   blenderScore: number | null;
+  pro?: GpuProBench;
   fps: Scores;
   dzenArticle?: string | null;
 }

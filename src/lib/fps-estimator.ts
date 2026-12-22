@@ -598,3 +598,112 @@ export function rankedGamesForBuilds(
   rows.sort((a, b) => b.score - a.score || b.game.results.length - a.game.results.length || a.game.name.localeCompare(b.game.name));
   return rows;
 }
+
+/** Пиковое энергопотребление процессора под нагрузкой (PPT / PL2), Вт. */
+export function estimateCpuPeakWatts(cpu: Cpu): number {
+  return estimateCpuThermal(cpu).peakWatts;
+}
+
+/**
+ * Оценка FPS видеокарты в конкретной игре и разрешении для таблицы сравнения:
+ * сохраняет точные стендовые замеры без пересчёта пресета, а при их отсутствии
+ * рассчитывает ориентировочный FPS по ближайшим замерам и соотношению разрешений стенда.
+ */
+export function compareGpuGameFps(
+  gpu: Gpu,
+  game: Game,
+  res: Resolution,
+): { fps: number; exact: boolean } | null {
+  const direct = game.results.find(r => r.gpuId === gpu.id)?.[res];
+  if (direct != null && direct > 0) {
+    return { fps: direct, exact: true };
+  }
+
+  const targetStand = gpuStand2026(gpu, res);
+  if (targetStand == null || targetStand <= 0) return null;
+
+  // 1. Если эта же карта замерялась в этой же игре в другом разрешении — масштабируем от её собственного замера,
+  // учитывая реальную поправку пресета/масштабирования этой игры по картам, у которых есть оба разрешения.
+  const ownRow = game.results.find(r => r.gpuId === gpu.id);
+  const altOrder: Resolution[] = res === 'fhd' ? ['qhd', 'uhd'] : res === 'uhd' ? ['qhd', 'fhd'] : ['uhd', 'fhd'];
+  if (ownRow) {
+    for (const alt of altOrder) {
+      const ownAlt = ownRow[alt];
+      const altStand = gpuStand2026(gpu, alt);
+      if (ownAlt != null && ownAlt > 0 && altStand != null && altStand > 0) {
+        const standRatio = targetStand / altStand;
+        const baseRatio = res === 'fhd' && alt === 'qhd' ? 1 + (standRatio - 1) * 0.88 : standRatio;
+        let presetAdj = 1.0;
+        const bridges = game.results
+          .filter(r => r[res] != null && r[res]! > 0 && r[alt] != null && r[alt]! > 0)
+          .map(r => {
+            const bGpu = gpuById.get(r.gpuId);
+            const bRes = bGpu ? gpuStand2026(bGpu, res) : null;
+            const bAlt = bGpu ? gpuStand2026(bGpu, alt) : null;
+            if (!bRes || !bAlt) return null;
+            const expected = res === 'fhd' && alt === 'qhd' ? 1 + (bRes / bAlt - 1) * 0.88 : bRes / bAlt;
+            return (r[res]! / r[alt]!) / expected;
+          })
+          .filter((x): x is number => x != null && Number.isFinite(x) && x > 0.5 && x < 2.2);
+        if (bridges.length >= 2) {
+          bridges.sort((a, b) => a - b);
+          const mid = bridges[Math.floor(bridges.length / 2)];
+          // Для перехода к меньшему разрешению (1440p -> 1080p) не занижаем результат ниже исходного.
+          presetAdj = Math.min(1.55, Math.max(res === 'fhd' ? 1.0 : 0.72, mid));
+        } else if (game.tests[res]?.preset && game.tests[alt]?.preset) {
+          const mTarget = detectPresetMode(game.tests[res]?.preset);
+          const mAlt = detectPresetMode(game.tests[alt]?.preset);
+          if (mTarget !== mAlt) {
+            presetAdj = UPSCALE_FACTOR[res][mTarget] / UPSCALE_FACTOR[alt][mAlt];
+          }
+        }
+        return { fps: Math.max(1, Math.round(ownAlt * baseRatio * presetAdj * 10) / 10), exact: false };
+      }
+    }
+  }
+
+  // 2. Ближайшие замеры других карт в этой же игре и этом же разрешении (сохраняет пресет игры).
+  const refs = game.results
+    .filter(r => r[res] != null && r[res]! > 0)
+    .map(r => {
+      const refGpu = gpuById.get(r.gpuId);
+      const refStand = refGpu ? gpuStand2026(refGpu, res) : null;
+      return refGpu && refStand && refStand > 0 ? { gpu: refGpu, fps: r[res]!, stand: refStand } : null;
+    })
+    .filter((x): x is { gpu: Gpu; fps: number; stand: number } => Boolean(x));
+
+  if (refs.length >= 2) {
+    refs.sort((a, b) => Math.abs(Math.log(a.stand / targetStand)) - Math.abs(Math.log(b.stand / targetStand)));
+    const nearest = refs.slice(0, 3);
+    let weightedSum = 0;
+    let weightTotal = 0;
+    for (const ref of nearest) {
+      const dist = Math.abs(Math.log(ref.stand / targetStand));
+      const w = 1 / (0.12 + dist);
+      weightedSum += w * (ref.fps * (targetStand / ref.stand));
+      weightTotal += w;
+    }
+    let est = weightedSum / weightTotal;
+    const avgRefVram = nearest.reduce((s, r) => s + r.gpu.vram, 0) / nearest.length;
+    if (game.year >= 2024 && avgRefVram >= 12) {
+      if (res === 'uhd' && gpu.vram <= 8) est *= 0.80;
+      else if (res === 'qhd' && gpu.vram <= 8) est *= 0.91;
+    } else if (game.year >= 2024 && avgRefVram >= 8 && res === 'fhd' && gpu.vram <= 6) {
+      est *= 0.88;
+    }
+    return { fps: Math.max(1, Math.round(est * 10) / 10), exact: false };
+  }
+
+  // 3. Запасной пересчёт через 1440p этой же игры (если в целевом res в базе вообще нет замеров).
+  if (res !== 'qhd') {
+    const qhdEst = compareGpuGameFps(gpu, game, 'qhd');
+    const qhdStand = gpuStand2026(gpu, 'qhd');
+    if (qhdEst && qhdStand != null && qhdStand > 0) {
+      const ratio = targetStand / qhdStand;
+      const dampedRatio = res === 'fhd' ? 1 + (ratio - 1) * 0.88 : ratio;
+      return { fps: Math.max(1, Math.round(qhdEst.fps * dampedRatio * 10) / 10), exact: false };
+    }
+  }
+
+  return null;
+}

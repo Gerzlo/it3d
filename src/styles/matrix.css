@@ -119,6 +119,21 @@
 .matrix a { color: var(--accent); text-underline-offset: .2em; }
 .matrix a:hover { text-decoration: underline; }
 .matrix .note { border: 0; font-size: .87rem; font-weight: 410; color: var(--text-muted); }
+.matrix .note-res-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  margin: 0 2px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--accent);
+  font: inherit;
+  font-size: .83rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.matrix .note-res-btn:hover { border-color: var(--accent); background: var(--bg-hover); }
 .matrix td.matrix-title { padding: 30px 0 12px; scroll-margin-top: 114px; }
 .matrix-title > div { justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .matrix-title h2 { margin: 0; font-size: 1.34rem; }

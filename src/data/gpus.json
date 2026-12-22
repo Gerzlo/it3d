@@ -17,7 +17,7 @@
     "connector": null,
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 14991,
     "cores": 21760,
     "boostMHz": 2410,
     "bandwidthGBs": 1792,
@@ -81,7 +81,7 @@
     "connector": "16-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 14966,
     "cores": 21760,
     "boostMHz": 2410,
     "bandwidthGBs": 1792,
@@ -94,7 +94,16 @@
     "suite": 2026,
     "previous": null,
     "chip": "RTX 5090",
-    "dzenArticle": "https://dzen.ru/a/ao00lF866jPqVw5k"
+    "dzenArticle": "https://dzen.ru/a/ao00lF866jPqVw5k",
+    "pro": {
+      "davinciStudio": 202,
+      "davinciEncode": 180,
+      "davinciAi": 126,
+      "topazVideo": 29.1,
+      "sd15": 0.9,
+      "sdxl": 5.4,
+      "on1Resize": 4.9
+    }
   },
   {
     "id": "rtx-5080-16gb",
@@ -117,7 +126,7 @@
     "upscaler": "DLSS 4 + MFG",
     "rtTier": "Топ",
     "av1Encode": true,
-    "blenderScore": 8950,
+    "blenderScore": 9140,
     "fps": {
       "fhd": 166.9,
       "qhd": 128.3,
@@ -151,7 +160,16 @@
     "source": "https://en.wikipedia.org/wiki/GeForce_50_series",
     "suite": 2026,
     "previous": null,
-    "chip": "RTX 5080"
+    "chip": "RTX 5080",
+    "pro": {
+      "davinciStudio": 127,
+      "davinciEncode": 161,
+      "davinciAi": 109,
+      "topazVideo": 22.4,
+      "sd15": 1.3,
+      "sdxl": 9,
+      "on1Resize": 6.8
+    }
   },
   {
     "id": "rtx-5070-ti-16gb",
@@ -174,7 +192,7 @@
     "upscaler": "DLSS 4 + MFG",
     "rtTier": "Топ",
     "av1Encode": true,
-    "blenderScore": 7400,
+    "blenderScore": 7589,
     "fps": {
       "fhd": 155.4,
       "qhd": 116.8,
@@ -207,7 +225,16 @@
     "source": "https://en.wikipedia.org/wiki/GeForce_50_series",
     "suite": 2026,
     "previous": null,
-    "chip": "RTX 5070 Ti"
+    "chip": "RTX 5070 Ti",
+    "pro": {
+      "davinciStudio": 112,
+      "davinciEncode": 161,
+      "davinciAi": 102,
+      "topazVideo": 19.3,
+      "sd15": 1.6,
+      "sdxl": 11.1,
+      "on1Resize": 7.2
+    }
   },
   {
     "id": "rtx-5070-12gb",
@@ -230,7 +257,7 @@
     "upscaler": "DLSS 4 + MFG",
     "rtTier": "Сильный",
     "av1Encode": true,
-    "blenderScore": 5879,
+    "blenderScore": 6174,
     "fps": {
       "fhd": 132.6,
       "qhd": 96.4,
@@ -264,7 +291,16 @@
     "source": "https://en.wikipedia.org/wiki/GeForce_50_series",
     "suite": 2026,
     "previous": null,
-    "chip": "RTX 5070"
+    "chip": "RTX 5070",
+    "pro": {
+      "davinciStudio": 86.4,
+      "davinciEncode": 139,
+      "davinciAi": 87.3,
+      "topazVideo": 16.3,
+      "sd15": 2.1,
+      "sdxl": 15,
+      "on1Resize": 8.1
+    }
   },
   {
     "id": "rtx-5060-ti-16gb",
@@ -287,7 +323,7 @@
     "upscaler": "DLSS 4 + MFG",
     "rtTier": "Средний",
     "av1Encode": true,
-    "blenderScore": 4249,
+    "blenderScore": 4309,
     "fps": {
       "fhd": 105.2,
       "qhd": 73.4,
@@ -320,7 +356,13 @@
     "source": "https://en.wikipedia.org/wiki/GeForce_50_series",
     "suite": 2026,
     "previous": null,
-    "chip": "RTX 5060 Ti"
+    "chip": "RTX 5060 Ti",
+    "pro": {
+      "topazVideo": 11.6,
+      "sd15": 3.1,
+      "sdxl": 21.1,
+      "on1Resize": 11.3
+    }
   },
   {
     "id": "rtx-5060-ti-8gb",
@@ -343,7 +385,7 @@
     "upscaler": "DLSS 4 + MFG",
     "rtTier": "Средний",
     "av1Encode": true,
-    "blenderScore": 4249,
+    "blenderScore": 4309,
     "fps": {
       "fhd": 100.4,
       "qhd": 68.6,
@@ -375,7 +417,10 @@
     "source": "https://en.wikipedia.org/wiki/GeForce_50_series",
     "suite": 2026,
     "previous": null,
-    "chip": "RTX 5060 Ti"
+    "chip": "RTX 5060 Ti",
+    "pro": {
+      "topazVideo": 11.5
+    }
   },
   {
     "id": "rtx-5060-8gb",
@@ -398,7 +443,7 @@
     "upscaler": "DLSS 4 + MFG",
     "rtTier": "Средний",
     "av1Encode": true,
-    "blenderScore": 3550,
+    "blenderScore": 3680,
     "fps": {
       "fhd": 88.5,
       "qhd": 59.8,
@@ -431,7 +476,12 @@
     "source": "https://en.wikipedia.org/wiki/GeForce_50_series",
     "suite": 2026,
     "previous": null,
-    "chip": "RTX 5060"
+    "chip": "RTX 5060",
+    "pro": {
+      "topazVideo": 10.4,
+      "sd15": 3.8,
+      "on1Resize": 13
+    }
   },
   {
     "id": "rtx-5050-8gb",
@@ -454,7 +504,7 @@
     "upscaler": "DLSS 4 + MFG",
     "rtTier": "Слабый",
     "av1Encode": true,
-    "blenderScore": 2700,
+    "blenderScore": 2863,
     "fps": {
       "fhd": 69.3,
       "qhd": 45.2,
@@ -486,7 +536,12 @@
     "source": "https://en.wikipedia.org/wiki/GeForce_50_series",
     "suite": 2026,
     "previous": null,
-    "chip": "RTX 5050"
+    "chip": "RTX 5050",
+    "pro": {
+      "topazVideo": 7.8,
+      "sd15": 4.4,
+      "on1Resize": 15.4
+    }
   },
   {
     "id": "rtx-4090-24gb",
@@ -506,7 +561,7 @@
     "connector": "16-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 11061,
     "cores": 16384,
     "boostMHz": 2520,
     "bandwidthGBs": 1008,
@@ -524,7 +579,16 @@
       "medium": 195.7
     },
     "chip": "RTX 4090",
-    "dzenArticle": "https://dzen.ru/a/ao00lF866jPqVw5k"
+    "dzenArticle": "https://dzen.ru/a/ao00lF866jPqVw5k",
+    "pro": {
+      "davinciStudio": 145,
+      "davinciEncode": 123,
+      "davinciAi": 128,
+      "topazVideo": 24.9,
+      "sd15": 1.1,
+      "sdxl": 7.5,
+      "on1Resize": 5.3
+    }
   },
   {
     "id": "rtx-4090-d-24gb",
@@ -544,7 +608,7 @@
     "connector": null,
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 10724,
     "cores": 14592,
     "boostMHz": 2520,
     "bandwidthGBs": 1008,
@@ -576,7 +640,7 @@
     "connector": "16-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 8414,
     "cores": 10240,
     "boostMHz": 2550,
     "bandwidthGBs": 736,
@@ -593,7 +657,16 @@
       "uhd": 91.9,
       "medium": 192.7
     },
-    "chip": "RTX 4080 Super"
+    "chip": "RTX 4080 Super",
+    "pro": {
+      "davinciStudio": 105,
+      "davinciEncode": 120,
+      "davinciAi": 108,
+      "topazVideo": 20.6,
+      "sd15": 1.5,
+      "sdxl": 9.6,
+      "on1Resize": 6.9
+    }
   },
   {
     "id": "rtx-4080-16gb",
@@ -613,7 +686,7 @@
     "connector": "16-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 8388,
     "cores": 9728,
     "boostMHz": 2505,
     "bandwidthGBs": 716.8,
@@ -650,7 +723,7 @@
     "connector": "16-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 7116,
     "cores": 8448,
     "boostMHz": 2610,
     "bandwidthGBs": 672,
@@ -667,7 +740,16 @@
       "uhd": 78.6,
       "medium": 189.4
     },
-    "chip": "RTX 4070 Ti Super"
+    "chip": "RTX 4070 Ti Super",
+    "pro": {
+      "davinciStudio": 94.5,
+      "davinciEncode": 120,
+      "davinciAi": 104,
+      "topazVideo": 18.2,
+      "sd15": 1.8,
+      "sdxl": 12.3,
+      "on1Resize": 7.3
+    }
   },
   {
     "id": "rtx-4070-ti-12gb",
@@ -687,7 +769,7 @@
     "connector": "16-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 6369,
     "cores": 7680,
     "boostMHz": 2610,
     "bandwidthGBs": 504,
@@ -725,7 +807,7 @@
     "connector": "16-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 6239,
     "cores": 7168,
     "boostMHz": 2475,
     "bandwidthGBs": 504,
@@ -742,7 +824,16 @@
       "uhd": 66.1,
       "medium": 185.1
     },
-    "chip": "RTX 4070 Super"
+    "chip": "RTX 4070 Super",
+    "pro": {
+      "davinciStudio": 74.3,
+      "davinciEncode": 100,
+      "davinciAi": 81.8,
+      "topazVideo": 15.8,
+      "sd15": 2.2,
+      "sdxl": 14.6,
+      "on1Resize": 8
+    }
   },
   {
     "id": "rtx-4070-12gb",
@@ -762,7 +853,7 @@
     "connector": "16-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 5211,
     "cores": 5888,
     "boostMHz": 2475,
     "bandwidthGBs": 504,
@@ -780,7 +871,16 @@
       "medium": 177.5
     },
     "chip": "RTX 4070",
-    "dzenArticle": "https://dzen.ru/a/anGUeAe4ThSHaFZ4"
+    "dzenArticle": "https://dzen.ru/a/anGUeAe4ThSHaFZ4",
+    "pro": {
+      "davinciStudio": 70.9,
+      "davinciEncode": 100,
+      "davinciAi": 76.1,
+      "topazVideo": 13.2,
+      "sd15": 2.6,
+      "sdxl": 18.3,
+      "on1Resize": 9.9
+    }
   },
   {
     "id": "rtx-4070-gddr6-12gb",
@@ -800,7 +900,7 @@
     "connector": null,
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 5211,
     "cores": 5888,
     "boostMHz": 2475,
     "bandwidthGBs": 480,
@@ -832,7 +932,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 3941,
     "cores": 4352,
     "boostMHz": 2535,
     "bandwidthGBs": 288,
@@ -870,7 +970,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 3941,
     "cores": 4352,
     "boostMHz": 2535,
     "bandwidthGBs": 288,
@@ -888,7 +988,15 @@
       "medium": 160.1
     },
     "chip": "RTX 4060 Ti",
-    "dzenArticle": "https://dzen.ru/a/anF6OF6itBNUKPjx"
+    "dzenArticle": "https://dzen.ru/a/anF6OF6itBNUKPjx",
+    "pro": {
+      "davinciStudio": 44.5,
+      "davinciEncode": 91.2,
+      "davinciAi": 59,
+      "topazVideo": 9.6,
+      "sd15": 4.1,
+      "on1Resize": 11.4
+    }
   },
   {
     "id": "rtx-4060-8gb",
@@ -911,7 +1019,7 @@
     "upscaler": "DLSS 3",
     "rtTier": "Средний",
     "av1Encode": true,
-    "blenderScore": 3100,
+    "blenderScore": 3182,
     "fps": {
       "fhd": 71.5,
       "qhd": 47.6,
@@ -948,7 +1056,15 @@
       "uhd": 31.9,
       "medium": 142.3
     },
-    "chip": "RTX 4060"
+    "chip": "RTX 4060",
+    "pro": {
+      "davinciStudio": 39.6,
+      "davinciEncode": 91,
+      "davinciAi": 52.3,
+      "topazVideo": 7.7,
+      "sd15": 5.4,
+      "on1Resize": 15.6
+    }
   },
   {
     "id": "rtx-3090-ti-24gb",
@@ -968,7 +1084,7 @@
     "connector": "16-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 5553,
     "cores": 10752,
     "boostMHz": 1860,
     "bandwidthGBs": 1008,
@@ -1005,7 +1121,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 5410,
     "cores": 10496,
     "boostMHz": 1695,
     "bandwidthGBs": 936,
@@ -1042,7 +1158,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 5323,
     "cores": 10240,
     "boostMHz": 1665,
     "bandwidthGBs": 912,
@@ -1116,7 +1232,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 4529,
     "cores": 8704,
     "boostMHz": 1710,
     "bandwidthGBs": 760,
@@ -1133,7 +1249,12 @@
       "uhd": 62,
       "medium": 167.6
     },
-    "chip": "RTX 3080"
+    "chip": "RTX 3080",
+    "pro": {
+      "sd15": 2.6,
+      "sdxl": 19.4,
+      "on1Resize": 9.4
+    }
   },
   {
     "id": "rtx-3070-ti-8gb",
@@ -1153,7 +1274,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 3494,
     "cores": 6144,
     "boostMHz": 1770,
     "bandwidthGBs": 608,
@@ -1190,7 +1311,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 3186,
     "cores": 5888,
     "boostMHz": 1725,
     "bandwidthGBs": 448,
@@ -1228,7 +1349,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 2758,
     "cores": 4864,
     "boostMHz": 1665,
     "bandwidthGBs": 448,
@@ -1245,7 +1366,12 @@
       "uhd": null,
       "medium": 146.9
     },
-    "chip": "RTX 3060 Ti"
+    "chip": "RTX 3060 Ti",
+    "pro": {
+      "topazVideo": 9.8,
+      "sd15": 4.3,
+      "on1Resize": 14.9
+    }
   },
   {
     "id": "rtx-3060-ti-gddr6x-8gb",
@@ -1300,7 +1426,7 @@
     "upscaler": "DLSS 2/3 (без FG)",
     "rtTier": "Слабый",
     "av1Encode": false,
-    "blenderScore": 2400,
+    "blenderScore": 2154,
     "fps": {
       "fhd": 61.5,
       "qhd": 41.9,
@@ -1392,7 +1518,7 @@
     "upscaler": "DLSS 2/3 (без FG)",
     "rtTier": "Слабый",
     "av1Encode": false,
-    "blenderScore": 1650,
+    "blenderScore": 1345,
     "fps": {
       "fhd": 44.6,
       "qhd": 29.8,
@@ -1452,7 +1578,7 @@
     "upscaler": "DLSS 2/3 (без FG)",
     "rtTier": "Слабый",
     "av1Encode": false,
-    "blenderScore": 1280,
+    "blenderScore": null,
     "fps": {
       "fhd": null,
       "qhd": null,
@@ -1505,7 +1631,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 3193,
     "cores": 4608,
     "boostMHz": 1770,
     "bandwidthGBs": 672,
@@ -1542,7 +1668,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 2823,
     "cores": 4352,
     "boostMHz": 1545,
     "bandwidthGBs": 616,
@@ -1579,7 +1705,7 @@
     "connector": "8-pin + 6-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 2293,
     "cores": 3072,
     "boostMHz": 1815,
     "bandwidthGBs": 496,
@@ -1616,7 +1742,7 @@
     "connector": "8-pin + 6-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 2280,
     "cores": 2944,
     "boostMHz": 1710,
     "bandwidthGBs": 448,
@@ -1653,7 +1779,7 @@
     "connector": "8-pin + 6-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 2225,
     "cores": 2560,
     "boostMHz": 1770,
     "bandwidthGBs": 448,
@@ -1690,7 +1816,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 2100,
     "cores": 2304,
     "boostMHz": 1620,
     "bandwidthGBs": 448,
@@ -1727,7 +1853,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 2063,
     "cores": 2176,
     "boostMHz": 1650,
     "bandwidthGBs": 448,
@@ -1764,7 +1890,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 1560,
     "cores": 2176,
     "boostMHz": 1650,
     "bandwidthGBs": 336,
@@ -1796,7 +1922,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 1560,
     "cores": 1920,
     "boostMHz": 1680,
     "bandwidthGBs": 336,
@@ -1833,7 +1959,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 743,
     "cores": 1536,
     "boostMHz": 1770,
     "bandwidthGBs": 288,
@@ -1873,7 +1999,7 @@
     "upscaler": "FSR 2/3 (без DLSS)",
     "rtTier": "Нет",
     "av1Encode": false,
-    "blenderScore": 1050,
+    "blenderScore": 748,
     "fps": {
       "fhd": 46.8,
       "qhd": 33.3,
@@ -1930,7 +2056,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 680,
     "cores": 1408,
     "boostMHz": 1785,
     "bandwidthGBs": 192,
@@ -1967,7 +2093,7 @@
     "connector": "1 × 6-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 555,
     "cores": 1280,
     "boostMHz": 1725,
     "bandwidthGBs": 192,
@@ -2007,7 +2133,7 @@
     "upscaler": "FSR 2 (без DLSS)",
     "rtTier": "Нет",
     "av1Encode": false,
-    "blenderScore": 550,
+    "blenderScore": 424,
     "fps": {
       "fhd": 28.8,
       "qhd": null,
@@ -2063,7 +2189,7 @@
     "connector": "Питание от слота",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 424,
     "cores": 896,
     "boostMHz": 1665,
     "bandwidthGBs": 128,
@@ -2137,7 +2263,7 @@
     "connector": "8-pin + 6-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 823,
     "cores": 3840,
     "boostMHz": 1582,
     "bandwidthGBs": 547.7,
@@ -2169,7 +2295,7 @@
     "connector": "8-pin + 6-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 524,
     "cores": 3584,
     "boostMHz": 1531,
     "bandwidthGBs": 480,
@@ -2201,7 +2327,7 @@
     "connector": "8-pin + 6-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 821,
     "cores": 3584,
     "boostMHz": 1582,
     "bandwidthGBs": 484,
@@ -2239,7 +2365,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 586,
     "cores": 2560,
     "boostMHz": 1733,
     "bandwidthGBs": 320,
@@ -2276,7 +2402,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 589,
     "cores": 2432,
     "boostMHz": 1683,
     "bandwidthGBs": 256,
@@ -2313,7 +2439,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 521,
     "cores": 1920,
     "boostMHz": 1683,
     "bandwidthGBs": 256,
@@ -2354,7 +2480,7 @@
     "upscaler": "FSR 2 (без DLSS)",
     "rtTier": "Нет",
     "av1Encode": false,
-    "blenderScore": 500,
+    "blenderScore": 361,
     "fps": {
       "fhd": 32.1,
       "qhd": 23,
@@ -2409,7 +2535,7 @@
     "connector": null,
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 361,
     "cores": 1280,
     "boostMHz": 1708,
     "bandwidthGBs": 192,
@@ -2441,7 +2567,7 @@
     "connector": null,
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 349,
     "cores": 1280,
     "boostMHz": 1708,
     "bandwidthGBs": 160,
@@ -2473,7 +2599,7 @@
     "connector": "1 × 6-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 271,
     "cores": 1152,
     "boostMHz": 1708,
     "bandwidthGBs": 192,
@@ -2510,7 +2636,7 @@
     "connector": "Питание от слота",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 210,
     "cores": 768,
     "boostMHz": 1392,
     "bandwidthGBs": 112,
@@ -2547,7 +2673,7 @@
     "connector": "Питание от слота",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 174,
     "cores": 768,
     "boostMHz": 1518,
     "bandwidthGBs": 84,
@@ -2579,7 +2705,7 @@
     "connector": "Питание от слота",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 174,
     "cores": 640,
     "boostMHz": 1455,
     "bandwidthGBs": 112,
@@ -2619,7 +2745,7 @@
     "upscaler": "FSR 4",
     "rtTier": "Сильный",
     "av1Encode": true,
-    "blenderScore": 3443,
+    "blenderScore": 3279,
     "fps": {
       "fhd": 156.6,
       "qhd": 116.5,
@@ -2653,7 +2779,13 @@
     "source": "https://en.wikipedia.org/wiki/Radeon_RX_9000_series",
     "suite": 2026,
     "previous": null,
-    "chip": "RX 9070 XT"
+    "chip": "RX 9070 XT",
+    "pro": {
+      "topazVideo": 22,
+      "sd15": 2.4,
+      "sdxl": 18.3,
+      "on1Resize": 5.3
+    }
   },
   {
     "id": "rx-9070-16gb",
@@ -2676,7 +2808,7 @@
     "upscaler": "FSR 4",
     "rtTier": "Сильный",
     "av1Encode": true,
-    "blenderScore": 3050,
+    "blenderScore": 2840,
     "fps": {
       "fhd": 140.9,
       "qhd": 104,
@@ -2709,7 +2841,13 @@
     "source": "https://en.wikipedia.org/wiki/Radeon_RX_9000_series",
     "suite": 2026,
     "previous": null,
-    "chip": "RX 9070"
+    "chip": "RX 9070",
+    "pro": {
+      "topazVideo": 20.1,
+      "sd15": 2.8,
+      "sdxl": 21.4,
+      "on1Resize": 5.6
+    }
   },
   {
     "id": "rx-9070-gre-12gb",
@@ -2732,7 +2870,7 @@
     "upscaler": "FSR 4",
     "rtTier": "Средний",
     "av1Encode": true,
-    "blenderScore": 2500,
+    "blenderScore": 2374,
     "fps": {
       "fhd": 120.6,
       "qhd": 86.6,
@@ -2765,7 +2903,13 @@
     "source": "https://en.wikipedia.org/wiki/Radeon_RX_9000_series",
     "suite": 2026,
     "previous": null,
-    "chip": "RX 9070 GRE"
+    "chip": "RX 9070 GRE",
+    "pro": {
+      "topazVideo": 17.8,
+      "sd15": 3.1,
+      "sdxl": 46.2,
+      "on1Resize": 6.3
+    }
   },
   {
     "id": "rx-9060-xt-16gb",
@@ -2821,7 +2965,13 @@
     "source": "https://en.wikipedia.org/wiki/Radeon_RX_9000_series",
     "suite": 2026,
     "previous": null,
-    "chip": "RX 9060 XT"
+    "chip": "RX 9060 XT",
+    "pro": {
+      "topazVideo": 13.9,
+      "sd15": 4.4,
+      "sdxl": 33.9,
+      "on1Resize": 7.5
+    }
   },
   {
     "id": "rx-9060-xt-8gb",
@@ -2844,7 +2994,7 @@
     "upscaler": "FSR 4",
     "rtTier": "Средний",
     "av1Encode": true,
-    "blenderScore": 1600,
+    "blenderScore": 1615,
     "fps": {
       "fhd": 93.2,
       "qhd": 62.5,
@@ -2897,7 +3047,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 1468,
     "cores": 1792,
     "boostMHz": 2990,
     "bandwidthGBs": 288,
@@ -2993,7 +3143,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 4329,
     "cores": 6144,
     "boostMHz": 2500,
     "bandwidthGBs": 960,
@@ -3010,7 +3160,16 @@
       "uhd": 95.1,
       "medium": 190.3
     },
-    "chip": "RX 7900 XTX"
+    "chip": "RX 7900 XTX",
+    "pro": {
+      "davinciStudio": 107,
+      "davinciEncode": 107,
+      "davinciAi": 59.8,
+      "topazVideo": 18.8,
+      "sd15": 3.1,
+      "sdxl": 25.2,
+      "on1Resize": 9.1
+    }
   },
   {
     "id": "rx-7900-xt-20gb",
@@ -3030,7 +3189,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 3628,
     "cores": 5376,
     "boostMHz": 2400,
     "bandwidthGBs": 800,
@@ -3047,7 +3206,16 @@
       "uhd": 81.2,
       "medium": 187.6
     },
-    "chip": "RX 7900 XT"
+    "chip": "RX 7900 XT",
+    "pro": {
+      "davinciStudio": 92,
+      "davinciEncode": 107,
+      "davinciAi": 56.9,
+      "topazVideo": 16.4,
+      "sd15": 3.6,
+      "sdxl": 28.5,
+      "on1Resize": 9.6
+    }
   },
   {
     "id": "rx-7900-gre-16gb",
@@ -3067,7 +3235,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 2898,
     "cores": 5120,
     "boostMHz": 2245,
     "bandwidthGBs": 576,
@@ -3084,7 +3252,16 @@
       "uhd": 69.3,
       "medium": 184.3
     },
-    "chip": "RX 7900 GRE"
+    "chip": "RX 7900 GRE",
+    "pro": {
+      "davinciStudio": 52.5,
+      "davinciEncode": 107,
+      "davinciAi": 39.4,
+      "topazVideo": 14.9,
+      "sd15": 4.1,
+      "sdxl": 34.2,
+      "on1Resize": 10.6
+    }
   },
   {
     "id": "rx-7800-xt-16gb",
@@ -3104,7 +3281,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 2458,
     "cores": 3840,
     "boostMHz": 2430,
     "bandwidthGBs": 624,
@@ -3121,7 +3298,16 @@
       "uhd": 62.3,
       "medium": 179.1
     },
-    "chip": "RX 7800 XT"
+    "chip": "RX 7800 XT",
+    "pro": {
+      "davinciStudio": 52,
+      "davinciEncode": 107,
+      "davinciAi": 38.5,
+      "topazVideo": 12.7,
+      "sd15": 5,
+      "sdxl": 42.2,
+      "on1Resize": 12.2
+    }
   },
   {
     "id": "rx-7700-xt-12gb",
@@ -3141,7 +3327,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 2084,
     "cores": 3456,
     "boostMHz": 2544,
     "bandwidthGBs": 432,
@@ -3158,7 +3344,16 @@
       "uhd": 51.5,
       "medium": 171.6
     },
-    "chip": "RX 7700 XT"
+    "chip": "RX 7700 XT",
+    "pro": {
+      "davinciStudio": 51.7,
+      "davinciEncode": 107,
+      "davinciAi": 37.3,
+      "topazVideo": 11.5,
+      "sd15": 5.4,
+      "sdxl": 47.5,
+      "on1Resize": 12.4
+    }
   },
   {
     "id": "rx-7700-16gb",
@@ -3210,7 +3405,7 @@
     "connector": null,
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 1226,
     "cores": 2048,
     "boostMHz": 2695,
     "bandwidthGBs": 288,
@@ -3242,7 +3437,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 1250,
     "cores": 2048,
     "boostMHz": 2755,
     "bandwidthGBs": 288,
@@ -3279,7 +3474,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": true,
-    "blenderScore": null,
+    "blenderScore": 1157,
     "cores": 2048,
     "boostMHz": 2655,
     "bandwidthGBs": 288,
@@ -3297,7 +3492,15 @@
       "medium": 141.4
     },
     "chip": "RX 7600",
-    "dzenArticle": "https://dzen.ru/a/ats6OjQE0jD_oGJb"
+    "dzenArticle": "https://dzen.ru/a/ats6OjQE0jD_oGJb",
+    "pro": {
+      "davinciStudio": 29.6,
+      "davinciEncode": 91.9,
+      "davinciAi": 25.9,
+      "topazVideo": 6.6,
+      "sd15": 9.1,
+      "on1Resize": 18.7
+    }
   },
   {
     "id": "rx-7400-8gb",
@@ -3349,7 +3552,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 2623,
     "cores": 5120,
     "boostMHz": 2310,
     "bandwidthGBs": 576,
@@ -3386,7 +3589,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 2603,
     "cores": 5120,
     "boostMHz": 2250,
     "bandwidthGBs": 512,
@@ -3423,7 +3626,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 2406,
     "cores": 4608,
     "boostMHz": 2250,
     "bandwidthGBs": 512,
@@ -3440,7 +3643,14 @@
       "uhd": 57.9,
       "medium": 173.2
     },
-    "chip": "RX 6800 XT"
+    "chip": "RX 6800 XT",
+    "pro": {
+      "davinciStudio": 58.5,
+      "davinciEncode": 60.1,
+      "davinciAi": 34.5,
+      "sd15": 15.8,
+      "on1Resize": 13.7
+    }
   },
   {
     "id": "rx-6800-16gb",
@@ -3460,7 +3670,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 1872,
     "cores": 3840,
     "boostMHz": 2105,
     "bandwidthGBs": 512,
@@ -3497,7 +3707,7 @@
     "connector": "8-pin + 6-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 1539,
     "cores": 2560,
     "boostMHz": 2600,
     "bandwidthGBs": 432,
@@ -3534,7 +3744,7 @@
     "connector": null,
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 1575,
     "cores": 2560,
     "boostMHz": 2581,
     "bandwidthGBs": 384,
@@ -3566,7 +3776,7 @@
     "connector": null,
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 1404,
     "cores": 2304,
     "boostMHz": 2450,
     "bandwidthGBs": 320,
@@ -3598,7 +3808,7 @@
     "connector": "8-pin + 6-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 1462,
     "cores": 2560,
     "boostMHz": 2581,
     "bandwidthGBs": 384,
@@ -3615,7 +3825,15 @@
       "uhd": 40.4,
       "medium": 158.1
     },
-    "chip": "RX 6700 XT"
+    "chip": "RX 6700 XT",
+    "pro": {
+      "davinciStudio": 39.2,
+      "davinciEncode": 60,
+      "davinciAi": 27.7,
+      "topazVideo": 6.7,
+      "sd15": 30.1,
+      "on1Resize": 16.4
+    }
   },
   {
     "id": "rx-6700-10gb",
@@ -3635,7 +3853,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 1296,
     "cores": 2304,
     "boostMHz": 2450,
     "bandwidthGBs": 320,
@@ -3672,7 +3890,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 1065,
     "cores": 2048,
     "boostMHz": 2635,
     "bandwidthGBs": 280,
@@ -3709,7 +3927,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 1050,
     "cores": 2048,
     "boostMHz": 2589,
     "bandwidthGBs": 256,
@@ -3749,7 +3967,7 @@
     "upscaler": "FSR 2/3",
     "rtTier": "Слабый",
     "av1Encode": false,
-    "blenderScore": 850,
+    "blenderScore": 933,
     "fps": {
       "fhd": 51.9,
       "qhd": 24.8,
@@ -3806,7 +4024,7 @@
     "connector": "1 × 6-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 406,
     "cores": 1024,
     "boostMHz": 2815,
     "bandwidthGBs": 144,
@@ -3838,7 +4056,7 @@
     "connector": "1 × 6-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 406,
     "cores": 1024,
     "boostMHz": 2815,
     "bandwidthGBs": 144,
@@ -3875,7 +4093,7 @@
     "connector": "Питание от слота",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 304,
     "cores": 768,
     "boostMHz": 2321,
     "bandwidthGBs": 128,
@@ -3944,7 +4162,7 @@
     "connector": "8-pin + 6-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 963,
     "cores": 2560,
     "boostMHz": 1905,
     "bandwidthGBs": 448,
@@ -3981,7 +4199,7 @@
     "connector": "8-pin + 6-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 836,
     "cores": 2304,
     "boostMHz": 1725,
     "bandwidthGBs": 448,
@@ -4018,7 +4236,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 753,
     "cores": 2304,
     "boostMHz": 1750,
     "bandwidthGBs": 336,
@@ -4087,7 +4305,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 507,
     "cores": 1408,
     "boostMHz": 1845,
     "bandwidthGBs": 224,
@@ -4124,7 +4342,7 @@
     "connector": "1 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 507,
     "cores": 1408,
     "boostMHz": 1845,
     "bandwidthGBs": 224,
@@ -4225,7 +4443,7 @@
     "connector": null,
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 343,
     "cores": 1408,
     "boostMHz": 1645,
     "bandwidthGBs": 168,
@@ -4257,7 +4475,7 @@
     "connector": "2 × 8-pin",
     "lengthMm": null,
     "av1Encode": false,
-    "blenderScore": null,
+    "blenderScore": 1160,
     "cores": 3840,
     "boostMHz": 1800,
     "bandwidthGBs": 1024,

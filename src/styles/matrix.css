@@ -159,7 +159,7 @@
 /* Шапка раздела сравнения */
 .hero {
   position: relative;
-  color: #fff;
+  color: #f8f2e8;
   isolation: isolate;
   padding-top: 30px;
 }
@@ -168,7 +168,12 @@
   position: absolute;
   z-index: -2;
   inset: 0;
-  background: radial-gradient(ellipse 29% 160% at 72% 45%, #0a5578, transparent 100%), var(--navy);
+  background:
+    linear-gradient(#f3eadb09 1px, transparent 1px),
+    linear-gradient(90deg, #f3eadb09 1px, transparent 1px),
+    radial-gradient(ellipse 32% 160% at 72% 45%, #5b2b18, transparent 100%),
+    var(--navy);
+  background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
   box-shadow: 0 0 0 100vmax var(--navy);
   clip-path: inset(0 -100vmax);
 }
@@ -180,7 +185,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #c0d2df;
+  color: #d4c4b2;
   border-bottom: 3px solid transparent;
   background: none;
   font-weight: 510;
@@ -189,7 +194,7 @@
   border-radius: 0;
   flex: none;
 }
-#cmp-type button.active { color: white; border-color: var(--sky); }
+#cmp-type button.active { color: #fffdf9; border-color: var(--sky); }
 #cmp-type .active svg, #cmp-type button:hover { color: var(--sky); }
 #save-cmp[aria-pressed=true] svg { fill:currentColor; }
 .matrix-nav { display:flex; flex-wrap:wrap; gap:0 20px; margin:4px 0 12px; border-bottom:1px solid var(--border); }
@@ -228,7 +233,14 @@
 }
 @media(max-width:780px) {
   .hero { padding-top: 20px; }
-  .hero::before { background: radial-gradient(ellipse 42% 85% at 64% 55%, #0a4868, transparent 86%), var(--navy); }
+  .hero::before {
+    background:
+      linear-gradient(#f3eadb09 1px, transparent 1px),
+      linear-gradient(90deg, #f3eadb09 1px, transparent 1px),
+      radial-gradient(ellipse 46% 90% at 64% 55%, #562817, transparent 86%),
+      var(--navy);
+    background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
+  }
   .hero h1 { max-width: 66%; font-size: clamp(1.4rem, 6.2vw, 1.8rem); margin-bottom: 13px; }
   .blueprint { width: min(38%, 175px); right: 0; }
   .blueprint svg { height: auto; margin: 8px 0 0; }

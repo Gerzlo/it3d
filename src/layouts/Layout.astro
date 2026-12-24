@@ -44,12 +44,12 @@ const searchItems = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
-    <link rel="icon" type="image/svg+xml" href="/tab-icon.svg?v=2" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+    <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/tab-icon.svg?v=3" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#061c30" />
+    <meta name="theme-color" content="#191411" />
     <meta name="apple-mobile-web-app-title" content="IT 3D" />
     <meta name="application-name" content="IT 3D" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -79,8 +79,8 @@ const searchItems = [
     <header class="site-header">
       <div class="container header-inner">
         <a href="/" class="brand-link" aria-label="IT 3D — на главную">
-          <img src="/favicon.svg" width="36" height="38" alt="" />
-          <span>IT 3D</span>
+          <img src="/favicon.svg?v=3" width="38" height="38" alt="" />
+          <span>IT <em class="brand-3d">3D</em></span>
         </a>
         <nav class="nav-links" id="navigation" aria-label="Основное меню">
           {nav.map(item => (
@@ -128,7 +128,7 @@ const searchItems = [
     <footer class="site-footer">
       <div class="container">
         <div class="footer-top">
-          <a class="brand-link" href="/"><img src="/favicon.svg" width="26" height="28" alt="" />IT 3D</a>
+          <a class="brand-link" href="/"><img src="/favicon.svg?v=3" width="28" height="28" alt="" /><span>IT <em class="brand-3d">3D</em></span></a>
           <div class="footer-actions">
             <button type="button" class="footer-pill" id="open-feedback">
               <Send size={15} /> Написать автору

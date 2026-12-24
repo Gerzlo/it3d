@@ -127,7 +127,7 @@ const gamesCard = {
 <style>
   .home-hero {
     position: relative;
-    color: #fff;
+    color: #f8f2e8;
     isolation: isolate;
     padding: clamp(24px, 3.6vw, 40px) 0 clamp(26px, 3.8vw, 42px);
     text-align: center;
@@ -137,7 +137,12 @@ const gamesCard = {
     position: absolute;
     z-index: -2;
     inset: 0;
-    background: radial-gradient(ellipse 48% 120% at 50% 40%, #0a5578, transparent 88%), var(--navy);
+    background:
+      linear-gradient(#f3eadb09 1px, transparent 1px),
+      linear-gradient(90deg, #f3eadb09 1px, transparent 1px),
+      radial-gradient(ellipse 52% 125% at 50% 40%, #5b2b18, transparent 86%),
+      var(--navy);
+    background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
     box-shadow: 0 0 0 100vmax var(--navy);
     clip-path: inset(0 -100vmax);
   }
@@ -167,7 +172,7 @@ const gamesCard = {
   }
   .hero-sub {
     margin: 0;
-    color: #c7d9e6;
+    color: #d8c8b6;
     font-size: clamp(.94rem, 1.4vw, 1.04rem);
     max-width: 64ch;
   }

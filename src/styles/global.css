@@ -1,49 +1,50 @@
-/* Общие цвета и типографика */
+/* Общие цвета и типографика (стиль IT 3D / Noctua) */
 :root {
-  --bg: #fff;
-  --bg-elevated: #f4f8fa;
-  --bg-card: #fff;
-  --bg-hover: #eff7fb;
-  --bg-input: #fff;
-  --border: #dce5eb;
-  --border-strong: #bacbd6;
-  --text: #0c2235;
-  --text-muted: #506576;
-  --text-dim: #5d7081;
-  --accent: #006d9f;
-  --primary: #006da2;
-  --accent-text: #fff;
-  --cyan: #06749c;
-  --amber: #88510c;
-  --rose: #a83b37;
-  --green: #157357;
-  --meter: #159dd1;
+  --bg: #faf6f0;
+  --bg-elevated: #f2e9dc;
+  --bg-card: #fffdf9;
+  --bg-hover: #ebe0cf;
+  --bg-input: #fffdf9;
+  --border: #e0d3c0;
+  --border-strong: #c5b29a;
+  --text: #1d1612;
+  --text-muted: #635347;
+  --text-dim: #756457;
+  --accent: #7a3920;
+  --primary: #7a3920;
+  --accent-text: #fffdf9;
+  --cyan: #7a3920;
+  --amber: #9a5a12;
+  --rose: #a9352e;
+  --green: #2f6f4e;
+  --meter: #964b2c;
   --radius: 8px;
   --radius-sm: 5px;
   --font-sans: 'Golos Text Variable', system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-sans);
-  --navy: #061c30;
-  --sky: #20c1fa;
+  --navy: #191411;
+  --sky: #e2a878;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #081b2a;
-  --bg-card: #0c2335;
-  --bg-elevated: #102b40;
-  --bg-hover: #123249;
-  --bg-input: #0a2031;
-  --border: #1e3c50;
-  --border-strong: #436278;
-  --text: #f1f7fa;
-  --text-muted: #b7c8d4;
-  --text-dim: #a1b7c9;
-  --accent: #62cffa;
-  --primary: #0674a5;
-  --cyan: #69cdf5;
-  --amber: #f5bb68;
-  --rose: #ff918c;
-  --green: #80dbc2;
-  --meter: #22b7ef;
+  --bg: #14100e;
+  --bg-card: #1c1613;
+  --bg-elevated: #251d19;
+  --bg-hover: #2e241f;
+  --bg-input: #181310;
+  --border: #382b24;
+  --border-strong: #574438;
+  --text: #f5ede2;
+  --text-muted: #c6b6a4;
+  --text-dim: #a89786;
+  --accent: #e0a370;
+  --primary: #8e4528;
+  --accent-text: #fffdf9;
+  --cyan: #e0a370;
+  --amber: #f0ba6b;
+  --rose: #f08a82;
+  --green: #74c69d;
+  --meter: #c87d4b;
   color-scheme: dark;
 }
 
@@ -102,7 +103,7 @@ main {
 .my-link {
   display: inline-flex;
   align-items: center;
-  color: #d9e7f0;
+  color: #e2d5c4;
   font-weight: 520;
   font-size: .92rem;
   white-space: nowrap;
@@ -111,7 +112,7 @@ main {
   border-radius: 6px;
   transition: color .15s, background .15s;
 }
-.my-link:hover, .my-link[aria-current] { color: var(--sky); background: #ffffff10; }
+.my-link:hover, .my-link[aria-current] { color: var(--sky); background: #f3eadb14; }
 @media (max-width: 430px) {
   .header-inner .my-link { font-size:.85rem; padding:10px 6px; margin-right: 2px; }
   .header-actions #menu-button { font-size:0; gap:0; width:44px; justify-content:center; padding:0; }
@@ -124,21 +125,25 @@ main {
   top: 0;
   z-index: 40;
   background: var(--navy);
-  color: #fff;
-  border-bottom: 1px solid #ffffff21;
+  color: #f8f2e8;
+  box-shadow: inset 0 3px 0 #7c3c23;
+  border-bottom: 1px solid #f3eadb1f;
 }
 .header-inner, .brand-link, .nav-links, .header-actions, .text-link, .search-bar {
   display: flex;
   align-items: center;
 }
 .header-inner { justify-content: space-between; gap: 12px; height: 72px; }
-.brand-link { gap: 9px; font-size: 1.55rem; font-weight: 680; letter-spacing: -.038em; white-space: nowrap; }
+.brand-link { gap: 10px; font-size: 1.52rem; font-weight: 680; letter-spacing: -.035em; white-space: nowrap; }
+.brand-link img { border-radius: 50%; flex-shrink: 0; }
+.brand-3d { font-style: normal; color: var(--sky); }
+.site-footer .brand-3d { color: var(--accent); }
 .nav-links { gap: clamp(18px, 2.2vw, 36px); height: 100%; }
 .nav-link {
   display: grid;
   align-items: center;
   height: 100%;
-  color: #e6f0f7;
+  color: #efe5d8;
   font-size: .96rem;
   font-weight: 500;
   white-space: nowrap;
@@ -167,7 +172,7 @@ main {
   border-radius: 6px;
   cursor: pointer;
 }
-.icon-btn:hover { background: #99999922; }
+.icon-btn:hover { background: #f3eadb1a; }
 #menu-button, .sun, [data-theme="dark"] .moon, [aria-expanded="false"] .close-icon,
 [aria-expanded="true"] .open-icon { display: none; }
 [data-theme="dark"] .sun { display: block; }
@@ -182,7 +187,7 @@ main {
   border-radius: var(--radius);
   border: 1px solid var(--border-strong);
 }
-#search-dialog::backdrop { background: #05050bad; backdrop-filter: blur(6px); }
+#search-dialog::backdrop { background: #120d0aad; backdrop-filter: blur(6px); }
 html:has(dialog[open]) { overflow: hidden; }
 .search-bar { padding: 10px 12px 10px 20px; gap: 12px; border-bottom: 1px solid var(--border); }
 .search-bar input { background: none; flex: 1; min-width: 0; border: 0; font: inherit; color: inherit; padding: 8px; }
@@ -207,7 +212,7 @@ html:has(dialog[open]) { overflow: hidden; }
     overflow: auto;
   }
   .nav-link { padding: 14px; border-radius: 8px; font-size: 1rem; }
-  .nav-link[aria-current] { background: #ffffff10; }
+  .nav-link[aria-current] { background: #f3eadb14; }
   .nav-link[aria-current]::after { display: none; }
   #menu-button { display: flex; align-items: center; justify-content: center; gap: 6px; width: auto; font: inherit; font-size: .92rem; }
 }
@@ -457,7 +462,7 @@ table.data-table tbody tr:hover {
   border-radius: 8px;
   background: var(--bg-elevated);
   border: 1px solid var(--accent);
-  box-shadow: 0 6px 24px #051f362a;
+  box-shadow: 0 6px 24px #1b120c2e;
   transition: transform 0.2s ease, opacity 0.2s ease, visibility 0.2s ease;
   max-width: calc(100vw - 24px);
 }
@@ -556,10 +561,10 @@ table.data-table tbody tr:hover {
   margin: auto;
   border-radius: 12px;
   border: 1px solid var(--border-strong);
-  box-shadow: 0 20px 48px #05162445;
+  box-shadow: 0 20px 48px #160e0a52;
 }
 #feedback-dialog::backdrop {
-  background: #050d1699;
+  background: #140e0a9e;
   backdrop-filter: blur(5px);
 }
 .fb-head {
@@ -644,7 +649,8 @@ strong, b { font-weight: 620; }
 /* Адаптация */
 @media (max-width: 720px) {
   .container { padding: 0 max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left)); }
-  .brand-link img { width: 30px; }
+  .brand-link img { width: 32px; height: 32px; }
+  .site-footer .brand-link img { width: 26px; height: 26px; }
   .header-actions { gap: 0; }
   .header-inner { padding-right: 8px; }
   .btn { min-height: 44px; white-space: normal; text-align: center; }

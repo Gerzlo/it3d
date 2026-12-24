@@ -1566,9 +1566,10 @@ const examples = [
     border-radius: 50%;
     font-size: .74rem;
     font-weight: 700;
-    color: #fff;
+    color: #fffdf9;
     margin-top: 1px;
   }
+  :global([data-theme="dark"]) .single-notes :global(.note-dot) { color: #191411; }
   .single-notes :global(.note-pill.loss .note-dot) { background: var(--rose); }
   .single-notes :global(.note-pill.warn .note-dot) { background: var(--amber); }
 
@@ -1657,9 +1658,9 @@ const examples = [
     color: var(--accent);
   }
   .cat-chips :global(.cat-chip.active) {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--accent-text);
     font-weight: 600;
   }
   .games-search-wrap {

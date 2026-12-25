@@ -628,6 +628,19 @@ const examples = [
       return value ? (value.exact ? '' : '~') + formatFps(value.fps) + ' FPS' : '—';
     }
 
+    function renderSummaryVal(value: { fps: number; exact: boolean } | null): HTMLElement | string {
+      if (!value) return '—';
+      const span = document.createElement('span');
+      span.className = 'fps-val' + (value.exact ? ' exact' : '');
+      span.textContent = valueText(value);
+      return span;
+    }
+
+    function changeDir(change: FpsSummary['change']): -1 | 0 | 1 {
+      const pct = change?.percent ?? 0;
+      return pct > 0 ? 1 : pct < 0 ? -1 : 0;
+    }
+
     function changeText(change: FpsSummary['change']) {
       if (!change) return '—';
       const { fps, percent } = change;
@@ -648,7 +661,8 @@ const examples = [
       el('result-before').textContent = valueText(result.before);
       el('result-after').textContent = valueText(result.after);
       el('result-change').textContent = changeText(stats);
-      el('result-change').className = !stats || !stats.fps ? '' : stats.fps > 0 ? 'gain' : 'loss';
+      const dir = changeDir(stats);
+      el('result-change').className = dir > 0 ? 'gain' : dir < 0 ? 'loss' : '';
       const missing = comparing ? 'Нет сопоставимых данных для двух сборок.' : 'Нет данных для выбранного режима.';
       el('result-missing').hidden = result.count > 0;
       el('result-missing').textContent = missing;
@@ -924,11 +938,11 @@ const examples = [
       function addPair(cells: HTMLTableCellElement[], pair: FpsSummary, row?: typeof inCategory[number]) {
         const [before, after, change] = cells;
         after.classList.add('new-col');
-        before.append(row ? renderFpsCell(row.oldEst) : valueText(pair.before));
-        after.append(row ? renderFpsCell(row.newEst) : valueText(pair.after));
+        before.append(row ? renderFpsCell(row.oldEst) : renderSummaryVal(pair.before));
+        after.append(row ? renderFpsCell(row.newEst) : renderSummaryVal(pair.after));
         const pill = document.createElement('span');
-        const pct = pair.change?.percent ?? 0;
-        pill.className = 'diff-pill ' + (pct > 0 ? 'pos' : pct < 0 ? 'neg' : 'flat');
+        const dir = changeDir(pair.change);
+        pill.className = 'diff-pill ' + (dir > 0 ? 'pos' : dir < 0 ? 'neg' : 'flat');
         pill.textContent = changeText(pair.change).replace(' FPS', '\u00a0FPS').replace(' %', '\u00a0%');
         change.classList.add('diff-col');
         change.append(pill);
@@ -943,13 +957,18 @@ const examples = [
               oldEst: null, newEst: estimateBuildGameFps(newBuild, game, key, upscaleMode),
             })), false);
             if (key === tableRes) cells[i].classList.add('new-col');
-            cells[i].textContent = valueText(summary.after);
+            cells[i].replaceChildren(renderSummaryVal(summary.after));
             if (summary.count && summary.count !== average.count) cells[i].append(' · ' + countLabel(summary.count));
             return summary;
           });
           if (!selectedGame) {
-            lastFpsText += '\n' + single.map((item, i) => resolutions[resKeys[i]] + ' ' + valueText(item.after)
-              + ' (' + countLabel(item.count) + ')').join(' · ');
+            const allExact = single.every(item => item.count > 0 && item.exact);
+            const meta = [title, allExact ? 'Замеры' : 'Оценка', modeLabel, categoryLabel].filter(Boolean).join(' · ');
+            const breakdown = single.map((item, i) =>
+              resolutions[resKeys[i]] + ' ' + valueText(item.after)
+              + (item.count && item.count !== average.count ? ' (' + countLabel(item.count) + ')' : '')
+            ).join(' · ');
+            lastFpsText = meta + ': ' + breakdown;
           }
         }
       }
